@@ -1,14 +1,13 @@
 import { ArrowRight } from "lucide-react";
 import { useId } from "react";
-import { ARCS, kanjiNumber } from "../data";
-import { Ship } from "./Scenery";
+import { ARCS, arcNumber } from "../data";
+import { CompassRose, INK, LogPose, PARCHMENT, Ship } from "./Scenery";
 import { ProgressBar } from "./ui";
 
-const INK = "#121212";
-const PAPER = "#FBF8F2";
-// Pale ink for islands still ahead. Drawn solid rather than see-through, so
-// the route line passes behind them instead of showing across them.
-const PALE = "#ABA597";
+const SEPIA = "#8A5A2B";
+const SAND = "#F1D9A0";
+const SEA = "#1F7A99";
+const RED = "#D42A2A";
 
 // Phones and tablets lay the islands out in rows of four, every other row
 // running right to left so the route winds back like a board game path. From
@@ -23,43 +22,58 @@ function spot(index, cols) {
   return [row % 2 === 0 ? step + 1 : cols - step, row + 1];
 }
 
-// Cleared islands are inked in solid black with a red flag, the next one is
-// screentoned and circled in red, and the ones ahead are drawn in pale ink.
-function Island({ arc, state, toneId, paleToneId }) {
+// Islands you've reached are painted in their arc's colors and shaded with
+// halftone dots. Cleared ones fly a pirate flag, the next one is marked with
+// a red X, and the ones still ahead are only sketched in sepia.
+function Island({ arc, state, dotsId }) {
   const Icon = arc.icon;
-  const cleared = state === "cleared";
-  const ink = state === "ahead" ? PALE : INK;
+  const ahead = state === "ahead";
+  const line = ahead ? SEPIA : INK;
+  const hill = "M7 46 C11 29 20 15 32 13 C44 15 53 29 57 46 Z";
   return (
     <span className="island relative block">
       {state === "next" && <span className="island-ring motion-loop" />}
       <svg viewBox="0 0 64 56" className="absolute inset-0 h-full w-full" aria-hidden="true">
-        <path d="M2 50 q8 -4 16 0 t16 0 t16 0 t14 0" fill="none" stroke={ink} strokeWidth="1.5" opacity="0.5" />
+        <path d="M2 50 q8 -4 16 0 t16 0 t16 0 t14 0" fill="none" stroke={ahead ? SEPIA : SEA} strokeWidth="2" opacity="0.7" />
         <path
-          d="M7 46 C11 29 20 15 32 13 C44 15 53 29 57 46 Z"
-          fill={cleared ? INK : `url(#${state === "ahead" ? paleToneId : toneId})`}
-          stroke={ink}
+          d={hill}
+          fill={ahead ? PARCHMENT : arc.mood.land}
+          stroke={line}
           strokeWidth="2.5"
           strokeLinejoin="round"
+          strokeDasharray={ahead ? "4 3" : undefined}
         />
-        <ellipse cx="32" cy="45.5" rx="26" ry="6" fill={PAPER} stroke={ink} strokeWidth="2.5" />
+        {!ahead && <path d={hill} fill={`url(#${dotsId})`} />}
+        <ellipse
+          cx="32"
+          cy="45.5"
+          rx="26"
+          ry="6"
+          fill={ahead ? PARCHMENT : SAND}
+          stroke={line}
+          strokeWidth="2.5"
+          strokeDasharray={ahead ? "4 3" : undefined}
+        />
       </svg>
       <Icon
         aria-hidden="true"
         className="absolute left-1/2 top-[48%] h-[36%] w-[31%] -translate-x-1/2 -translate-y-1/2"
-        style={{ color: cleared ? PAPER : ink }}
+        style={{ color: line }}
         strokeWidth={2.5}
       />
-      {cleared && (
+      {state === "cleared" && (
         <svg viewBox="0 0 20 26" className="island-flag absolute" aria-hidden="true">
-          <path d="M4 25 V3" stroke={INK} strokeWidth="2" strokeLinecap="round" />
-          <path
-            className="flag-cloth motion-loop"
-            d="M5 3 L18 7.5 L5 12 Z"
-            fill="#D3122A"
-            stroke={INK}
-            strokeWidth="1.5"
-            strokeLinejoin="round"
-          />
+          <path d="M4 25 V3" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
+          <g className="flag-cloth motion-loop">
+            <path d="M5 3 L18 4.5 L16 8 L18 11.5 L5 12 Z" fill={INK} stroke={INK} strokeWidth="1.2" strokeLinejoin="round" />
+            <circle cx="10.5" cy="7.5" r="2" fill={PARCHMENT} />
+          </g>
+        </svg>
+      )}
+      {state === "next" && (
+        <svg viewBox="0 0 24 24" className="island-x absolute" aria-hidden="true">
+          <path d="M4 4 L20 20 M20 4 L4 20" stroke={INK} strokeWidth="7" strokeLinecap="round" />
+          <path d="M4 4 L20 20 M20 4 L4 20" stroke={RED} strokeWidth="3.6" strokeLinecap="round" />
         </svg>
       )}
     </span>
@@ -106,12 +120,12 @@ function Route({ cols, sailedTo, className }) {
   );
 }
 
-// The voyage as a chain of islands, one per arc, with the ship anchored at the
-// first one you haven't finished and a card for that next stop underneath.
+// The voyage as a treasure map: one island per arc along a dotted route, the
+// ship anchored at the first one you haven't finished, and a Log Pose
+// underneath pointing the way to that next island.
 export default function VoyageMap({ watchedByArc, onSelectArc }) {
   // useId can include characters like ":" or "«" that don't survive inside url(#...).
-  const toneId = `tone${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const paleToneId = `${toneId}pale`;
+  const dotsId = `dots${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
 
   const stops = ARCS.map((arc, index) => {
     const watched = watchedByArc[arc.id]?.length ?? 0;
@@ -140,86 +154,92 @@ export default function VoyageMap({ watchedByArc, onSelectArc }) {
   }
 
   return (
-    <div>
-      <svg width="0" height="0" className="absolute" aria-hidden="true">
-        <defs>
-          <pattern id={toneId} width="5" height="5" patternUnits="userSpaceOnUse">
-            <rect width="5" height="5" fill={PAPER} />
-            <circle cx="2.5" cy="2.5" r="1" fill={INK} />
-          </pattern>
-          <pattern id={paleToneId} width="5" height="5" patternUnits="userSpaceOnUse">
-            <rect width="5" height="5" fill={PAPER} />
-            <circle cx="2.5" cy="2.5" r="0.9" fill={PALE} />
-          </pattern>
-        </defs>
-      </svg>
+    <div className="rope-frame">
+      <div className="treasure-map px-3 pb-4 pt-3 sm:px-6 sm:pb-6 sm:pt-4">
+        <svg width="0" height="0" className="absolute" aria-hidden="true">
+          <defs>
+            <pattern id={dotsId} width="4.5" height="4.5" patternUnits="userSpaceOnUse">
+              <circle cx="2.25" cy="2.25" r="0.85" fill={INK} opacity="0.32" />
+            </pattern>
+          </defs>
+        </svg>
 
-      <div className="voyage-map" style={shipPosition}>
-        <Route cols={NARROW_COLS} sailedTo={next.index} className="lg:hidden" />
-        <Route cols={WIDE_COLS} sailedTo={next.index} className="hidden lg:block" />
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="map-cartouche inline-block">Chart of the Grand Line</p>
+            <p className="log-label mt-1 pl-1">
+              {clearedCount} of {stops.length} arcs cleared
+            </p>
+          </div>
+          <CompassRose className="map-compass motion-loop h-10 w-10 shrink-0 sm:h-12 sm:w-12" />
+        </div>
 
-        <div aria-hidden="true" className="voyage-ship">
-          <div className="voyage-ship-turn">
-            <div className="ship-bob motion-loop">
-              <Ship className="h-auto w-full" />
+        <div className="voyage-map" style={shipPosition}>
+          <Route cols={NARROW_COLS} sailedTo={next.index} className="lg:hidden" />
+          <Route cols={WIDE_COLS} sailedTo={next.index} className="hidden lg:block" />
+
+          <div aria-hidden="true" className="voyage-ship">
+            <div className="voyage-ship-turn">
+              <div className="ship-bob motion-loop">
+                <Ship className="h-auto w-full" />
+              </div>
             </div>
           </div>
+
+          <ol className="voyage-grid relative">
+            {stops.map(({ arc, index, watched, cleared }) => {
+              const state = cleared ? "cleared" : index === next.index ? "next" : "ahead";
+              const [colNarrow, rowNarrow] = spot(index, NARROW_COLS);
+              const [colWide] = spot(index, WIDE_COLS);
+              return (
+                <li key={arc.id} className="voyage-stop" style={{ "--cn": colNarrow, "--rn": rowNarrow, "--cw": colWide }}>
+                  <button
+                    type="button"
+                    onClick={() => onSelectArc(arc.id)}
+                    title={arc.name}
+                    aria-label={`${arc.name}, ${watched} of ${arc.episodes} episodes watched${cleared ? ", cleared" : ""}`}
+                    className="island-button"
+                  >
+                    <Island arc={arc} state={state} dotsId={dotsId} />
+                  </button>
+                  <span aria-hidden="true" className={`island-name ${state === "next" ? "island-name-next" : ""}`}>
+                    {arc.short}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
         </div>
 
-        <ol className="voyage-grid relative">
-          {stops.map(({ arc, index, watched, cleared }) => {
-            const state = cleared ? "cleared" : index === next.index ? "next" : "ahead";
-            const [colNarrow, rowNarrow] = spot(index, NARROW_COLS);
-            const [colWide] = spot(index, WIDE_COLS);
-            return (
-              <li key={arc.id} className="voyage-stop" style={{ "--cn": colNarrow, "--rn": rowNarrow, "--cw": colWide }}>
-                <button
-                  type="button"
-                  onClick={() => onSelectArc(arc.id)}
-                  title={arc.name}
-                  aria-label={`${arc.name}, ${watched} of ${arc.episodes} episodes watched${cleared ? ", cleared" : ""}`}
-                  className="island-button"
-                >
-                  <Island arc={arc} state={state} toneId={toneId} paleToneId={paleToneId} />
-                </button>
-                <span aria-hidden="true" className={`island-name ${state === "next" ? "island-name-next" : ""}`}>
-                  {arc.short}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
-
-      <div className="mt-4 flex flex-col gap-4 border-t-2 border-dashed border-ink/25 pt-4 sm:flex-row sm:items-end">
-        <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-black uppercase tracking-[0.18em] text-ink/55">
-            {allClear ? "Voyage complete" : "Next stop"} · {clearedCount} of {stops.length} arcs cleared
-          </p>
-          <p className="mt-1.5 flex min-w-0 items-baseline gap-2">
-            <span aria-hidden="true" className="shrink-0 font-brush text-sm text-ink/70">
-              第{kanjiNumber(next.index + 1)}章
-            </span>
-            <span className="truncate font-display text-xl text-ink sm:text-2xl">{next.arc.name}</span>
-          </p>
-          <p className="mt-0.5 text-xs text-ink/60">{note}</p>
-          {!allClear && (
-            <div className="mt-3 flex items-center gap-3">
-              <ProgressBar value={next.watched / next.arc.episodes} label={`${next.arc.name} progress`} className="flex-1" />
-              <span className="shrink-0 font-mono text-xs text-ink/70">
-                {next.watched} / {next.arc.episodes}
-              </span>
+        <div className="log-pose-card mt-3 flex flex-col gap-4 p-3 sm:mt-4 sm:flex-row sm:items-center sm:p-4">
+          <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
+            <LogPose className="h-16 w-16 shrink-0 sm:h-[4.5rem] sm:w-[4.5rem]" />
+            <div className="min-w-0 flex-1">
+              <p className="log-label">{allClear ? "Voyage complete" : "Next island"}</p>
+              <p className="mt-0.5 flex min-w-0 items-baseline gap-2">
+                <span className="shrink-0 font-poster text-sm text-sepia">Arc {arcNumber(next.index)}</span>
+                <span className="truncate font-display text-2xl leading-tight text-ink sm:text-3xl">{next.arc.name}</span>
+              </p>
+              <p className="text-sm leading-snug text-ink/70">{note}</p>
+              {!allClear && (
+                <div className="mt-2 flex items-center gap-3">
+                  <ProgressBar value={next.watched / next.arc.episodes} label={`${next.arc.name} progress`} className="flex-1" />
+                  <span className="shrink-0 font-poster text-xs text-ink/80">
+                    {next.watched} / {next.arc.episodes}
+                  </span>
+                </div>
+              )}
             </div>
-          )}
+          </div>
+          <button
+            type="button"
+            onClick={() => onSelectArc(next.arc.id)}
+            className="pirate-button inline-flex items-center justify-center gap-2"
+          >
+            {allClear ? "Open" : next.watched > 0 ? "Continue" : "Start"}
+            <ArrowRight aria-hidden="true" className="h-4 w-4" strokeWidth={3} />
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => onSelectArc(next.arc.id)}
-          className="ink-button ink-button-small inline-flex items-center justify-center gap-2"
-        >
-          {allClear ? "Open" : next.watched > 0 ? "Continue" : "Start"}
-          <ArrowRight aria-hidden="true" className="h-4 w-4" strokeWidth={3} />
-        </button>
       </div>
     </div>
   );

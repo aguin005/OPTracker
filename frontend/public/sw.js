@@ -11,7 +11,8 @@
 // - Google Fonts font files never change, so each is saved once.
 
 const APP_CACHE = "op-tracker-app-v1";
-const FONT_CACHE = "op-tracker-fonts-v1";
+// v2: the logbook redesign switched fonts, so the old ones get cleared out.
+const FONT_CACHE = "op-tracker-fonts-v2";
 const SHELL = new URL("./", self.registration.scope).href;
 
 // Every ./file the page links to: the built script and styles, icons, manifest.

@@ -1,55 +1,34 @@
 import { useEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
-import { Download, Menu, Pencil, RotateCcw, ScrollText, TriangleAlert, Upload } from "lucide-react";
-import { ARCS, TOTAL_EPISODES, TOTAL_OMNIBUS, arcEpisodes, bountyFor, rankFor } from "../data";
-import { celebrate, pop } from "../effects";
+import { BookOpen, Clapperboard, MapIcon, ScrollText, TriangleAlert } from "lucide-react";
+import { ARCS, TOTAL_EPISODES, TOTAL_OMNIBUS, arcEpisodes, rankFor } from "../data";
+import { burst, celebrate, pop } from "../effects";
 import { useReducedMotion } from "../hooks";
-import { MAX_NAME_LENGTH, byNumber, canUseStorage, downloadBackup, emptyData, readBackupFile } from "../storage";
-import ArcCard from "./ArcCard";
+import { tornEdge, tornStrip } from "../shapes";
+import { byNumber, canUseStorage, downloadBackup, emptyData, readBackupFile } from "../storage";
+import ArcBoard from "./ArcBoard";
+import ArcSheet from "./ArcSheet";
+import CaptainsLog from "./CaptainsLog";
+import CompassMenu from "./CompassMenu";
 import HakiAura from "./HakiAura";
 import MangaShelf from "./MangaShelf";
-import { MangaScene } from "./Scenery";
-import { Modal, ProgressBar, Reveal, SectionTitle } from "./ui";
+import { JollyRoger, SeaScene } from "./Scenery";
+import { SeaDivider, SectionTitle } from "./ui";
 import VoyageMap from "./VoyageMap";
-import WantedPoster from "./WantedPoster";
-
-function MenuItem({ icon: Icon, onClick, children }) {
-  return (
-    <button
-      onClick={onClick}
-      className="flex w-full items-center gap-2.5 px-4 py-3 text-left text-sm font-bold transition-colors hover:bg-ink hover:text-sheet"
-    >
-      <Icon className="h-4 w-4" strokeWidth={2.5} />
-      {children}
-    </button>
-  );
-}
-
-function Stat({ label, value, progress }) {
-  return (
-    <div>
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="text-xs font-bold uppercase tracking-[0.15em] text-ink/60">{label}</span>
-        <span className="font-display text-xl text-ink">{value}</span>
-      </div>
-      <ProgressBar value={progress} label={label} className="mt-1.5" />
-    </div>
-  );
-}
 
 // How long after a tap a newly finished arc still counts as "you just did
 // that", so imports and changes from other tabs don't set off celebrations.
 const CELEBRATION_WINDOW_MS = 1500;
 
+const CAPTION_EDGE = tornEdge(9, 6, 14);
+const PAGE_TEAR = tornStrip(5);
+
 // `data` is everything saved in this browser (see storage.js), and every
 // change goes through `setData`, which writes it back to localStorage.
 export default function OnePieceTracker({ data, setData }) {
-  const { profile, watchedByArc, ownedOmnibus } = data;
+  const { watchedByArc, ownedOmnibus } = data;
   const reduced = useReducedMotion();
 
-  const [expandedArc, setExpandedArc] = useState(null);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [renameOpen, setRenameOpen] = useState(false);
+  const [openArcId, setOpenArcId] = useState(null);
   const [canSave] = useState(canUseStorage);
   const backupInput = useRef(null);
   const lastEditAt = useRef(-Infinity);
@@ -61,6 +40,7 @@ export default function OnePieceTracker({ data, setData }) {
   const mangaProgress = omnibusCount / TOTAL_OMNIBUS;
   const overall = (animeProgress + mangaProgress) / 2;
   const rank = rankFor(overall);
+  const openArc = ARCS.find((arc) => arc.id === openArcId) ?? null;
 
   useEffect(() => {
     const counts = Object.fromEntries(ARCS.map((arc) => [arc.id, watchedByArc[arc.id]?.length ?? 0]));
@@ -97,19 +77,23 @@ export default function OnePieceTracker({ data, setData }) {
   }
 
   // Called by the episode grid for taps, drags, and keyboard presses alike.
-  function paintEpisode(arc, episodeNumber, watched, element) {
+  // Marking one bursts it like a hit, except while a drag paints a run.
+  function paintEpisode(arc, episodeNumber, watched, element, inRun = false) {
     setEpisodeWatched(arc.id, episodeNumber, watched);
     pop(element);
+    if (watched && !inRun) burst(element, { color: arc.mood.glow });
   }
 
-  function markArc(arc, watched) {
+  function markArc(arc, watched, element) {
     markEdited();
     const next = watched ? arcEpisodes(arc) : [];
     setData((prev) => ({ ...prev, watchedByArc: { ...prev.watchedByArc, [arc.id]: next } }));
+    if (watched) burst(element);
   }
 
   function toggleOmnibus(omnibusNumber, element) {
     markEdited();
+    const owning = !ownedOmnibus.includes(omnibusNumber);
     setData((prev) => {
       const owned = prev.ownedOmnibus.includes(omnibusNumber);
       const next = owned
@@ -118,39 +102,18 @@ export default function OnePieceTracker({ data, setData }) {
       return { ...prev, ownedOmnibus: next };
     });
     pop(element, 1.12);
+    if (owning) burst(element);
   }
 
-  function openArcFromMap(arcId) {
-    // Apply the open/close first: if an arc above was open, closing it moves
-    // everything up, and the scroll has to aim at where the card ends up.
-    flushSync(() => setExpandedArc(arcId));
-    document.getElementById(`arc-${arcId}`)?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-  }
-
-  function saveName(event) {
-    event.preventDefault();
-    const name = String(new FormData(event.currentTarget).get("name") ?? "").trim();
-    if (!name) return;
-    setData((prev) => ({ ...prev, profile: { ...prev.profile, name } }));
-    setRenameOpen(false);
-  }
-
-  function openRename() {
-    setMenuOpen(false);
-    setRenameOpen(true);
+  function sailTo(sectionId) {
+    document.getElementById(sectionId)?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
   }
 
   function exportBackup() {
-    setMenuOpen(false);
     downloadBackup(data).catch((err) => {
       console.error("Couldn't export the backup", err);
       window.alert("The backup couldn't be saved. Please try again.");
     });
-  }
-
-  function chooseBackupFile() {
-    setMenuOpen(false);
-    backupInput.current?.click();
   }
 
   async function handleBackupPicked(event) {
@@ -161,181 +124,105 @@ export default function OnePieceTracker({ data, setData }) {
     try {
       const backup = await readBackupFile(file);
       if (!window.confirm("Replace everything tracked in this browser with this backup?")) return;
-      // A backup with progress only (like one saved from the old server)
-      // keeps the name you already have here.
-      setData((prev) => ({ ...backup, profile: backup.profile ?? prev.profile }));
+      setData(backup);
     } catch (err) {
       window.alert(err.message);
     }
   }
 
   function startOver() {
-    setMenuOpen(false);
     const confirmed = window.confirm(
-      "This erases your name and every episode and omnibus tracked in this browser. " +
+      "This erases every episode and omnibus tracked in this browser. " +
         "Export a backup first if you might want them back.\n\nStart over?"
     );
     if (confirmed) setData(emptyData());
   }
 
   return (
-    <div className="paper-page min-h-screen text-ink">
-      <header className="relative border-b-4 border-ink">
-        <MangaScene className="h-[360px] sm:h-[480px]" shipClassName="bottom-1 left-[3%] w-36 sm:left-[8%] sm:w-56">
-          <div className="relative z-10 flex flex-col items-center px-4 pt-12 text-center sm:pt-16">
-            <span className="title-caption motion-once">Grand voyage log</span>
-            <HakiAura intensity={0.85} reach={150} className="mt-4">
-              <h1 className="manga-title title-slam motion-once font-display uppercase" style={{ fontSize: "clamp(2.9rem, 11vw, 6.6rem)" }}>
+    <div className="parchment-page min-h-screen text-ink">
+      <header className="relative">
+        <SeaScene className="h-[400px] sm:h-[520px]" shipClassName="bottom-2 right-[3%] w-40 sm:right-[10%] sm:w-64">
+          <div className="flex flex-col items-center px-4 pt-16 text-center sm:pt-20">
+            <span className="hero-caption motion-once" style={{ clipPath: CAPTION_EDGE }}>
+              Captain&apos;s logbook
+            </span>
+            <HakiAura intensity={0.7} reach={150} className="mt-3">
+              <h1 className="hero-title title-slam motion-once" style={{ fontSize: "clamp(3.7rem, 16vw, 8.4rem)" }}>
                 One Piece
                 <br />
                 Tracker
               </h1>
             </HakiAura>
           </div>
-        </MangaScene>
-
-        <div className="safe-corner absolute z-30">
-          <button
-            onClick={() => setMenuOpen((open) => !open)}
-            aria-label="Menu"
-            aria-expanded={menuOpen}
-            className="menu-button relative z-20 grid h-12 w-12 place-items-center"
-          >
-            <Menu className="h-6 w-6" strokeWidth={2.75} />
-          </button>
-
-          {menuOpen && (
-            <>
-              <div className="fixed inset-0 z-10" onClick={() => setMenuOpen(false)} />
-              <div className="menu-card motion-once absolute right-0 z-20 mt-2 w-52 overflow-hidden py-1">
-                <MenuItem icon={Pencil} onClick={openRename}>Change name</MenuItem>
-                <MenuItem icon={Download} onClick={exportBackup}>Export backup</MenuItem>
-                <MenuItem icon={Upload} onClick={chooseBackupFile}>Import backup</MenuItem>
-                <MenuItem icon={RotateCcw} onClick={startOver}>Start over</MenuItem>
-              </div>
-            </>
-          )}
-        </div>
+        </SeaScene>
+        <div aria-hidden="true" className="page-tear parchment-page" style={{ clipPath: PAGE_TEAR }} />
       </header>
 
-      <main className="relative">
-        <div className="safe-x safe-bottom mx-auto max-w-5xl space-y-16 pt-12">
-          {!canSave && (
-            <div className="panel flex items-start gap-2 border-haki px-4 py-3 text-sm font-bold">
-              <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-haki" strokeWidth={2.5} />
+      <CompassMenu
+        onSailTo={sailTo}
+        onExport={exportBackup}
+        onImport={() => backupInput.current?.click()}
+        onStartOver={startOver}
+      />
+
+      <main className="safe-bottom relative pt-8 sm:pt-12">
+        {!canSave && (
+          <div className="safe-x mx-auto mb-10 max-w-5xl">
+            <div className="warning-note flex items-start gap-2 px-4 py-3 text-sm font-bold">
+              <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-ribbon" strokeWidth={2.5} />
               <p>
                 This browser is blocking site storage, so your progress will be lost when you close this page.
                 Allow site data for this page to keep it.
               </p>
             </div>
-          )}
+          </div>
+        )}
 
-          <section className="grid items-center gap-12 md:grid-cols-[300px_minmax(0,1fr)] md:gap-14">
-            <WantedPoster
-              name={profile.name}
-              bounty={bountyFor(overall)}
-              rank={rank}
-              onRename={() => setRenameOpen(true)}
-            />
+        <section id="log" className="safe-x mx-auto max-w-5xl scroll-mt-6">
+          <SectionTitle icon={ScrollText} title="Captain's Log" note="Your tallies so far. They update as you tick off episodes and volumes." />
+          <CaptainsLog episodesWatched={episodesWatched} omnibusCount={omnibusCount} overall={overall} rank={rank} />
+        </section>
 
-            <Reveal className="panel">
-              <div className="panel-header flex items-center gap-2 px-5 py-3">
-                <ScrollText className="h-5 w-5" strokeWidth={2.5} />
-                <h2 className="font-display text-lg uppercase tracking-wide">Captain's Log</h2>
-                <span aria-hidden="true" className="ml-auto font-brush text-lg">
-                  航海日誌
-                </span>
-              </div>
-              <div className="space-y-5 p-5">
-                <Stat label="Episodes watched" value={`${episodesWatched} / ${TOTAL_EPISODES}`} progress={animeProgress} />
-                <Stat label="Omnibus owned" value={`${omnibusCount} / ${TOTAL_OMNIBUS}`} progress={mangaProgress} />
-                <div className="rank-box px-4 py-3">
-                  <p className="text-xs font-bold uppercase tracking-[0.15em] text-ink/60">
-                    Rank · {Math.floor(overall * 100)}% of the voyage
-                  </p>
-                  <p className="mt-1 font-display text-2xl text-ink">{rank.title}</p>
-                  <p className="mt-1 text-xs text-ink/70">
-                    {rank.next
-                      ? `Next up: ${rank.next.title} at ${Math.round(rank.next.at * 100)}%. Your haki grows with every rank.`
-                      : "Every episode and every volume. The whole voyage is yours."}
-                  </p>
-                </div>
-              </div>
-            </Reveal>
-          </section>
+        <SeaDivider shipAt={74} />
 
-          <section>
-            <SectionTitle title="The Voyage" kanji="航路" />
-            <Reveal className="panel px-4 pb-5 pt-3 sm:px-6 sm:pb-6">
-              <VoyageMap watchedByArc={watchedByArc} onSelectArc={openArcFromMap} />
-            </Reveal>
-          </section>
+        <section id="voyage" className="safe-x mx-auto max-w-5xl scroll-mt-6">
+          <SectionTitle icon={MapIcon} title="The Voyage" note="Tap an island to open its log. The red X marks your next stop." />
+          <VoyageMap watchedByArc={watchedByArc} onSelectArc={setOpenArcId} />
+        </section>
 
-          <section>
-            <SectionTitle
-              title="Anime Log"
-              kanji="アニメ"
-              subtitle={
-                <>
-                  <span className="[@media(pointer:coarse)]:hidden">
-                    Open an arc and tap episodes as you watch them, or drag across a run of them at once.
-                  </span>
-                  <span className="hidden [@media(pointer:coarse)]:inline">
-                    Open an arc and tap episodes as you watch them, or press and hold one, then drag across a run.
-                  </span>
-                </>
-              }
-            />
-            <div className="space-y-4">
-              {ARCS.map((arc, i) => (
-                <ArcCard
-                  key={arc.id}
-                  arc={arc}
-                  index={i}
-                  watchedList={watchedByArc[arc.id] || []}
-                  isOpen={expandedArc === arc.id}
-                  onToggle={() => setExpandedArc(expandedArc === arc.id ? null : arc.id)}
-                  onMarkArc={markArc}
-                  onPaintEpisode={paintEpisode}
-                />
-              ))}
-            </div>
-          </section>
+        <SeaDivider shipAt={22} flip />
 
-          <section>
-            <SectionTitle title="Manga Log" kanji="単行本" subtitle="Tap a spine to put that omnibus on your shelf." />
-            <Reveal className="panel px-3 pt-4 sm:px-5">
-              <MangaShelf ownedOmnibus={ownedOmnibus} onToggle={toggleOmnibus} />
-            </Reveal>
-          </section>
+        <section id="arcs" className="safe-x mx-auto max-w-5xl scroll-mt-6">
+          <SectionTitle icon={Clapperboard} title="Anime Log" note="Every arc has its own poster. Tap one to tick off its episodes." />
+          <ArcBoard watchedByArc={watchedByArc} onOpenArc={setOpenArcId} />
+        </section>
 
-          <footer className="border-t-[3px] border-ink pt-6 text-center text-xs text-ink/60">
-            <p>
-              Progress saves automatically in this browser. Export a backup from the menu to keep a copy or move it to
-              another device.
-            </p>
-            <p className="mt-1">Unofficial fan-made tracker.</p>
-          </footer>
-        </div>
+        <SeaDivider shipAt={62} />
+
+        <section id="shelf" className="safe-x mx-auto max-w-5xl scroll-mt-6">
+          <SectionTitle icon={BookOpen} title="Manga Log" note="Tap a spine to put that omnibus on your shelf." />
+          <MangaShelf ownedOmnibus={ownedOmnibus} onToggle={toggleOmnibus} />
+        </section>
+
+        <footer className="safe-x mx-auto mt-14 max-w-5xl text-center text-sm text-ink/70">
+          <JollyRoger size={34} className="mx-auto mb-2 opacity-80" />
+          <p>
+            Progress saves automatically in this browser. Export a backup from the compass menu to keep a copy or move
+            it to another device.
+          </p>
+          <p className="mt-1">Unofficial fan-made tracker.</p>
+        </footer>
       </main>
 
-      {renameOpen && (
-        <Modal title="Change your name" onClose={() => setRenameOpen(false)}>
-          <form onSubmit={saveName} className="space-y-6">
-            <input
-              name="name"
-              defaultValue={profile.name}
-              maxLength={MAX_NAME_LENGTH}
-              required
-              autoFocus
-              aria-label="Your name"
-              className="poster-input"
-            />
-            <button type="submit" className="ink-button w-full">
-              Save
-            </button>
-          </form>
-        </Modal>
+      {openArc && (
+        <ArcSheet
+          arc={openArc}
+          watchedList={watchedByArc[openArc.id] || []}
+          onClose={() => setOpenArcId(null)}
+          onGoTo={setOpenArcId}
+          onMarkArc={markArc}
+          onPaintEpisode={paintEpisode}
+        />
       )}
 
       <input

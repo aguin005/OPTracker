@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { useInView } from "../hooks";
+import { Ship } from "./Scenery";
 
 // Slides its content up into place the first time it scrolls into view.
 export function Reveal({ as: Tag = "div", delay = 0, className = "", style, children, ...rest }) {
@@ -18,28 +19,28 @@ export function Reveal({ as: Tag = "div", delay = 0, className = "", style, chil
   );
 }
 
-// A chapter-title banner: paper lettering on a slanted ink block, a vertical
-// brush-written Japanese tag beside it, and the subtitle in a narration box.
-export function SectionTitle({ title, kanji, subtitle }) {
+// A logbook heading: a red wax-seal stamp with an icon, the title in rough
+// pirate lettering over a stroke of yellow paint, and a note scribbled under
+// it in marker.
+export function SectionTitle({ icon: Icon, title, note }) {
   return (
-    <Reveal className="mb-6">
-      <div className="flex items-start gap-3">
-        <h2 className="section-banner font-display uppercase leading-none" style={{ fontSize: "clamp(1.9rem, 5.5vw, 3.2rem)" }}>
-          {title}
-        </h2>
-        {kanji && (
-          <span aria-hidden="true" className="kanji-tag font-brush">
-            {kanji}
+    <Reveal className="mb-6 sm:mb-8">
+      <div className="flex items-center gap-3 sm:gap-4">
+        {Icon && (
+          <span aria-hidden="true" className="title-seal grid shrink-0 place-items-center">
+            <Icon className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.5} />
           </span>
         )}
+        <h2 className="section-title font-display">{title}</h2>
       </div>
-      {subtitle && <p className="narration mt-3 max-w-2xl">{subtitle}</p>}
+      {note && <p className="scribble mt-2 max-w-2xl sm:mt-3">{note}</p>}
     </Reveal>
   );
 }
 
-// Built from spans so it can sit inside a button.
-export function ProgressBar({ value, label, className = "" }) {
+// A length of rope that fills a hemp-colored groove. `color` paints it in an
+// arc's own color instead. Built from spans so it can sit inside a button.
+export function ProgressBar({ value, label, color, className = "" }) {
   const percent = Math.max(0, Math.min(100, value * 100));
   return (
     <span
@@ -48,44 +49,106 @@ export function ProgressBar({ value, label, className = "" }) {
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(percent)}
-      className={`progress-track block ${className}`}
+      className={`rope-track block ${className}`}
     >
-      <span className="progress-fill motion-loop block" style={{ width: `${percent}%` }} />
+      <span
+        className={`rope-fill block ${color ? "rope-fill-color" : ""}`}
+        style={{ width: `${percent}%`, ...(color ? { "--fill": color } : null) }}
+      />
     </span>
   );
 }
 
-// A manga panel pop-up. Clicking the backdrop, the X, or pressing Escape closes it.
-export function Modal({ title, onClose, children }) {
+const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+
+// A page that slides up over everything else: a sheet from the bottom on
+// phones, a card in the middle on bigger screens. The page behind stops
+// scrolling, Tab stays inside, and the backdrop, the X, or Escape close it,
+// handing focus back to whatever opened it.
+export function Sheet({ label, onClose, className = "", style, children }) {
+  const dialog = useRef(null);
+  const closeRef = useRef(onClose);
+
   useEffect(() => {
-    function handleKey(event) {
-      if (event.key === "Escape") onClose();
-    }
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
+    closeRef.current = onClose;
   }, [onClose]);
 
+  useEffect(() => {
+    const opener = document.activeElement;
+    const root = document.documentElement;
+    const before = { root: root.style.overflow, body: document.body.style.overflow };
+    root.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    dialog.current?.focus({ preventScroll: true });
+
+    function handleKey(event) {
+      if (event.key === "Escape") {
+        closeRef.current();
+        return;
+      }
+      if (event.key !== "Tab" || !dialog.current) return;
+      const items = [...dialog.current.querySelectorAll(FOCUSABLE)];
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog.current)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    window.addEventListener("keydown", handleKey);
+    return () => {
+      window.removeEventListener("keydown", handleKey);
+      root.style.overflow = before.root;
+      document.body.style.overflow = before.body;
+      opener?.focus?.({ preventScroll: true });
+    };
+  }, []);
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-6" onClick={onClose}>
-      <div className="modal-backdrop absolute inset-0" />
+    <div className="sheet-layer fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
+      <div className="sheet-backdrop absolute inset-0" onClick={onClose} />
       <div
+        ref={dialog}
         role="dialog"
         aria-modal="true"
-        aria-label={title}
-        className="modal-card motion-once relative w-full max-w-sm p-5"
-        onClick={(e) => e.stopPropagation()}
+        aria-label={label}
+        tabIndex={-1}
+        className={`sheet-card motion-once relative flex w-full flex-col outline-none sm:max-w-3xl ${className}`}
+        style={style}
       >
-        <div className="mb-5 flex items-center justify-between gap-3">
-          <h3 className="font-display text-xl uppercase text-ink">{title}</h3>
-          <button
-            onClick={onClose}
-            aria-label="Close"
-            className="grid h-9 w-9 shrink-0 place-items-center border-2 border-ink text-ink transition-colors hover:bg-ink hover:text-sheet"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
         {children}
+      </div>
+    </div>
+  );
+}
+
+export function CloseButton({ onClick, label = "Close" }) {
+  return (
+    <button type="button" onClick={onClick} aria-label={label} className="icon-button grid h-10 w-10 shrink-0 place-items-center">
+      <X className="h-5 w-5" strokeWidth={3} />
+    </button>
+  );
+}
+
+// The horizon between two sections: a line of sea with drifting wave marks,
+// and a small ship bobbing along it, placed at `shipAt` percent across.
+export function SeaDivider({ shipAt = 70, flip = false }) {
+  return (
+    <div aria-hidden="true" className="safe-x mx-auto my-10 max-w-5xl sm:my-14">
+      <div className="sea-divider relative">
+        <div className="sea-divider-water motion-loop" />
+        <div className="absolute bottom-[13px] w-11 sm:w-12" style={{ left: `calc(${shipAt}% - 1.5rem)` }}>
+          <div className={flip ? "-scale-x-100" : ""}>
+            <div className="ship-bob motion-loop">
+              <Ship className="h-auto w-full" />
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

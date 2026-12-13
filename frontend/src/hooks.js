@@ -18,8 +18,8 @@ export function useReducedMotion() {
   return useSyncExternalStore(subscribeToMotionPreference, prefersReducedMotion, () => false);
 }
 
-// Rolls a number toward `target` whenever it changes, like a bounty being
-// rewritten on the poster. With reduced motion it just shows the target.
+// Rolls a number toward `target` whenever it changes, like a tally being
+// rewritten in the log. With reduced motion it just shows the target.
 export function useCountUp(target, duration = 900) {
   const reduced = useReducedMotion();
   const [shown, setShown] = useState(target);
@@ -69,4 +69,58 @@ export function useInView() {
   }, [inView]);
 
   return [ref, inView];
+}
+
+// Sets `--scroll` on the element to how far the page has scrolled past its
+// top, in pixels, so CSS can move its layers at different speeds. Stops
+// updating once it's out of view, and does nothing with reduced motion.
+export function useParallax(ref) {
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    const element = ref.current;
+    if (reduced || !element) return undefined;
+    let frame = 0;
+
+    function update() {
+      frame = 0;
+      const scrolled = Math.min(Math.max(window.scrollY, 0), element.offsetHeight);
+      element.style.setProperty("--scroll", scrolled.toFixed(1));
+    }
+    function handleScroll() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+
+    update();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      cancelAnimationFrame(frame);
+      element.style.removeProperty("--scroll");
+    };
+  }, [ref, reduced]);
+}
+
+// Pointer handlers that tip a card toward the mouse, like picking a poster up
+// off the board. Only real mice tilt it, fingers and pens leave it be, and so
+// does reduced motion. The CSS reads --tilt-x and --tilt-y (see .tilt).
+export function useTilt(maxDegrees = 7) {
+  const reduced = useReducedMotion();
+
+  function onPointerMove(event) {
+    if (reduced || event.pointerType !== "mouse") return;
+    const card = event.currentTarget;
+    const box = card.getBoundingClientRect();
+    const x = (event.clientX - box.left) / box.width - 0.5;
+    const y = (event.clientY - box.top) / box.height - 0.5;
+    card.style.setProperty("--tilt-x", `${(-y * maxDegrees).toFixed(2)}deg`);
+    card.style.setProperty("--tilt-y", `${(x * maxDegrees).toFixed(2)}deg`);
+  }
+
+  function onPointerLeave(event) {
+    event.currentTarget.style.removeProperty("--tilt-x");
+    event.currentTarget.style.removeProperty("--tilt-y");
+  }
+
+  return { onPointerMove, onPointerLeave };
 }
