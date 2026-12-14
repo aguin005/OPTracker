@@ -24,13 +24,13 @@ const HILL = "M7 46 C11 29 20 15 32 13 C44 15 53 29 57 46 Z";
 const NEXT_RING = burst(32, 33, 34, 27, 12, 5, 0.2);
 
 // Islands you've cleared are inked solid and fly a flag, the next one is
-// shaded in screentone inside a spiky burst, and the ones still ahead are
+// cross-hatched inside a spiky burst, and the ones still ahead are
 // only pencilled in with a dashed line.
 function Island({ state, toneId }) {
   const ahead = state === "ahead";
   return (
     <span className="island relative block">
-      <svg viewBox="0 0 64 56" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
+      <svg viewBox="0 0 64 56" className="ink-wobble absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
         {state === "next" && <path d={NEXT_RING} className="island-burst motion-loop" />}
         <path d="M2 51 q8 -4 16 0 t16 0 t16 0 t14 0" fill="none" stroke={INK} strokeWidth="1.6" strokeLinecap="round" />
         <path
@@ -139,8 +139,8 @@ export default function VoyageMap({ watchedByArc, next, onSelectArc }) {
       <Cut shape={chartShape} className="chart panel -mx-[10px] sm:mx-0">
         <svg width="0" height="0" className="absolute" aria-hidden="true">
           <defs>
-            <pattern id={toneId} width="4.2" height="4.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <circle cx="2.1" cy="2.1" r="1" fill={INK} />
+            <pattern id={toneId} width="3.4" height="3.4" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)">
+              <path d="M-1 1.7 H4.4 M1.7 -1 V4.4" fill="none" stroke={INK} strokeWidth="0.85" />
             </pattern>
           </defs>
         </svg>

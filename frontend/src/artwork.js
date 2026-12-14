@@ -1,4 +1,4 @@
-import { INK, PAPER, burst, cloud, curl, f, focusLines, gulls, hatch, rng, seaRows, speedLines, stipple, tone } from "./pen";
+import { INK, PAPER, burst, cloud, curl, f, focusLines, gulls, hatch, rng, seaRows, shade, skyLines, speedLines, stipple } from "./pen";
 
 // The page's pen-and-ink illustrations, drawn to fit whatever size their
 // panel turns out to be. Each returns the inside of an <svg>, and `p` is a
@@ -17,16 +17,13 @@ export function splash(w, h, p) {
   const k = h / 444;
   const horizon = 250 * k;
   const dx = w - 364 * k - (w > 600 ? w * 0.05 : 0);
-  let s = `<defs>${tone(`${p}t`, 0.95)}
-<linearGradient id="${p}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="0.2" stop-color="#f2f2f2"/><stop offset="0.4" stop-color="#c9c9c9"/><stop offset="0.58" stop-color="#8a8a8a"/><stop offset="0.74" stop-color="#454545"/><stop offset="0.88" stop-color="#151515"/><stop offset="1" stop-color="#000"/></linearGradient>
-<mask id="${p}m"><rect width="${f(w)}" height="${f(200 * k)}" fill="url(#${p}f)"/></mask>
-<clipPath id="${p}s1"><path d="M240 182 L284 184 Q290 210 284 236 L240 234 Q232 208 240 182 Z"/></clipPath>
+  let s = `<defs><clipPath id="${p}s1"><path d="M240 182 L284 184 Q290 210 284 236 L240 234 Q232 208 240 182 Z"/></clipPath>
 <clipPath id="${p}s2"><path d="M208 206 L248 208 Q254 228 248 250 L208 248 Q200 228 208 206 Z"/></clipPath>
 <clipPath id="${p}s3"><path d="M246 140 L278 142 Q282 160 278 176 L246 174 Q240 157 246 140 Z"/></clipPath>
 </defs>`;
   s += `<rect width="${f(w)}" height="${f(h)}" fill="${PAPER}"/>`;
-  // Screentone sky, fading out smoothly toward the horizon.
-  s += `<rect width="${f(w)}" height="${f(200 * k)}" fill="url(#${p}t)" mask="url(#${p}m)" opacity="0.9"/>`;
+  // A sky ruled in pen, thinning out toward the horizon.
+  s += ink(skyLines(0, w, 0, 190 * k, 17, { step: 4.6 }), 0.85);
 
   // Small clouds far off to the left, and on wide screens a few more between.
   s += `<g transform="scale(${f(k * 100) / 100})">`;
@@ -94,9 +91,9 @@ export function splash(w, h, p) {
 // ---------- One small scene per arc ----------
 // Each is drawn 164 units tall and W units wide, whatever W the panel needs.
 
-function eastBlue(W, p) {
-  let s = `<defs>${tone(`${p}t`, 0.8)}</defs><rect width="${f(W)}" height="164" fill="${PAPER}"/>`;
-  s += `<rect width="${f(W)}" height="58" fill="url(#${p}t)" opacity="0.55"/>`;
+function eastBlue(W) {
+  let s = `<rect width="${f(W)}" height="164" fill="${PAPER}"/>`;
+  s += ink(skyLines(0, W, 0, 62, 3, { step: 4 }), 0.8);
   const sx = W * 0.66;
   s += `<circle cx="${f(sx)}" cy="40" r="14" fill="${PAPER}" ${line()}/>`;
   s += ink(`M${f(sx)} 18 V11 M${f(sx)} 62 V69 M${f(sx - 22)} 40 H${f(sx - 29)} M${f(sx + 22)} 40 H${f(sx + 29)} M${f(sx - 16)} 24 l-5 -5 M${f(sx + 16)} 24 l5 -5 M${f(sx - 16)} 56 l-5 5 M${f(sx + 16)} 56 l5 5`);
@@ -114,9 +111,9 @@ function eastBlue(W, p) {
 }
 
 function alabasta(W, p) {
-  let s = `<defs>${tone(`${p}t`, 1.1, 4)}</defs><rect width="${f(W)}" height="164" fill="${PAPER}"/>`;
+  let s = `<defs>${shade(`${p}t`, { w: 0.9, step: 3, angle: -50 })}</defs><rect width="${f(W)}" height="164" fill="${PAPER}"/>`;
   const cx = W * 0.42;
-  s += `<circle cx="${f(cx)}" cy="48" r="24" fill="url(#${p}t)" opacity="0.7"/><circle cx="${f(cx)}" cy="48" r="13" fill="${PAPER}" ${line()}/>`;
+  s += `<circle cx="${f(cx)}" cy="48" r="24" fill="url(#${p}t)"/><circle cx="${f(cx)}" cy="48" r="13" fill="${PAPER}" ${line()}/>`;
   if (W > 170) {
     const px = W * 0.78;
     s += `<path d="M${f(px - 34)} 104 L${f(px)} 62 L${f(px + 34)} 104 Z" fill="${PAPER}" ${line()}/>`;
@@ -130,10 +127,10 @@ function alabasta(W, p) {
   return s;
 }
 
-function skyIsland(W, p) {
-  let s = `<defs>${tone(`${p}t`, 1.0)}</defs><rect width="${f(W)}" height="164" fill="${PAPER}"/>`;
-  s += `<rect width="${f(W)}" height="164" fill="url(#${p}t)" opacity="0.6"/>`;
-  s += `<path d="${focusLines(W - 64, 34, 70, 50, 80, 11, 600, 0.002, 0.005)}" fill="${INK}" opacity="0.9"/>`;
+function skyIsland(W) {
+  let s = `<rect width="${f(W)}" height="164" fill="${PAPER}"/>`;
+  s += ink(skyLines(0, W, 0, 130, 9, { step: 5.2 }), 0.8);
+  s += `<path d="${focusLines(W - 64, 34, 70, 50, 44, 11, 600, 0.002, 0.004)}" fill="${INK}"/>`;
   const lobes = [];
   const r = rng(9);
   for (let x = 16, i = 0; x < W + 30; x += 40, i++) {
@@ -149,7 +146,7 @@ function skyIsland(W, p) {
 }
 
 function water7(W, p) {
-  let s = `<defs>${tone(`${p}t`, 0.9, 4)}</defs><rect width="${f(W)}" height="164" fill="${PAPER}"/>`;
+  let s = `<defs>${shade(`${p}t`, { w: 0.8, step: 2.8, angle: -60 })}</defs><rect width="${f(W)}" height="164" fill="${PAPER}"/>`;
   const windows = (x, y0, rows) => {
     let d = "";
     for (let i = 0; i < rows; i++) d += `M${x + 8} ${y0 + i * 18} h6 v8 h-6 z M${x + 18} ${y0 + i * 18} h6 v8 h-6 z`;
@@ -197,7 +194,7 @@ function thrillerBark(W) {
 
 function summitWar(W, p) {
   const c = W / 2;
-  let s = `<defs>${tone(`${p}t`, 1.1, 4)}</defs><rect width="${f(W)}" height="164" fill="${PAPER}"/>`;
+  let s = `<defs>${shade(`${p}t`, { w: 0.8, step: 3.2, angle: -40, cross: true })}</defs><rect width="${f(W)}" height="164" fill="${PAPER}"/>`;
   s += `<path d="${focusLines(c, 68, 30, 26, 64, 21, 400, 0.004, 0.012)}" fill="${INK}"/>`;
   s += `<path d="${burst(c, 68, 54, 44, 14, 5, 0.3)}" fill="${PAPER}" ${line(2)}/>`;
   s += `<path d="${burst(c, 68, 30, 24, 10, 9, 0.3)}" fill="url(#${p}t)" ${line(1.5)}/>`;
@@ -221,10 +218,10 @@ function fishMan(W) {
 }
 
 // A colosseum under a cage of strings coming down from the sky.
-function dressrosa(W, p) {
+function dressrosa(W) {
   const c = W / 2;
-  let s = `<defs>${tone(`${p}t`, 0.85)}</defs><rect width="${f(W)}" height="164" fill="${PAPER}"/>`;
-  s += `<rect width="${f(W)}" height="96" fill="url(#${p}t)" opacity="0.45"/>`;
+  let s = `<rect width="${f(W)}" height="164" fill="${PAPER}"/>`;
+  s += ink(skyLines(0, W, 0, 100, 12, { step: 4.4 }), 0.75);
   let strings = "";
   for (let i = 0; i <= 22; i++) {
     const x = -0.3 * W + (i / 22) * 1.6 * W;
@@ -257,8 +254,8 @@ function dressrosa(W, p) {
 // A castle built of stacked cake tiers, dripping icing, with swirling clouds.
 function wholeCake(W, p) {
   const c = W / 2;
-  let s = `<defs>${tone(`${p}t`, 0.8)}</defs><rect width="${f(W)}" height="164" fill="${PAPER}"/>`;
-  s += `<rect width="${f(W)}" height="130" fill="url(#${p}t)" opacity="0.3"/>`;
+  let s = `<defs>${shade(`${p}t`, { w: 0.75, step: 2.6, angle: -30 })}</defs><rect width="${f(W)}" height="164" fill="${PAPER}"/>`;
+  s += ink(skyLines(0, W, 0, 112, 14, { step: 5.2 }), 0.7);
   for (const [x, y, r] of [[W * 0.14, 34, 12], [W * 0.86, 50, 10]]) {
     s += `<circle cx="${f(x)}" cy="${y}" r="${r + 3}" fill="${PAPER}"/>`;
     s += ink(curl(x, y, r, 0, 1.6, 1, 34), 1.4);
@@ -290,8 +287,9 @@ function wholeCake(W, p) {
 // A snow-capped mountain, a tiered castle on a cliff, and drifting petals.
 function wano(W, p) {
   const m = W * 0.64;
-  let s = `<defs>${tone(`${p}t`, 0.9)}<clipPath id="${p}m"><path d="M${f(m - 96)} 132 Q${f(m - 36)} 70 ${f(m - 12)} 30 L${f(m + 12)} 30 Q${f(m + 36)} 70 ${f(m + 96)} 132 Z"/></clipPath></defs>`;
-  s += `<rect width="${f(W)}" height="164" fill="${PAPER}"/><rect width="${f(W)}" height="80" fill="url(#${p}t)" opacity="0.5"/>`;
+  let s = `<defs><clipPath id="${p}m"><path d="M${f(m - 96)} 132 Q${f(m - 36)} 70 ${f(m - 12)} 30 L${f(m + 12)} 30 Q${f(m + 36)} 70 ${f(m + 96)} 132 Z"/></clipPath></defs>`;
+  s += `<rect width="${f(W)}" height="164" fill="${PAPER}"/>`;
+  s += ink(skyLines(0, W, 0, 84, 15, { step: 4 }), 0.8);
   s += `<path d="M${f(m - 96)} 132 Q${f(m - 36)} 70 ${f(m - 12)} 30 L${f(m + 12)} 30 Q${f(m + 36)} 70 ${f(m + 96)} 132 Z" fill="${PAPER}" ${line()}/>`;
   s += `<path d="${hatch(m - 100, 64, m + 100, 134, 3, 70)}" stroke="${INK}" stroke-width="0.8" clip-path="url(#${p}m)"/>`;
   s += `<path d="M${f(m - 33)} 62 l8 6 6 -8 7 7 6 -6 6 8 7 -6 6 6 Q${f(m + 22)} 50 ${f(m + 12)} 30 L${f(m - 12)} 30 Q${f(m - 22)} 48 ${f(m - 33)} 62 Z" fill="${PAPER}" ${line(1.3)}/>`;
@@ -320,7 +318,7 @@ function wano(W, p) {
 // A domed egg-shaped island floating over the sea, ringed by an orbit.
 function egghead(W, p) {
   const c = W / 2;
-  let s = `<defs>${tone(`${p}t`, 0.9)}<clipPath id="${p}e"><ellipse cx="${f(c)}" cy="66" rx="26" ry="34"/></clipPath></defs>`;
+  let s = `<defs>${shade(`${p}t`, { w: 0.8, step: 2.8, angle: -55 })}<clipPath id="${p}e"><ellipse cx="${f(c)}" cy="66" rx="26" ry="34"/></clipPath></defs>`;
   s += `<rect width="${f(W)}" height="164" fill="${PAPER}"/>`;
   s += `<path d="${speedLines(0, W, 6, 40, Math.round(W / 9), 31)}" fill="${INK}" opacity="0.75"/>`;
   s += ink(`M${f(c - 54)} 80 A54 13 0 0 1 ${f(c + 54)} 80`, 1.3);

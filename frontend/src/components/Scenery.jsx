@@ -1,14 +1,15 @@
 import { INK, PAPER } from "../pen";
 
 // Small pen-and-ink pieces used around the page, drawn without copying any of
-// the series' characters, ships, or logos. All of it is decorative, so it's
-// hidden from screen readers. Looping animations use the `motion-loop` class,
-// which pauses them when reduced motion is requested.
+// the series' characters, ships, or logos, and roughed up by the ink wobble
+// filter from sketch.js. All of it is decorative, so it's hidden from screen
+// readers. Looping animations use the `motion-loop` class, which pauses them
+// when reduced motion is requested.
 
 // A plain skull and crossbones.
 export function JollyRoger({ size = 64, ink = INK, paper = PAPER, className = "" }) {
   return (
-    <svg viewBox="0 0 100 100" width={size} height={size} className={className} aria-hidden="true">
+    <svg viewBox="0 0 100 100" width={size} height={size} className={`ink-wobble ${className}`} aria-hidden="true">
       <g fill={ink}>
         {[34, -34].map((deg) => (
           <g key={deg} transform={`rotate(${deg} 50 62)`}>
@@ -39,7 +40,7 @@ export function JollyRoger({ size = 64, ink = INK, paper = PAPER, className = ""
 export function CompassRose({ className = "", spinning = false }) {
   const ticks = Array.from({ length: 32 }, (_, i) => i * 11.25);
   return (
-    <svg viewBox="0 0 100 100" className={className} aria-hidden="true">
+    <svg viewBox="0 0 100 100" className={`ink-wobble ${className}`} aria-hidden="true">
       <circle cx="50" cy="50" r="46" fill={PAPER} stroke={INK} strokeWidth="3.5" />
       <circle cx="50" cy="50" r="39" fill="none" stroke={INK} strokeWidth="1.4" />
       {ticks.map((deg) => (
@@ -73,7 +74,7 @@ export function CompassRose({ className = "", spinning = false }) {
 // A little ship for the map: a black hull, two outlined sails, and a flag.
 export function Ship({ className = "", style }) {
   return (
-    <svg viewBox="0 0 64 56" className={className} style={style} aria-hidden="true">
+    <svg viewBox="0 0 64 56" className={`ink-wobble ${className}`} style={style} aria-hidden="true">
       <path d="M22 44 V10 M38 44 V4" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
       <path d="M38 3 Q45 0 52 3 L51 11 Q45 9 38 11 Z" fill={INK} />
       <circle cx="44.5" cy="6.4" r="1.7" fill={PAPER} />

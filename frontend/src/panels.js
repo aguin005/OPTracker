@@ -1,3 +1,5 @@
+import { f, rng, roughLine } from "./pen";
+
 // Geometry for manga panels cut at angles. Points are [x, y] in pixels.
 
 // The bounding box of a panel's corner points on the page, and the same
@@ -58,3 +60,87 @@ export function rowPanels(x0, x1, top, bottom, dividers, gap = 8) {
   return panels;
 }
 
+
+// The same seed for the same panel every time it's drawn.
+function seedOf(points) {
+  let h = 7;
+  for (const [x, y] of points) h = (h * 31 + Math.round(x) * 17 + Math.round(y) * 13) >>> 0;
+  return h;
+}
+
+// Every side of a panel as a run of points that wanders up to `amp` pixels
+// off the straight line, a little at a time, like a hand pulling a pen along
+// a ruler that isn't there. The corners stay where they are.
+function shakyRuns(points, seed, amp, step = 22) {
+  const r = rng(seed);
+  return points.map(([x0, y0], i) => {
+    const [x1, y1] = points[(i + 1) % points.length];
+    const len = Math.hypot(x1 - x0, y1 - y0) || 1;
+    const nx = -(y1 - y0) / len;
+    const ny = (x1 - x0) / len;
+    const n = Math.max(1, Math.round(len / step));
+    const run = [[x0, y0]];
+    let o = 0;
+    for (let k = 1; k < n; k++) {
+      o = o * 0.55 + (r() * 2 - 1) * amp * 0.75;
+      const t = k / n;
+      run.push([x0 + (x1 - x0) * t + nx * o, y0 + (y1 - y0) * t + ny * o]);
+    }
+    return run;
+  });
+}
+
+const pt = ([x, y]) => `${f(x)} ${f(y)}`;
+
+// Which side of the panel a pair of point indexes names, and which way round.
+function sideOf(n, [a, b]) {
+  if (b === (a + 1) % n) return { side: a, reverse: false };
+  if (a === (b + 1) % n) return { side: b, reverse: true };
+  return null;
+}
+
+// A panel drawn by hand. Returns:
+//  - clip: the cut, as points for clip-path, its sides a little shaky.
+//  - ring: a closed path along the cut, for the keyboard focus frame.
+//  - line: the frame, drawn on its own shaky line, so its width swells and
+//    thins where the two lines drift apart. Only the sides in `edges`.
+//  - strays: thin second strokes that drift off the frame and run past the
+//    corners.
+export function sketchPanel(points, edges) {
+  const n = points.length;
+  const seed = seedOf(points);
+  const clipRuns = shakyRuns(points, seed, 0.8);
+  const lineRuns = shakyRuns(points, seed + 1, 1.3);
+  const sides = (edges ?? points.map((_, i) => [i, (i + 1) % n])).map((e) => sideOf(n, e)).filter(Boolean);
+
+  const ring = `M${lineRuns.flat().map(pt).join("L")}Z`;
+  let line = "";
+  for (const { side } of sides) {
+    line += `M${[...lineRuns[side], points[(side + 1) % n]].map(pt).join("L")}`;
+  }
+
+  // The middle of the panel, to know which way is in.
+  const cx = points.reduce((sum, p) => sum + p[0], 0) / n;
+  const cy = points.reduce((sum, p) => sum + p[1], 0) / n;
+  const r = rng(seed + 2);
+  let strays = "";
+  for (const { side } of sides) {
+    if (r() < 0.25) continue;
+    const [x0, y0] = points[side];
+    const [x1, y1] = points[(side + 1) % n];
+    const len = Math.hypot(x1 - x0, y1 - y0) || 1;
+    let nx = -(y1 - y0) / len;
+    let ny = (x1 - x0) / len;
+    if ((cx - x0) * nx + (cy - y0) * ny < 0) {
+      nx = -nx;
+      ny = -ny;
+    }
+    // One end tucked under the frame, the other drifting a few pixels in.
+    const near = 2 + r() * 1.5;
+    const far = 4.5 + r() * 4;
+    const [i0, i1] = r() < 0.5 ? [near, far] : [far, near];
+    strays += roughLine(x0 + nx * i0, y0 + ny * i0, x1 + nx * i1, y1 + ny * i1, r, { over: [4, 14], bow: 0.006, wob: 0.3 });
+  }
+
+  return { clip: clipRuns.flat(), ring, line, strays };
+}

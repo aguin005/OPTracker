@@ -23,7 +23,7 @@ export default function ArcSheet({ arc, watchedList, onClose, onGoTo, onMarkArc,
   return (
     <Sheet label={`${arc.name} episodes`} onClose={onClose}>
       <Cut as="header" shape={SHAPES.bottomRise} dark className="sheet-head">
-        <svg viewBox="0 0 200 100" preserveAspectRatio="none" className="sheet-speed" aria-hidden="true">
+        <svg viewBox="0 0 200 100" preserveAspectRatio="none" className="sheet-speed ink-wobble" aria-hidden="true">
           <path d={SPEED} />
         </svg>
         <div className="relative flex items-start gap-3 px-4 pt-4 sm:px-6 sm:pt-5">

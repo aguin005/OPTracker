@@ -1,5 +1,5 @@
 import { useElementSize } from "../hooks";
-import { outline } from "../panels";
+import { outline, sketchPanel } from "../panels";
 import { INK, PAPER, burst } from "../pen";
 import { Reveal } from "./ui";
 
@@ -9,15 +9,10 @@ import { Reveal } from "./ui";
 
 const r1 = (n) => Math.round(n * 10) / 10;
 
-function pathOf(points, edges) {
-  const pt = ([x, y]) => `${r1(x)} ${r1(y)}`;
-  if (edges) return edges.map(([a, b]) => `M${pt(points[a])}L${pt(points[b])}`).join("");
-  return `M${points.map(pt).join("L")}Z`;
-}
-
-// A panel with any number of straight sides, cut out with clip-path. Its
-// 3px frame is drawn along the cut by an SVG laid over the top: the stroke is
-// 6px wide and the outer half falls outside the clip.
+// A panel with any number of sides, cut out with clip-path and inked by
+// hand: the cut wobbles a little, the frame is drawn along its own shaky line
+// so it swells and thins, and a few stray strokes run past the corners (see
+// sketchPanel in panels.js). The frame's outer half falls outside the clip.
 //  - `geo` places it on a measured page: { left, top, w, h, local } from boxOf.
 //  - `shape(w, h)` instead lets it sit in the normal flow, measure itself, and
 //    return its own corner points (or { points, edges }).
@@ -40,8 +35,8 @@ export function Cut({ as: Tag = "div", geo, shape, edges: frameEdges, dark = fal
   }
 
   const place = geo ? { position: "absolute", left: geo.left, top: geo.top, width: w, height: h } : null;
-  const clipPath = local ? `polygon(${local.map(([x, y]) => `${r1(x)}px ${r1(y)}px`).join(", ")})` : undefined;
-  const d = local ? pathOf(local) : "";
+  const ink = local ? sketchPanel(local, edges) : null;
+  const clipPath = ink ? `polygon(${ink.clip.map(([x, y]) => `${r1(x)}px ${r1(y)}px`).join(", ")})` : undefined;
 
   return (
     <Tag
@@ -51,11 +46,12 @@ export function Cut({ as: Tag = "div", geo, shape, edges: frameEdges, dark = fal
       {...rest}
     >
       {children}
-      {local && (
+      {ink && (
         <svg className="cut-frame" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
-          <path className="cut-ring" d={d} />
-          <path className="cut-gap" d={d} />
-          <path className="cut-line" d={edges ? pathOf(local, edges) : d} />
+          <path className="cut-ring" d={ink.ring} />
+          <path className="cut-gap" d={ink.ring} />
+          <path className="cut-line" d={ink.line} />
+          <path className="cut-stray" d={ink.strays} />
         </svg>
       )}
     </Tag>
@@ -152,7 +148,7 @@ const NEXT_BURST = burst(48, 29, 46, 27, 12, 3, 0.2);
 export function NextBurst({ className = "", style }) {
   return (
     <span aria-hidden="true" className={`next-burst ${className}`} style={style}>
-      <svg viewBox="0 0 96 58">
+      <svg viewBox="0 0 96 58" className="ink-wobble">
         <path d={NEXT_BURST} />
       </svg>
       <span>NEXT!!</span>

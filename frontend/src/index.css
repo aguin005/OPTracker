@@ -2,12 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
-/* A One Piece style manga page in pen and ink: near-black ink on off-white
-   paper, dot screentone for shading, panels cut at angles with parallel
-   gutters, katakana sound effects, and kanji on black placards. Lettering
-   uses three faces: Anton for titles and numbers, Comic Neue for the
-   hand-lettered captions and buttons, and Dela Gothic One for kanji and
-   sound effects.
+/* A One Piece style manga page drawn fast and loose in pen: near-black ink
+   on off-white paper, hatching for shading, panels cut at angles with shaky
+   hand-inked frames, boxes drawn as quick strokes that cross at the corners,
+   katakana sound effects, and kanji on black placards. Lettering uses three
+   hand-drawn faces: Caveat Brush for titles and numbers, Kalam for captions
+   and buttons, and Yusei Magic for kanji and sound effects.
+
+   The pen-drawn borders, hatching tiles and the ink wobble filter are made
+   in sketch.js and come in as --sk-* custom properties and url(#ink-wobble).
+   Boxes use them as border-image: a slice of 16, 12px wide, pushed out 4px
+   so the drawn line sits on the box's edge. A `border` shorthand resets
+   border-image, so border-image always comes after it.
 
    --spot is the one accent: the NEXT!! balloon, the 済 stamps, progress
    fills, and the next episode's outline. It's ink, like the printed page;
@@ -18,11 +24,9 @@
     --ink: #111111;
     --paper: #fafaf7;
     --spot: var(--ink);
-    --title: "Anton", Impact, "Arial Narrow", sans-serif;
-    --letter: "Comic Neue", "Comic Sans MS", "Chalkboard SE", sans-serif;
-    --kanji: "Dela Gothic One", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
-    --tone: radial-gradient(circle, var(--ink) 0.9px, transparent 1.2px);
-    --tone-light: radial-gradient(circle, var(--paper) 0.9px, transparent 1.2px);
+    --title: "Caveat Brush", "Marker Felt", "Comic Sans MS", cursive;
+    --letter: "Kalam", "Marker Felt", "Comic Sans MS", cursive;
+    --kanji: "Yusei Magic", "Hiragino Maru Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
     --outline-2: 2.5px 0px 0 var(--paper), 2.3px 1px 0 var(--paper), 1.8px 1.8px 0 var(--paper), 1px 2.3px 0 var(--paper), 0px 2.5px 0 var(--paper), -1px 2.3px 0 var(--paper), -1.8px 1.8px 0 var(--paper), -2.3px 1px 0 var(--paper), -2.5px 0px 0 var(--paper), -2.3px -1px 0 var(--paper), -1.8px -1.8px 0 var(--paper), -1px -2.3px 0 var(--paper), 0px -2.5px 0 var(--paper), 1px -2.3px 0 var(--paper), 1.8px -1.8px 0 var(--paper), 2.3px -1px 0 var(--paper);
     --outline-3: 3.5px 0px 0 var(--paper), 3.2px 1.3px 0 var(--paper), 2.5px 2.5px 0 var(--paper), 1.3px 3.2px 0 var(--paper), 0px 3.5px 0 var(--paper), -1.3px 3.2px 0 var(--paper), -2.5px 2.5px 0 var(--paper), -3.2px 1.3px 0 var(--paper), -3.5px 0px 0 var(--paper), -3.2px -1.3px 0 var(--paper), -2.5px -2.5px 0 var(--paper), -1.3px -3.2px 0 var(--paper), 0px -3.5px 0 var(--paper), 1.3px -3.2px 0 var(--paper), 2.5px -2.5px 0 var(--paper), 3.2px -1.3px 0 var(--paper);
     --outline-ink-3: 3.5px 0px 0 var(--ink), 3.2px 1.3px 0 var(--ink), 2.5px 2.5px 0 var(--ink), 1.3px 3.2px 0 var(--ink), 0px 3.5px 0 var(--ink), -1.3px 3.2px 0 var(--ink), -2.5px 2.5px 0 var(--ink), -3.2px 1.3px 0 var(--ink), -3.5px 0px 0 var(--ink), -3.2px -1.3px 0 var(--ink), -2.5px -2.5px 0 var(--ink), -1.3px -3.2px 0 var(--ink), 0px -3.5px 0 var(--ink), 1.3px -3.2px 0 var(--ink), 2.5px -2.5px 0 var(--ink), 3.2px -1.3px 0 var(--ink);
@@ -39,7 +43,7 @@
     color: var(--ink);
     font-family: var(--letter);
     font-weight: 700;
-    /* Anton and Dela Gothic One come in one weight only. Without this the
+    /* Caveat Brush and Yusei Magic come in one weight only. Without this the
        browser fakes a bold on top, which clogs up the strokes of the kanji. */
     font-synthesis: none;
     -webkit-tap-highlight-color: transparent;
@@ -133,13 +137,21 @@
 
   .cut-frame path {
     fill: none;
-    stroke-linejoin: miter;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
-  /* 6px wide, half of it clipped away: a 3px frame along every cut. */
+  /* 8px wide, about half of it clipped away. The frame and the cut wobble
+     separately, so it shows anywhere from 2px to 6px wide. */
   .cut-line {
     stroke: var(--ink);
-    stroke-width: 6;
+    stroke-width: 8;
+  }
+
+  /* The second, lighter pass of the pen that drifts off the frame. */
+  .cut-stray {
+    stroke: var(--ink);
+    stroke-width: 1.4;
   }
 
   .cut-ring,
@@ -181,6 +193,12 @@
     color: var(--ink);
   }
 
+  /* Drawings nudged a pixel or so off true (see sketch.js). */
+  .ink-wobble,
+  .arc-art {
+    filter: url(#ink-wobble);
+  }
+
   .panel-dark {
     background: var(--ink);
     color: var(--paper);
@@ -193,9 +211,13 @@
     flex-direction: column;
   }
 
+  /* A tag in a panel's corner sits under the frame, which can wander a few
+     pixels in, so its lettering starts a little lower. */
   .panel > .tag {
     position: absolute;
     z-index: 1;
+    padding-top: 7px;
+    padding-left: 11px;
   }
 
   /* ---------- Lettering ---------- */
@@ -204,7 +226,6 @@
     margin: 0;
     font-family: var(--letter);
     font-size: 13px;
-    font-style: italic;
     font-weight: 700;
     letter-spacing: 0.02em;
     line-height: 1.25;
@@ -218,10 +239,10 @@
   .section-title {
     margin: 4px 0 0;
     font-family: var(--title);
-    font-size: clamp(2.6rem, 11vw, 4rem);
+    font-size: clamp(2.8rem, 12vw, 4.4rem);
     font-weight: 400;
     letter-spacing: 0.01em;
-    line-height: 0.95;
+    line-height: 0.9;
     text-transform: uppercase;
   }
 
@@ -259,11 +280,11 @@
     z-index: 1;
     padding: 1px 6px;
     border: 1.5px solid var(--ink);
+    border-image: var(--sk-box-thin) 16 / 12px / 4px stretch;
     background: var(--paper);
     color: var(--ink);
     font-family: var(--letter);
     font-size: 12px;
-    font-style: italic;
     font-weight: 700;
     text-transform: uppercase;
     white-space: nowrap;
@@ -277,6 +298,8 @@
     flex: none;
     max-height: 8.4em;
     padding: 7px 5px;
+    border: 0 solid;
+    border-image: var(--sk-box) 16 / 12px / 4px stretch;
     background: var(--ink);
     color: var(--paper);
     font-family: var(--kanji);
@@ -290,6 +313,7 @@
 
   .placard-light {
     border: 2px solid var(--ink);
+    border-image: var(--sk-box) 16 / 12px / 4px stretch;
     background: var(--paper);
     color: var(--ink);
   }
@@ -297,6 +321,8 @@
   .tag {
     display: inline-block;
     padding: 3px 8px 4px;
+    border: 0 solid;
+    border-image: var(--sk-box-thin) 16 / 12px / 4px stretch;
     background: var(--ink);
     color: var(--paper);
     font-family: var(--letter);
@@ -308,6 +334,7 @@
   }
 
   .tag-light {
+    border-image-source: var(--sk-box-paper-thin);
     background: var(--paper);
     color: var(--ink);
   }
@@ -316,6 +343,7 @@
     margin: 0;
     padding: 8px 10px;
     border: 2px solid var(--ink);
+    border-image: var(--sk-box) 16 / 12px / 4px stretch;
     background: var(--paper);
     color: var(--ink);
     font-family: var(--letter);
@@ -325,9 +353,10 @@
     text-transform: uppercase;
   }
 
+  /* A second box drawn inside the first. */
   .narration-warning {
-    border-width: 3px;
-    border-style: double;
+    padding: 10px 13px;
+    border-image-source: var(--sk-box-double);
   }
 
   /* 済: the seal on a finished arc. */
@@ -337,7 +366,8 @@
     width: 44px;
     height: 44px;
     place-items: center;
-    border-radius: 50%;
+    /* Not quite round, like a seal pressed by hand. */
+    border-radius: 46% 54% 50% 50% / 53% 47% 55% 45%;
     background: var(--spot);
     box-shadow: 0 0 0 3px var(--paper);
     color: var(--paper);
@@ -385,9 +415,8 @@
     box-sizing: border-box;
     height: 14px;
     border: 2px solid var(--ink);
-    background-color: var(--paper);
-    background-image: var(--tone);
-    background-size: 4px 4px;
+    border-image: var(--sk-box-thin) 16 / 12px / 4px stretch;
+    background: var(--paper);
   }
 
   .meter-fill {
@@ -397,9 +426,8 @@
   }
 
   .meter-light {
-    border-color: var(--paper);
-    background-color: var(--ink);
-    background-image: var(--tone-light);
+    border-image-source: var(--sk-box-paper-thin);
+    background: var(--ink);
   }
 
   .meter-light .meter-fill {
@@ -457,6 +485,7 @@
     min-height: 44px;
     padding: 0 14px;
     border: 2.5px solid var(--ink);
+    border-image: var(--sk-box) 16 / 12px / 4px stretch;
     background: var(--paper);
     color: var(--ink);
     font-family: var(--letter);
@@ -474,8 +503,8 @@
 
   @media (hover: hover) and (pointer: fine) {
     .btn:not(:disabled):not(.btn-dark):hover {
-      background-image: var(--tone);
-      background-size: 4px 4px;
+      background-image: var(--sk-hatch);
+      background-size: 12px 12px;
     }
 
     .btn-dark:hover {
@@ -488,19 +517,20 @@
   }
 
   .btn:disabled {
-    border-style: dashed;
+    border-image: var(--sk-dash) 16 / 12px / 4px round;
     opacity: 0.45;
     cursor: not-allowed;
   }
 
   .icon-button {
     border: 2.5px solid var(--ink);
+    border-image: var(--sk-box) 16 / 12px / 4px stretch;
     background: var(--paper);
     color: var(--ink);
   }
 
   .icon-button-light {
-    border-color: var(--paper);
+    border-image-source: var(--sk-box-paper);
     background: var(--ink);
     color: var(--paper);
   }
@@ -561,8 +591,8 @@
 
   .rank-next {
     margin: 0;
-    font-size: 14px;
-    line-height: 1.2;
+    font-size: 13px;
+    line-height: 1.15;
     text-transform: uppercase;
   }
 
@@ -571,7 +601,8 @@
   /* Open sea drawn as scattered little arches. */
   .chart {
     background-color: var(--paper);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='20'%3E%3Cpath d='M3 7 q5 -3 10 0 M26 17 q5 -3 10 0' stroke='%23111111' stroke-opacity='.4' stroke-width='1.1' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-image: var(--sk-sea);
+    background-size: 150px 96px;
   }
 
   .chart-count {
@@ -696,6 +727,7 @@
     right: -16px;
     padding: 1px 4px;
     border: 1.5px solid var(--ink);
+    border-image: var(--sk-box-thin) 16 / 12px / 4px stretch;
     background: var(--paper);
     font-size: 10px;
     line-height: 1.2;
@@ -733,7 +765,7 @@
   }
 
   .route-dots {
-    background-image: radial-gradient(circle, var(--ink) 1.5px, transparent 2px);
+    background-image: var(--sk-dash-x);
     background-repeat: repeat-x;
     background-size: 11px 3px;
     animation: route-flow 1.4s linear infinite;
@@ -750,7 +782,7 @@
   .route-drop {
     position: absolute;
     width: 3px;
-    background-image: radial-gradient(circle, var(--ink) 1.5px, transparent 2px);
+    background-image: var(--sk-dash-y);
     background-repeat: repeat-y;
     background-size: 3px 11px;
   }
@@ -846,14 +878,17 @@
     position: absolute;
     z-index: 1;
     padding: 2px 8px 3px;
+    border: 0 solid;
+    border-image: var(--sk-box) 16 / 12px / 4px stretch;
     background: var(--ink);
     color: var(--paper);
     font-family: var(--title);
-    font-size: 18px;
+    font-size: 20px;
     line-height: 1.2;
   }
 
   .arc-number-light {
+    border-image-source: var(--sk-box-paper);
     background: var(--paper);
     color: var(--ink);
   }
@@ -866,6 +901,7 @@
     gap: 5px;
     padding: 2px 7px 3px;
     border: 2px solid var(--ink);
+    border-image: var(--sk-box-thin) 16 / 12px / 4px stretch;
     background: var(--paper);
     color: var(--ink);
     font-size: 12px;
@@ -875,7 +911,7 @@
   .airing-dot {
     width: 8px;
     height: 8px;
-    border-radius: 50%;
+    border-radius: 45% 55% 50% 50%;
     background: var(--spot);
     animation: blink 1.2s steps(2, jump-none) infinite;
   }
@@ -890,16 +926,20 @@
     padding: 6px 12px 8px 10px;
     border-top: 3px solid var(--ink);
     border-right: 3px solid var(--ink);
+    border-image: var(--sk-box) 16 / 12px 12px 0 0 / 4px 4px 0 0 stretch;
     background: var(--paper);
     color: var(--ink);
   }
 
   .arc-cap-full {
     border-right: 0;
+    border-image-width: 12px 0 0 0;
+    border-image-outset: 4px 0 0 0;
   }
 
   .arc-cap-float {
     border: 2.5px solid var(--ink);
+    border-image: var(--sk-box) 16 / 12px / 4px stretch;
   }
 
   .arc-name {
@@ -924,9 +964,7 @@
   /* ---------- An arc's page of episodes ---------- */
 
   .sheet-backdrop {
-    background-color: rgba(17, 17, 17, 0.45);
-    background-image: radial-gradient(circle, rgba(17, 17, 17, 0.5) 1px, transparent 1.4px);
-    background-size: 5px 5px;
+    background-color: rgba(17, 17, 17, 0.55);
     animation: fade-in 0.2s ease-out;
   }
 
@@ -934,6 +972,7 @@
     max-height: 92svh;
     overflow: hidden;
     border-top: 3px solid var(--ink);
+    border-image: var(--sk-box-bold) 16 / 12px 0 0 0 / 4px 0 0 0 stretch;
     background: var(--paper);
     animation: sheet-up 0.32s cubic-bezier(0.2, 0.9, 0.3, 1);
   }
@@ -942,7 +981,7 @@
     .sheet-card {
       max-height: 86svh;
       border: 3px solid var(--ink);
-      box-shadow: 8px 8px 0 var(--ink);
+      border-image: var(--sk-box-bold) 16 / 12px / 4px stretch;
       animation: sheet-pop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.1);
     }
   }
@@ -1026,18 +1065,28 @@
   .episode {
     height: 40px;
     border: 1.5px solid var(--ink);
+    border-image: var(--sk-box-thin) 16 / 12px / 4px stretch;
     background: var(--paper);
     color: var(--ink);
     font-family: var(--title);
-    font-size: 16px;
+    font-size: 19px;
     line-height: 1;
     transition: background-color 0.12s ease, color 0.12s ease;
   }
 
+  /* Three versions of the drawn box take turns, so no two neighbours match. */
+  .episode:nth-child(3n + 2) {
+    border-image-source: var(--sk-box-thin-2);
+  }
+
+  .episode:nth-child(3n) {
+    border-image-source: var(--sk-box-thin-3);
+  }
+
   @media (hover: hover) and (pointer: fine) {
     .episode:not(.episode-watched):hover {
-      background-image: var(--tone);
-      background-size: 4px 4px;
+      background-image: var(--sk-hatch);
+      background-size: 12px 12px;
     }
   }
 
@@ -1047,9 +1096,10 @@
   }
 
   .episode-next {
-    border: 3px solid var(--spot);
-    background-image: var(--tone);
-    background-size: 4px 4px;
+    border-width: 3px;
+    border-image-source: var(--sk-box-bold);
+    background-image: var(--sk-hatch);
+    background-size: 12px 12px;
     color: var(--spot);
     text-shadow: var(--outline-2);
   }
@@ -1068,15 +1118,9 @@
     --book: 6.6rem;
     --row: calc(var(--book) + 14px);
     grid-auto-rows: var(--row);
-    background-image: repeating-linear-gradient(
-      180deg,
-      transparent 0,
-      transparent calc(var(--row) - 10px),
-      var(--ink) calc(var(--row) - 10px),
-      var(--ink) calc(var(--row) - 6px),
-      transparent calc(var(--row) - 6px),
-      transparent var(--row)
-    );
+    background-image: var(--sk-plank);
+    background-repeat: repeat-y;
+    background-size: 100% var(--row);
     background-origin: content-box;
     background-clip: content-box;
   }
@@ -1093,7 +1137,7 @@
     padding: 6px 0 7px;
     border: 2px solid var(--ink);
     border-bottom: 0;
-    border-radius: 3px 3px 0 0;
+    border-image: var(--sk-box-thin) 16 / 12px 12px 0 12px / 4px 4px 0 4px stretch;
     transition: transform 0.18s cubic-bezier(0.3, 1.4, 0.5, 1);
   }
 
@@ -1103,8 +1147,8 @@
     }
 
     .spine-empty:hover {
-      background-image: var(--tone);
-      background-size: 4px 4px;
+      background-image: var(--sk-hatch);
+      background-size: 12px 12px;
     }
   }
 
@@ -1118,7 +1162,8 @@
   }
 
   .spine-empty {
-    border-style: dashed;
+    border-image-source: var(--sk-dash);
+    border-image-repeat: round;
     background: var(--paper);
     color: var(--ink);
   }
@@ -1126,7 +1171,7 @@
   .spine-number {
     margin-top: 10px;
     font-family: var(--title);
-    font-size: 15px;
+    font-size: 17px;
     line-height: 1;
   }
 
@@ -1141,6 +1186,8 @@
 
   .compass-button {
     border: 3px solid var(--ink);
+    /* A ring drawn freehand, a little out of round. */
+    border-radius: 48% 52% 46% 54% / 53% 46% 54% 47% !important;
     background: var(--paper);
     box-shadow: 0 0 0 3px var(--paper);
     transition: transform 0.2s ease;
@@ -1161,7 +1208,9 @@
   }
 
   .chart-rule {
-    border-top: 2px dashed var(--ink);
+    height: 3px;
+    border: 0;
+    background: var(--sk-dash-x) repeat-x 0 0 / 11px 3px;
   }
 
   .compass-item {
@@ -1172,8 +1221,8 @@
 
   @media (hover: hover) and (pointer: fine) {
     .compass-item:hover {
-      background-image: var(--tone);
-      background-size: 4px 4px;
+      background-image: var(--sk-hatch);
+      background-size: 12px 12px;
     }
   }
 
@@ -1185,10 +1234,12 @@
   .compass-badge {
     width: 26px;
     height: 26px;
+    border: 0 solid;
+    border-image: var(--sk-box-thin) 16 / 12px / 4px stretch;
     background: var(--ink);
     color: var(--paper);
     font-family: var(--title);
-    font-size: 15px;
+    font-size: 17px;
   }
 
   /* ---------- End of the page ---------- */
@@ -1235,7 +1286,7 @@
     stroke-linejoin: round;
   }
 
-  /* Ink lightning with a paper edge, so it reads over the toned sky. */
+  /* Ink lightning with a paper edge, so it reads over the hatched sky. */
   .haki-glow {
     stroke: var(--paper);
     stroke-width: 7;
@@ -1287,6 +1338,12 @@
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+.celebration-lines,
+.celebration-balloon svg,
+.click-burst {
+  filter: url(#ink-wobble);
 }
 
 .celebration-stage {
@@ -1342,7 +1399,7 @@
   width: 64px;
   height: 64px;
   place-items: center;
-  border-radius: 50%;
+  border-radius: 46% 54% 50% 50% / 53% 47% 55% 45%;
   background: var(--spot);
   box-shadow: 0 0 0 4px var(--paper);
   color: var(--paper);
@@ -1354,6 +1411,7 @@
   margin-top: 14px;
   padding: 8px 12px;
   border: 2.5px solid var(--ink);
+  border-image: var(--sk-box) 16 / 12px / 4px stretch;
   background: var(--paper);
   font-family: var(--letter);
   font-size: 15px;
@@ -1499,7 +1557,7 @@
   }
 }
 
-/* Moves the route dots along by exactly one 11px tile, so the loop is seamless. */
+/* Moves the route dashes along by exactly one 11px tile, so the loop is seamless. */
 @keyframes route-flow {
   from {
     background-position: 0 0;

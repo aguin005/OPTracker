@@ -1,4 +1,4 @@
-// Pen-and-ink drawing helpers. Each returns SVG markup or path data as a
+// Pen-and-ink drawing helpers, drawn loose and by hand. Each returns SVG markup or path data as a
 // string, built from a seeded random generator so the same drawing comes out
 // every time. artwork.js puts them together into the page's illustrations.
 
@@ -145,9 +145,52 @@ export function stipple(x0, y0, x1, y1, n, seed, rMax = 0.9) {
   return d;
 }
 
-// A screentone pattern of dots on a 45 degree grid, referenced as url(#id).
-export function tone(id, r = 0.9, step = 4.2) {
-  return `<pattern id="${id}" width="${step}" height="${step}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="${step / 2}" cy="${step / 2}" r="${r}" fill="${INK}"/></pattern>`;
+// Pen hatching for shading, referenced as url(#id): parallel strokes at an
+// angle, with a second set across them when `cross` is set. The spacing
+// shifts a little from line to line, the way hand-ruled hatching does.
+export function shade(id, { w = 0.8, step = 3, angle = -35, cross = false } = {}) {
+  const h = step * 3;
+  const line = `stroke="${INK}" stroke-width="${w}" fill="none"`;
+  const rows = [step * 0.5, step * 1.62, step * 2.4];
+  let d = rows.map((y) => `M-1 ${f(y)}H${f(h + 1)}`).join("");
+  if (cross) d += rows.map((x) => `M${f(x)} -1V${f(h + 1)}`).join("");
+  return `<pattern id="${id}" width="${f(h)}" height="${f(h)}" patternUnits="userSpaceOnUse" patternTransform="rotate(${angle})"><path d="${d}" ${line}/></pattern>`;
+}
+
+// A sky ruled by hand: rows of horizontal pen strokes, long and close at the
+// top, breaking into shorter and sparser dashes toward the bottom.
+export function skyLines(x0, x1, y0, y1, seed, { step = 3.4, reach = 1 } = {}) {
+  const r = rng(seed);
+  let d = "";
+  for (let y = y0 + step / 2; y < y1; y += step * (0.8 + r() * 0.4)) {
+    const t = Math.min(1, (y - y0) / ((y1 - y0) * reach));
+    let x = x0 - r() * 30;
+    while (x < x1) {
+      const len = (1 - t) * 110 * (0.3 + r()) + 5 + r() * 12;
+      if (r() > t * 0.85) d += `M${f(x)} ${f(y + (r() - 0.5) * 0.9)}l${f(len)} ${f((r() - 0.5) * 1.4)}`;
+      x += len + 2 + t * t * 50 * r() + r() * 5;
+    }
+  }
+  return d;
+}
+
+// A quick pen stroke from one point to another, bowed a little and run past
+// both ends, the way a hand-drawn border goes.
+export function roughLine(x0, y0, x1, y1, r, { over = [1, 6], bow = 0.015, wob = 0.5 } = {}) {
+  const len = Math.hypot(x1 - x0, y1 - y0) || 1;
+  const ux = (x1 - x0) / len;
+  const uy = (y1 - y0) / len;
+  const o0 = over[0] + r() * (over[1] - over[0]);
+  const o1 = over[0] + r() * (over[1] - over[0]);
+  const j = () => (r() * 2 - 1) * wob;
+  const sx = x0 - ux * o0 - uy * j();
+  const sy = y0 - uy * o0 + ux * j();
+  const ex = x1 + ux * o1 - uy * j();
+  const ey = y1 + uy * o1 + ux * j();
+  const b = (r() * 2 - 1) * len * bow;
+  const cx = (sx + ex) / 2 - uy * b;
+  const cy = (sy + ey) / 2 + ux * b;
+  return `M${f(sx)} ${f(sy)}Q${f(cx)} ${f(cy)} ${f(ex)} ${f(ey)}`;
 }
 
 // Little "m" shaped seagulls.

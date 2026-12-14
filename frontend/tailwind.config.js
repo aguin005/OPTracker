@@ -9,11 +9,11 @@ export default {
     extend: {
       fontFamily: {
         // Hand-lettered captions, buttons and everyday text.
-        sans: ['"Comic Neue"', '"Comic Sans MS"', '"Chalkboard SE"', "sans-serif"],
-        // Tall condensed capitals for titles and numbers.
-        title: ['"Anton"', "Impact", '"Arial Narrow"', "sans-serif"],
-        // Heavy Japanese lettering for kanji and sound effects.
-        kanji: ['"Dela Gothic One"', '"Hiragino Sans"', '"Yu Gothic"', '"Noto Sans JP"', "sans-serif"],
+        sans: ['"Kalam"', '"Marker Felt"', '"Comic Sans MS"', "cursive"],
+        // Rough brush capitals for titles and numbers.
+        title: ['"Caveat Brush"', '"Marker Felt"', '"Comic Sans MS"', "cursive"],
+        // Marker-drawn Japanese lettering for kanji and sound effects.
+        kanji: ['"Yusei Magic"', '"Hiragino Maru Gothic ProN"', '"Yu Gothic"', '"Noto Sans JP"', "sans-serif"],
       },
       colors: {
         ink: "#111111",

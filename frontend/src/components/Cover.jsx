@@ -63,11 +63,17 @@ function padFor({ w, h, local }, tag = true) {
   };
 }
 
-const cornerOf = ({ local }) => ({ left: local[0][0], top: local[0][1] });
+// A tag tucked into a panel's top left corner, tilted to run along the top
+// edge so none of it hangs over the cut.
+const cornerOf = ({ local }) => {
+  const [[x0, y0], [x1, y1]] = local;
+  return { left: x0, top: y0, transform: `rotate(${Math.atan2(y1 - y0, x1 - x0).toFixed(3)}rad)`, transformOrigin: "0 0" };
+};
 
-// Anton capitals run about half as wide as they are tall, so this is the
-// largest size at which `chars` of them fit across `width` pixels.
-const fitAnton = (width, chars, max) => Math.floor(Math.min(max, width / (chars * 0.5)));
+// Caveat Brush capitals and digits run a little under half as wide as their
+// font size, so this is the largest size at which `chars` of them fit across
+// `width` pixels, with some room to spare.
+const fitTitle = (width, chars, max) => Math.floor(Math.min(max, width / (chars * 0.5)));
 
 function Tally({ geo, label, value, total, big }) {
   const shown = useCountUp(value);
@@ -75,7 +81,7 @@ function Tally({ geo, label, value, total, big }) {
   const room = geo.w - pad.paddingLeft - pad.paddingRight;
   const digits = String(total).length;
   // The tally at full size, then " / total" at about a third of it.
-  const size = fitAnton(room, digits + (digits + 2) * 0.4, big);
+  const size = fitTitle(room, digits + (digits + 2) * 0.4, big);
   return (
     <Cut geo={geo} className="panel">
       <Tag style={cornerOf(geo)}>{label}</Tag>
@@ -114,7 +120,7 @@ export default function Cover({ episodesWatched, omnibusCount, overall, rank, ne
   if (geos) {
     const pad = padFor(geos.panels[3]);
     const longest = Math.max(...rank.title.split(" ").map((word) => word.length));
-    rankSize = fitAnton(geos.panels[3].w - pad.paddingLeft - pad.paddingRight, longest, rank.title.length > 12 ? 28 : 32);
+    rankSize = fitTitle(geos.panels[3].w - pad.paddingLeft - pad.paddingRight, longest, rank.title.length > 12 ? 28 : 32);
   }
   const k = layout ? layout.splashH / 444 : 1;
 
@@ -132,7 +138,7 @@ export default function Cover({ episodesWatched, omnibusCount, overall, rank, ne
       {geos && (
         <>
           <Cut as="header" geo={geos.splash} className="panel splash">
-            <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 ${geos.splash.w} ${geos.splash.h}`} aria-hidden="true" dangerouslySetInnerHTML={{ __html: art }} />
+            <svg className="ink-wobble absolute inset-0 h-full w-full" viewBox={`0 0 ${geos.splash.w} ${geos.splash.h}`} aria-hidden="true" dangerouslySetInnerHTML={{ __html: art }} />
             <div className="absolute left-[18px] top-[18px] max-w-[70%] sm:left-7 sm:top-7">
               <p className="kicker kicker-outline">A captain&apos;s logbook</p>
               <HakiAura intensity={0.7} reach={120} className="mt-1.5 inline-block">
@@ -162,7 +168,7 @@ export default function Cover({ episodesWatched, omnibusCount, overall, rank, ne
 
           <Cut geo={geos.panels[1]} dark className="panel panel-dark">
             <svg
-              className="absolute inset-0 h-full w-full"
+              className="ink-wobble absolute inset-0 h-full w-full"
               viewBox={`0 0 ${geos.panels[1].w} ${geos.panels[1].h}`}
               aria-hidden="true"
             >

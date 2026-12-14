@@ -18,7 +18,7 @@ export function Reveal({ as: Tag = "div", delay = 0, className = "", style, chil
   );
 }
 
-// A progress meter: an ink bar filling a strip of screentone. `light`
+// A progress meter: an ink bar filling a box drawn in pen. `light`
 // draws it in paper for dark panels. Built from spans so it can sit inside a
 // button.
 export function ProgressBar({ value, label, light = false, className = "" }) {

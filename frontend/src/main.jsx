@@ -1,8 +1,12 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
+import { installSketch } from "./sketch";
 import { requestPersistentStorage } from "./storage";
 import "./index.css";
+
+// The hand-drawn borders, hatching and ink wobble that index.css uses.
+installSketch();
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
