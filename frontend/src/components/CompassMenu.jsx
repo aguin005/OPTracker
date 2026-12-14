@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { Download, RotateCcw, Upload } from "lucide-react";
+import { SHAPES } from "../panels";
+import { Cut } from "./manga";
 import { CompassRose } from "./Scenery";
 
 // The four sections of the page, one per point of the compass.
@@ -12,17 +14,17 @@ const DESTINATIONS = [
 
 function MenuItem({ badge, onClick, children }) {
   return (
-    <button type="button" role="menuitem" onClick={onClick} className="compass-item flex w-full items-center gap-3 px-3 py-2.5 text-left">
+    <button type="button" role="menuitem" onClick={onClick} className="compass-item flex w-full items-center gap-3 px-3 py-2 text-left">
       <span aria-hidden="true" className="compass-badge grid shrink-0 place-items-center">
         {badge}
       </span>
-      <span className="font-bold">{children}</span>
+      <span>{children}</span>
     </button>
   );
 }
 
 // A compass that floats in the corner of the screen. Tapping it spins the
-// rose and opens a chart: the page's four sections to sail to, then the
+// rose and opens a panel: the page's four sections to sail to, then the
 // ship's papers (backups and starting over).
 export default function CompassMenu({ onSailTo, onExport, onImport, onStartOver }) {
   const [open, setOpen] = useState(false);
@@ -69,21 +71,23 @@ export default function CompassMenu({ onSailTo, onExport, onImport, onStartOver 
       </button>
 
       {open && (
-        <div role="menu" aria-label="Menu" className="compass-chart motion-once absolute right-0 mt-3 w-60 p-2">
-          <p className="chart-label px-3 pb-1 pt-1">Set a course</p>
-          {DESTINATIONS.map((place) => (
-            <MenuItem key={place.id} badge={place.point} onClick={() => choose(() => onSailTo(place.id))}>
-              {place.label}
-            </MenuItem>
-          ))}
-          <div aria-hidden="true" className="chart-rule my-2" />
-          <p className="chart-label px-3 pb-1">Ship's papers</p>
-          {papers.map(({ icon: Icon, label, action }) => (
-            <MenuItem key={label} badge={<Icon className="h-3.5 w-3.5" strokeWidth={2.75} />} onClick={() => choose(action)}>
-              {label}
-            </MenuItem>
-          ))}
-        </div>
+        <Cut role="menu" aria-label="Menu" shape={SHAPES.tilted} className="compass-chart panel motion-once absolute right-0 mt-3 w-64">
+          <div className="px-2 pb-3 pt-4">
+            <p className="kicker px-3 pb-1">Set a course</p>
+            {DESTINATIONS.map((place) => (
+              <MenuItem key={place.id} badge={place.point} onClick={() => choose(() => onSailTo(place.id))}>
+                {place.label}
+              </MenuItem>
+            ))}
+            <div aria-hidden="true" className="chart-rule mx-3 my-2" />
+            <p className="kicker px-3 pb-1">Ship&apos;s papers</p>
+            {papers.map(({ icon: Icon, label, action }) => (
+              <MenuItem key={label} badge={<Icon className="h-3.5 w-3.5" strokeWidth={2.75} />} onClick={() => choose(action)}>
+                {label}
+              </MenuItem>
+            ))}
+          </div>
+        </Cut>
       )}
     </div>
   );

@@ -89,6 +89,10 @@ export default function EpisodeGrid({ arc, watchedSet, onPaint }) {
     if (event.type === "pointerup" && !g.painting) onPaint(arc, g.ep, g.value, g.tile);
   }
 
+  const episodes = arcEpisodes(arc);
+  // The first episode you haven't watched yet is outlined, so it's easy to find.
+  const upNext = episodes.find((ep) => !watchedSet.has(ep));
+
   return (
     <div
       ref={grid}
@@ -97,11 +101,11 @@ export default function EpisodeGrid({ arc, watchedSet, onPaint }) {
       onPointerUp={handlePointerEnd}
       onPointerCancel={handlePointerEnd}
       onContextMenu={(event) => event.preventDefault()}
-      className={`episode-grid grid grid-cols-8 gap-1.5 sm:grid-cols-10 sm:gap-2 md:grid-cols-12 ${
+      className={`episode-grid grid grid-cols-6 gap-1.5 min-[360px]:grid-cols-8 sm:grid-cols-10 sm:gap-2 md:grid-cols-12 ${
         painting ? "episode-grid-painting" : ""
       }`}
     >
-      {arcEpisodes(arc).map((ep) => {
+      {episodes.map((ep) => {
         const watched = watchedSet.has(ep);
         return (
           <button
@@ -115,7 +119,7 @@ export default function EpisodeGrid({ arc, watchedSet, onPaint }) {
             onClick={(event) => {
               if (event.detail === 0) onPaint(arc, ep, !watched, event.currentTarget);
             }}
-            className={`episode ${watched ? "episode-watched" : ""}`}
+            className={`episode ${watched ? "episode-watched" : ""} ${ep === upNext ? "episode-next" : ""}`}
           >
             {ep}
           </button>

@@ -1,90 +1,99 @@
 import { Check, ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
 import { ARCS, arcNumber } from "../data";
+import { SHAPES } from "../panels";
+import { speedLines } from "../pen";
 import EpisodeGrid from "./EpisodeGrid";
+import { Cut, Narration, Placard } from "./manga";
 import { CloseButton, ProgressBar, Sheet } from "./ui";
 
-// One arc's page in the logbook, opened over the rest of the page: a header
-// in the arc's color, every episode as a tile to tick off, and at the bottom
-// buttons for the arcs on either side and for marking the whole arc.
+const SPEED = speedLines(0, 200, 0, 100, 46, 3);
+const footShape = (w, h) => ({ points: [[0, 12], [w, 0], [w, h], [0, h]], edges: [[0, 1]] });
+
+// One arc's page in the logbook, opened over the rest of the page: a black
+// title panel with speed lines and the arc's name in kanji, every episode as
+// a tile to tick off, and at the bottom buttons for the arcs on either side
+// and for marking the whole arc.
 export default function ArcSheet({ arc, watchedList, onClose, onGoTo, onMarkArc, onPaintEpisode }) {
   const index = ARCS.indexOf(arc);
   const previous = ARCS[index - 1];
   const next = ARCS[index + 1];
   const count = watchedList.length;
   const cleared = count >= arc.episodes;
-  const Icon = arc.icon;
 
   return (
-    <Sheet label={`${arc.name} episodes`} onClose={onClose} style={{ "--deep": arc.mood.deep, "--sky": arc.mood.sky }}>
-      <header className="sheet-head px-4 pb-6 pt-4 sm:px-6">
-        <div className="flex items-start gap-3">
-          <span aria-hidden="true" className="sheet-icon grid shrink-0 place-items-center">
-            <Icon className="h-6 w-6" strokeWidth={2.5} />
-          </span>
+    <Sheet label={`${arc.name} episodes`} onClose={onClose}>
+      <Cut as="header" shape={SHAPES.bottomRise} dark className="sheet-head">
+        <svg viewBox="0 0 200 100" preserveAspectRatio="none" className="sheet-speed" aria-hidden="true">
+          <path d={SPEED} />
+        </svg>
+        <div className="relative flex items-start gap-3 px-4 pt-4 sm:px-6 sm:pt-5">
           <div className="min-w-0 flex-1">
-            <p className="font-poster text-xs tracking-[0.12em] opacity-90">
-              Arc {arcNumber(index)} ·{" "}
+            <p className="kicker">
+              Arc {arcNumber(index)},{" "}
               <span className="whitespace-nowrap">
-                Episodes {arc.start}-{arc.start + arc.episodes - 1}
+                episodes {arc.start}-{arc.start + arc.episodes - 1}
               </span>
             </p>
-            <h2 className="font-display text-3xl leading-none sm:text-4xl">{arc.name}</h2>
-            <p className="mt-1 text-sm opacity-90">{arc.tagline}</p>
+            <h2 className="sheet-title">{arc.name}</h2>
+            <p className="sheet-tagline">{arc.tagline}</p>
           </div>
-          <CloseButton onClick={onClose} />
+          <Placard light className="sheet-placard">
+            {arc.kanji}
+          </Placard>
+          <CloseButton onClick={onClose} className="icon-button-light" />
         </div>
-        <div className="mt-3 flex items-center gap-3">
-          <ProgressBar value={count / arc.episodes} label={`${arc.name} progress`} className="flex-1" />
-          <span className="shrink-0 font-poster text-sm">
+        <div className="relative flex items-center gap-3 px-4 pb-8 pt-3 sm:px-6">
+          <ProgressBar value={count / arc.episodes} label={`${arc.name} progress`} light className="flex-1" />
+          <span className="sheet-count shrink-0">
             {count} / {arc.episodes}
           </span>
         </div>
-      </header>
+      </Cut>
 
-      <div key={arc.id} className="sheet-body page-turn motion-once px-4 pb-5 pt-2 sm:px-6">
-        <p className="scribble mb-3 text-sm">
+      <div key={arc.id} className="sheet-body page-turn motion-once px-4 pb-5 pt-1 sm:px-6">
+        <Narration className="mb-3">
           <span className="[@media(pointer:coarse)]:hidden">Click episodes as you watch them, or drag across a run.</span>
-          <span className="hidden [@media(pointer:coarse)]:inline">
-            Tap episodes as you watch them, or press and hold one, then drag across a run.
-          </span>
-        </p>
+          <span className="hidden [@media(pointer:coarse)]:inline">Tap episodes as you watch them, or hold one, then drag across a run.</span>
+        </Narration>
         <EpisodeGrid arc={arc} watchedSet={new Set(watchedList)} onPaint={onPaintEpisode} />
       </div>
 
-      <footer className="sheet-foot flex items-center gap-2 px-3 pt-3 sm:px-5">
-        <button
-          type="button"
-          onClick={() => previous && onGoTo(previous.id)}
-          disabled={!previous}
-          aria-label={previous ? `Previous arc: ${previous.name}` : "No previous arc"}
-          className="pirate-button pirate-button-light pirate-button-small sheet-nav flex min-w-0 flex-1 items-center justify-start gap-1"
-        >
-          <ChevronLeft aria-hidden="true" className="h-4 w-4 shrink-0" strokeWidth={3} />
-          <span className="truncate">{previous ? previous.short : "First arc"}</span>
-        </button>
-        <button
-          type="button"
-          onClick={(event) => onMarkArc(arc, !cleared, event.currentTarget)}
-          className="pirate-button pirate-button-small flex shrink-0 items-center justify-center gap-1.5"
-        >
-          {cleared ? (
-            <RotateCcw aria-hidden="true" className="h-4 w-4" strokeWidth={3} />
-          ) : (
-            <Check aria-hidden="true" className="h-4 w-4" strokeWidth={3} />
-          )}
-          {cleared ? "Unmark all" : "Mark all"}
-        </button>
-        <button
-          type="button"
-          onClick={() => next && onGoTo(next.id)}
-          disabled={!next}
-          aria-label={next ? `Next arc: ${next.name}` : "No next arc"}
-          className="pirate-button pirate-button-light pirate-button-small sheet-nav flex min-w-0 flex-1 items-center justify-end gap-1"
-        >
-          <span className="truncate">{next ? next.short : "Last arc"}</span>
-          <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0" strokeWidth={3} />
-        </button>
-      </footer>
+      <Cut as="footer" shape={footShape} className="sheet-foot">
+        <div className="flex items-center gap-2 px-3 pb-3 pt-5 sm:px-5">
+          <button
+            type="button"
+            onClick={() => previous && onGoTo(previous.id)}
+            disabled={!previous}
+            aria-label={previous ? `Previous arc: ${previous.name}` : "No previous arc"}
+            className="btn sheet-nav flex min-w-0 flex-1 items-center justify-start gap-1"
+          >
+            <ChevronLeft aria-hidden="true" className="h-4 w-4 shrink-0" strokeWidth={3} />
+            <span className="truncate max-[359px]:sr-only">{previous ? previous.short : "First arc"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={(event) => onMarkArc(arc, !cleared, event.currentTarget)}
+            className="btn btn-dark flex shrink-0 items-center justify-center gap-1.5"
+          >
+            {cleared ? (
+              <RotateCcw aria-hidden="true" className="h-4 w-4" strokeWidth={3} />
+            ) : (
+              <Check aria-hidden="true" className="h-4 w-4" strokeWidth={3} />
+            )}
+            {cleared ? "Unmark all" : `Mark all ${arc.episodes}`}
+          </button>
+          <button
+            type="button"
+            onClick={() => next && onGoTo(next.id)}
+            disabled={!next}
+            aria-label={next ? `Next arc: ${next.name}` : "No next arc"}
+            className="btn sheet-nav flex min-w-0 flex-1 items-center justify-end gap-1"
+          >
+            <span className="truncate max-[359px]:sr-only">{next ? next.short : "Last arc"}</span>
+            <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0" strokeWidth={3} />
+          </button>
+        </div>
+      </Cut>
     </Sheet>
   );
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
@@ -123,4 +123,29 @@ export function useTilt(maxDegrees = 7) {
   }
 
   return { onPointerMove, onPointerLeave };
+}
+
+// The element's size in whole pixels, kept up to date as it changes. Measured
+// before the first paint, so shapes drawn from it never flash in at the
+// wrong size. Starts out as { w: 0, h: 0 }.
+export function useElementSize() {
+  const ref = useRef(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return undefined;
+    function measure() {
+      const w = Math.round(element.offsetWidth);
+      const h = Math.round(element.offsetHeight);
+      setSize((old) => (old.w === w && old.h === h ? old : { w, h }));
+    }
+    measure();
+    if (typeof ResizeObserver === "undefined") return undefined;
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  return [ref, size];
 }

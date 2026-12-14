@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { useInView } from "../hooks";
-import { Ship } from "./Scenery";
 
 // Slides its content up into place the first time it scrolls into view.
 export function Reveal({ as: Tag = "div", delay = 0, className = "", style, children, ...rest }) {
@@ -19,28 +18,10 @@ export function Reveal({ as: Tag = "div", delay = 0, className = "", style, chil
   );
 }
 
-// A logbook heading: a red wax-seal stamp with an icon, the title in rough
-// pirate lettering over a stroke of yellow paint, and a note scribbled under
-// it in marker.
-export function SectionTitle({ icon: Icon, title, note }) {
-  return (
-    <Reveal className="mb-6 sm:mb-8">
-      <div className="flex items-center gap-3 sm:gap-4">
-        {Icon && (
-          <span aria-hidden="true" className="title-seal grid shrink-0 place-items-center">
-            <Icon className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.5} />
-          </span>
-        )}
-        <h2 className="section-title font-display">{title}</h2>
-      </div>
-      {note && <p className="scribble mt-2 max-w-2xl sm:mt-3">{note}</p>}
-    </Reveal>
-  );
-}
-
-// A length of rope that fills a hemp-colored groove. `color` paints it in an
-// arc's own color instead. Built from spans so it can sit inside a button.
-export function ProgressBar({ value, label, color, className = "" }) {
+// A progress meter: an ink bar filling a strip of screentone. `light`
+// draws it in paper for dark panels. Built from spans so it can sit inside a
+// button.
+export function ProgressBar({ value, label, light = false, className = "" }) {
   const percent = Math.max(0, Math.min(100, value * 100));
   return (
     <span
@@ -49,12 +30,9 @@ export function ProgressBar({ value, label, color, className = "" }) {
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(percent)}
-      className={`rope-track block ${className}`}
+      className={`meter ${light ? "meter-light" : ""} block ${className}`}
     >
-      <span
-        className={`rope-fill block ${color ? "rope-fill-color" : ""}`}
-        style={{ width: `${percent}%`, ...(color ? { "--fill": color } : null) }}
-      />
+      <span className="meter-fill block" style={{ width: `${percent}%` }} />
     </span>
   );
 }
@@ -62,7 +40,7 @@ export function ProgressBar({ value, label, color, className = "" }) {
 const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 // A page that slides up over everything else: a sheet from the bottom on
-// phones, a card in the middle on bigger screens. The page behind stops
+// phones, a framed page in the middle on bigger screens. The page behind stops
 // scrolling, Tab stays inside, and the backdrop, the X, or Escape close it,
 // handing focus back to whatever opened it.
 export function Sheet({ label, onClose, className = "", style, children }) {
@@ -127,29 +105,10 @@ export function Sheet({ label, onClose, className = "", style, children }) {
   );
 }
 
-export function CloseButton({ onClick, label = "Close" }) {
+export function CloseButton({ onClick, label = "Close", className = "" }) {
   return (
-    <button type="button" onClick={onClick} aria-label={label} className="icon-button grid h-10 w-10 shrink-0 place-items-center">
+    <button type="button" onClick={onClick} aria-label={label} className={`icon-button grid h-11 w-11 shrink-0 place-items-center ${className}`}>
       <X className="h-5 w-5" strokeWidth={3} />
     </button>
-  );
-}
-
-// The horizon between two sections: a line of sea with drifting wave marks,
-// and a small ship bobbing along it, placed at `shipAt` percent across.
-export function SeaDivider({ shipAt = 70, flip = false }) {
-  return (
-    <div aria-hidden="true" className="safe-x mx-auto my-10 max-w-5xl sm:my-14">
-      <div className="sea-divider relative">
-        <div className="sea-divider-water motion-loop" />
-        <div className="absolute bottom-[13px] w-11 sm:w-12" style={{ left: `calc(${shipAt}% - 1.5rem)` }}>
-          <div className={flip ? "-scale-x-100" : ""}>
-            <div className="ship-bob motion-loop">
-              <Ship className="h-auto w-full" />
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
   );
 }

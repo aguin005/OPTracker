@@ -2,51 +2,64 @@
 @tailwind components;
 @tailwind utilities;
 
-/* A hand-made pirate's logbook: thick near-black ink over aged parchment,
-   ocean blues and teals for the sea and sky, straw yellow and ribbon red for
-   accents, wood and rope for the fittings, and halftone dots for shading.
-   Every arc brings its own mood colors (see data.js). */
+/* A One Piece style manga page in pen and ink: near-black ink on off-white
+   paper, dot screentone for shading, panels cut at angles with parallel
+   gutters, katakana sound effects, and kanji on black placards. Lettering
+   uses three faces: Anton for titles and numbers, Comic Neue for the
+   hand-lettered captions and buttons, and Dela Gothic One for kanji and
+   sound effects.
+
+   --spot is the one accent: the NEXT!! balloon, the 済 stamps, progress
+   fills, and the next episode's outline. It's ink, like the printed page;
+   set it to a red such as #C8201E for a spot color. */
 
 @layer base {
   :root {
-    --ink: #1d1611;
-    --parchment: #eadbb8;
-    --parchment-light: #f6ecd2;
-    --parchment-dark: #d7bf8f;
-    --sepia: #8a5a2b;
-    --sepia-dark: #5b3a1c;
-    --sea: #1f7a99;
-    --sea-deep: #0f405a;
-    --sea-light: #63bfd0;
-    --straw: #f3c534;
-    --ribbon: #d42a2a;
-    --wood: #8a5530;
-    --wood-dark: #5a341b;
-    --wood-light: #b07a4a;
-    --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.23 0 0 0 0 0.11 0 0 0 0.14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --ink: #111111;
+    --paper: #fafaf7;
+    --spot: var(--ink);
+    --title: "Anton", Impact, "Arial Narrow", sans-serif;
+    --letter: "Comic Neue", "Comic Sans MS", "Chalkboard SE", sans-serif;
+    --kanji: "Dela Gothic One", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+    --tone: radial-gradient(circle, var(--ink) 0.9px, transparent 1.2px);
+    --tone-light: radial-gradient(circle, var(--paper) 0.9px, transparent 1.2px);
+    --outline-2: 2.5px 0px 0 var(--paper), 2.3px 1px 0 var(--paper), 1.8px 1.8px 0 var(--paper), 1px 2.3px 0 var(--paper), 0px 2.5px 0 var(--paper), -1px 2.3px 0 var(--paper), -1.8px 1.8px 0 var(--paper), -2.3px 1px 0 var(--paper), -2.5px 0px 0 var(--paper), -2.3px -1px 0 var(--paper), -1.8px -1.8px 0 var(--paper), -1px -2.3px 0 var(--paper), 0px -2.5px 0 var(--paper), 1px -2.3px 0 var(--paper), 1.8px -1.8px 0 var(--paper), 2.3px -1px 0 var(--paper);
+    --outline-3: 3.5px 0px 0 var(--paper), 3.2px 1.3px 0 var(--paper), 2.5px 2.5px 0 var(--paper), 1.3px 3.2px 0 var(--paper), 0px 3.5px 0 var(--paper), -1.3px 3.2px 0 var(--paper), -2.5px 2.5px 0 var(--paper), -3.2px 1.3px 0 var(--paper), -3.5px 0px 0 var(--paper), -3.2px -1.3px 0 var(--paper), -2.5px -2.5px 0 var(--paper), -1.3px -3.2px 0 var(--paper), 0px -3.5px 0 var(--paper), 1.3px -3.2px 0 var(--paper), 2.5px -2.5px 0 var(--paper), 3.2px -1.3px 0 var(--paper);
+    --outline-ink-3: 3.5px 0px 0 var(--ink), 3.2px 1.3px 0 var(--ink), 2.5px 2.5px 0 var(--ink), 1.3px 3.2px 0 var(--ink), 0px 3.5px 0 var(--ink), -1.3px 3.2px 0 var(--ink), -2.5px 2.5px 0 var(--ink), -3.2px 1.3px 0 var(--ink), -3.5px 0px 0 var(--ink), -3.2px -1.3px 0 var(--ink), -2.5px -2.5px 0 var(--ink), -1.3px -3.2px 0 var(--ink), 0px -3.5px 0 var(--ink), 1.3px -3.2px 0 var(--ink), 2.5px -2.5px 0 var(--ink), 3.2px -1.3px 0 var(--ink);
+    --outline-ink-2: 2.5px 0px 0 var(--ink), 2.3px 1px 0 var(--ink), 1.8px 1.8px 0 var(--ink), 1px 2.3px 0 var(--ink), 0px 2.5px 0 var(--ink), -1px 2.3px 0 var(--ink), -1.8px 1.8px 0 var(--ink), -2.3px 1px 0 var(--ink), -2.5px 0px 0 var(--ink), -2.3px -1px 0 var(--ink), -1.8px -1.8px 0 var(--ink), -1px -2.3px 0 var(--ink), 0px -2.5px 0 var(--ink), 1px -2.3px 0 var(--ink), 1.8px -1.8px 0 var(--ink), 2.3px -1px 0 var(--ink);
   }
 
   html,
   body {
-    background: var(--parchment);
+    background: var(--paper);
   }
 
   body {
     margin: 0;
     color: var(--ink);
-    font-family: "Alegreya Sans", system-ui, sans-serif;
-    font-weight: 500;
+    font-family: var(--letter);
+    font-weight: 700;
+    /* Anton and Dela Gothic One come in one weight only. Without this the
+       browser fakes a bold on top, which clogs up the strokes of the kanji. */
+    font-synthesis: none;
     -webkit-tap-highlight-color: transparent;
   }
 
   ::selection {
-    background: var(--straw);
-    color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
   }
 
+  /* A solid ring with room around it. On ink panels it turns paper-colored.
+     Panels cut at angles draw their own ring along the cut (see .cut). */
   :focus-visible {
-    outline: 3px solid var(--ribbon);
-    outline-offset: 2px;
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  .cut-dark :focus-visible,
+  .on-ink :focus-visible {
+    outline-color: var(--paper);
   }
 
   /* On phones: no double-tap zoom on buttons, and no iOS callout or text
@@ -60,535 +73,515 @@
 }
 
 @layer components {
-  /* ---------- Paper ---------- */
+  /* ---------- The page ---------- */
 
-  /* Aged parchment: fine grain, a few darker stains, and faint wave marks
-     like the sea drawn on an old chart. */
-  .parchment-page {
-    background-color: var(--parchment);
-    background-image:
-      var(--noise),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90'%3E%3Cg fill='none' stroke='%238A5A2B' stroke-opacity='.15' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M12 24q6-6 12 0t12 0'/%3E%3Cpath d='M98 66q6-6 12 0t12 0t12 0'/%3E%3C/g%3E%3C/svg%3E"),
-      radial-gradient(ellipse 60% 40% at 12% 18%, rgba(138, 90, 43, 0.13), transparent),
-      radial-gradient(ellipse 50% 35% at 88% 55%, rgba(138, 90, 43, 0.11), transparent),
-      radial-gradient(ellipse 55% 30% at 30% 88%, rgba(138, 90, 43, 0.1), transparent);
+  /* overflow-x: clip keeps panels that bleed to the screen edge from ever
+     making the page scroll sideways. */
+  .page {
+    overflow-x: clip;
+    background: var(--paper);
   }
 
-  /* Rough, speckled edges like a rubber stamp pressed onto paper. */
-  .ink-stamp {
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.7 1.95'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.7 1.95'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
-  }
-
-  /* ---------- The splash at the top ---------- */
-
-  .sea-scene {
-    background: linear-gradient(to bottom, #5dbad3 0%, #9bd8e6 42%, #dcf2f1 78%);
-  }
-
-  .sky-tone {
-    background-image: radial-gradient(circle, rgba(15, 64, 90, 0.3) 1px, transparent 1.4px);
-    background-size: 6px 6px;
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.25) 35%, transparent 60%);
-    mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.25) 35%, transparent 60%);
-  }
-
-  /* Pale rays turning behind the title, like the light in an anime opening. */
-  .sunburst {
-    position: absolute;
-    left: 50%;
-    top: 40%;
-    width: 1700px;
-    height: 1700px;
-    margin: -850px 0 0 -850px;
-    background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.36) 0deg 6deg, transparent 6deg 15deg);
-    -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.55) 22%, transparent 46%);
-    mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.55) 22%, transparent 46%);
-    animation: spin 120s linear infinite;
-    will-change: transform;
-  }
-
-  /* Scrolling down moves the sky's layers at different speeds (useParallax
-     sets --scroll). The title sinks slowest, so it slips behind the waves. */
-  .parallax-far {
-    transform: translate3d(0, calc(var(--scroll, 0) * 0.45px), 0);
-  }
-
-  .parallax-near {
-    transform: translate3d(0, calc(var(--scroll, 0) * 0.25px), 0);
-  }
-
-  .parallax-sun {
-    transform: translate3d(0, calc(var(--scroll, 0) * 0.55px), 0);
-  }
-
-  .parallax-title {
-    transform: translate3d(0, calc(var(--scroll, 0) * 0.3px), 0);
-  }
-
-  .sun-rays {
-    transform-box: view-box;
-    transform-origin: 50px 50px;
-    animation: spin 40s linear infinite;
-  }
-
-  .cloud {
-    animation: cloud-drift linear infinite;
-    will-change: transform;
-  }
-
-  .gull {
-    animation: gull-fly linear infinite;
-  }
-
-  .gull-wings {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: flap 0.45s ease-in-out infinite alternate;
-  }
-
-  .wave-track {
-    animation: wave-slide linear infinite;
-    will-change: transform;
-  }
-
-  .wave-bob {
-    animation: wave-bob 3.6s ease-in-out infinite alternate;
-  }
-
-  .sea-far {
-    background-color: #4eadc6;
-    background-image: radial-gradient(circle, rgba(15, 64, 90, 0.38) 1px, transparent 1.4px);
-    background-size: 6px 6px;
-  }
-
-  .sea-mid {
-    background-color: #2689ab;
-    background-image: repeating-linear-gradient(0deg, rgba(15, 64, 90, 0.4) 0 1.3px, transparent 1.3px 5px);
-  }
-
-  .sea-near {
-    background-color: #0f405a;
-    background-image: radial-gradient(circle, rgba(99, 191, 208, 0.4) 1px, transparent 1.4px);
-    background-size: 5px 5px;
-  }
-
-  .ship-drift {
-    animation: ship-drift 16s ease-in-out infinite;
-  }
-
-  .ship-bob {
-    transform-origin: 50% 85%;
-    animation: ship-bob 4.2s ease-in-out infinite;
-  }
-
-  .ship-flag,
-  .flag-cloth {
-    transform-box: fill-box;
-    transform-origin: left center;
-    animation: flag-wave 1.4s ease-in-out infinite alternate;
-  }
-
-  .hero-caption {
-    display: inline-block;
-    padding: 0.45rem 1.3rem 0.4rem;
-    background: var(--parchment-light);
-    color: var(--sepia-dark);
-    font-family: "Permanent Marker", cursive;
-    font-size: 0.95rem;
-    letter-spacing: 0.06em;
-    transform: rotate(-3deg);
-    filter: drop-shadow(2px 3px 0 rgba(29, 22, 17, 0.6));
-    animation: caption-in 0.6s 0.35s ease-out both;
-  }
-
-  /* Straw-yellow pirate lettering with a thick ink outline, then two hard
-     shadows, ink and red, stacked under it. */
-  .hero-title {
-    font-family: "Pirata One", Georgia, serif;
-    color: var(--straw);
-    line-height: 0.9;
-    letter-spacing: 0.02em;
-    -webkit-text-stroke: 0.085em var(--ink);
-    paint-order: stroke fill;
-    filter: drop-shadow(0.035em 0.045em 0 var(--ink)) drop-shadow(0.03em 0.035em 0 var(--ribbon));
-    transform: rotate(-2deg);
-  }
-
-  .title-slam {
-    animation: title-slam 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
-  }
-
-  /* The bottom of the splash, torn off and laid over the sea. */
-  .page-tear {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1px;
-    height: 26px;
-    z-index: 2;
-  }
-
-  /* ---------- Section headings ---------- */
-
-  .title-seal {
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 9999px;
-    background: var(--ribbon);
-    color: var(--parchment-light);
-    border: 3px solid var(--ink);
-    box-shadow: 3px 3px 0 var(--ink), inset 0 0 0 3px rgba(255, 236, 200, 0.28);
-    transform: rotate(-8deg);
-  }
-
-  .section-title {
-    padding: 0 0.15em;
-    color: var(--ink);
-    font-size: clamp(2.5rem, 8vw, 3.9rem);
-    line-height: 0.95;
-    letter-spacing: 0.01em;
-    background-image: linear-gradient(176deg, transparent 52%, rgba(243, 197, 52, 0.95) 52%, rgba(243, 197, 52, 0.95) 84%, transparent 84%);
-    background-repeat: no-repeat;
-    transform: rotate(-1deg);
+  /* Side margins: 10px on phones (the bleed panels in ArcBoard.jsx and
+     VoyageMap.jsx run across exactly this much), wider from 640px up, and
+     clear of the notch in landscape. */
+  .page-x {
+    padding-left: max(10px, env(safe-area-inset-left));
+    padding-right: max(10px, env(safe-area-inset-right));
   }
 
   @media (min-width: 640px) {
-    .title-seal {
-      width: 3.25rem;
-      height: 3.25rem;
+    .page-x {
+      padding-left: max(1.5rem, env(safe-area-inset-left));
+      padding-right: max(1.5rem, env(safe-area-inset-right));
     }
   }
 
-  .scribble {
-    color: var(--sepia-dark);
-    font-family: "Permanent Marker", cursive;
-    font-size: 0.98rem;
-    line-height: 1.45;
-    transform: rotate(-0.6deg);
+  .safe-bottom {
+    padding-bottom: max(3.5rem, calc(env(safe-area-inset-bottom) + 2rem));
   }
 
-  /* ---------- Buttons ---------- */
-
-  .pirate-button {
-    padding: 0.7rem 1.25rem;
-    border: 3px solid var(--ink);
-    border-radius: 6px;
-    background: var(--ribbon);
-    color: var(--parchment-light);
-    font-family: "Rye", Georgia, serif;
-    font-size: 1rem;
-    letter-spacing: 0.04em;
-    text-shadow: 1px 1px 0 rgba(29, 22, 17, 0.55);
-    box-shadow: 4px 4px 0 var(--ink);
-    transition: transform 0.1s, box-shadow 0.1s, background-color 0.15s;
+  .safe-corner {
+    top: max(0.75rem, env(safe-area-inset-top));
+    right: max(0.75rem, env(safe-area-inset-right));
   }
 
-  .pirate-button-light {
-    background: var(--parchment-light);
+  @media (min-width: 640px) {
+    .safe-corner {
+      top: max(1.25rem, env(safe-area-inset-top));
+      right: max(1.25rem, env(safe-area-inset-right));
+    }
+  }
+
+  /* ---------- Panels (Cut in manga.jsx) ---------- */
+
+  .cut {
+    position: relative;
+    display: block;
+    overflow: hidden;
+  }
+
+  .cut-frame {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .cut-frame path {
+    fill: none;
+    stroke-linejoin: miter;
+  }
+
+  /* 6px wide, half of it clipped away: a 3px frame along every cut. */
+  .cut-line {
+    stroke: var(--ink);
+    stroke-width: 6;
+  }
+
+  .cut-ring,
+  .cut-gap {
+    display: none;
+  }
+
+  /* Keyboard focus on a panel: a second frame inside the first, like a
+     double rule. Ink on paper panels, paper on ink ones. */
+  .cut:focus-visible {
+    outline: none;
+  }
+
+  .cut:focus-visible > .cut-frame .cut-ring,
+  .cut:focus-visible > .cut-frame .cut-gap {
+    display: inline;
+  }
+
+  .cut-ring {
+    stroke: var(--ink);
+    stroke-width: 22;
+  }
+
+  .cut-gap {
+    stroke: var(--paper);
+    stroke-width: 12;
+  }
+
+  .cut-dark > .cut-frame .cut-ring {
+    stroke: var(--paper);
+  }
+
+  .cut-dark > .cut-frame .cut-gap {
+    stroke: var(--ink);
+  }
+
+  .panel {
+    background: var(--paper);
     color: var(--ink);
-    text-shadow: none;
   }
 
-  .pirate-button-small {
-    padding: 0.55rem 0.6rem;
-    font-size: 0.78rem;
-    box-shadow: 3px 3px 0 var(--ink);
+  .panel-dark {
+    background: var(--ink);
+    color: var(--paper);
   }
 
-  @media (min-width: 400px) {
-    .pirate-button-small {
-      padding: 0.55rem 0.8rem;
-      font-size: 0.85rem;
-    }
+  .panel-body {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
   }
 
-  /* Only where a real mouse can hover, so taps don't leave it stuck on. */
-  @media (hover: hover) and (pointer: fine) {
-    .pirate-button:hover:not(:disabled) {
-      transform: translate(-1px, -2px) rotate(-1deg);
-      box-shadow: 6px 6px 0 var(--ink);
-    }
+  .panel > .tag {
+    position: absolute;
+    z-index: 1;
   }
 
-  /* The arc names on either side of an arc's page, in the narrower body
-     font so they fit beside "Mark all" on a phone. */
-  .sheet-nav {
-    font-family: "Alegreya Sans", system-ui, sans-serif;
-    font-size: 0.95rem;
-    font-weight: 800;
-    letter-spacing: 0;
-  }
+  /* ---------- Lettering ---------- */
 
-  .pirate-button:active:not(:disabled) {
-    transform: translate(3px, 3px);
-    box-shadow: 1px 1px 0 var(--ink);
-  }
-
-  .pirate-button:disabled {
-    cursor: not-allowed;
-    opacity: 0.45;
-    box-shadow: none;
-  }
-
-  .icon-button {
-    border: 2.5px solid currentColor;
-    border-radius: 9999px;
-    transition: transform 0.2s, background-color 0.15s;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .icon-button:hover {
-      transform: rotate(90deg);
-      background: rgba(255, 255, 255, 0.15);
-    }
-  }
-
-  /* ---------- Compass menu ---------- */
-
-  .compass-button {
-    background: var(--parchment-light);
-    box-shadow: 0 0 0 3px var(--ink), 4px 5px 0 3px var(--ink);
-    transition: transform 0.2s cubic-bezier(0.3, 1.4, 0.5, 1);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .compass-button:hover {
-      transform: rotate(-14deg) scale(1.06);
-    }
-  }
-
-  .compass-button:active {
-    transform: scale(0.93);
-  }
-
-  .compass-spin {
-    transform-box: view-box;
-    transform-origin: 50px 50px;
-    animation: compass-spin 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
-  }
-
-  .compass-chart {
-    border: 3px solid var(--ink);
-    border-radius: 8px;
-    background-color: var(--parchment-light);
-    background-image: var(--noise);
-    box-shadow: 6px 6px 0 var(--ink);
-    transform-origin: top right;
-    animation: chart-unroll 0.25s ease-out both;
-  }
-
-  .chart-label {
-    color: var(--sepia);
-    font-family: "Rye", Georgia, serif;
-    font-size: 0.68rem;
-    letter-spacing: 0.14em;
+  .kicker {
+    margin: 0;
+    font-family: var(--letter);
+    font-size: 13px;
+    font-style: italic;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.25;
     text-transform: uppercase;
   }
 
-  .chart-rule {
-    border-top: 2px dashed rgba(29, 22, 17, 0.3);
+  .kicker-outline {
+    text-shadow: var(--outline-2);
   }
 
-  .compass-item {
-    border-radius: 5px;
-    transition: background-color 0.15s;
+  .section-title {
+    margin: 4px 0 0;
+    font-family: var(--title);
+    font-size: clamp(2.6rem, 11vw, 4rem);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 0.95;
+    text-transform: uppercase;
+  }
+
+  /* Sound effects: heavy katakana, every glyph at its own angle. */
+  .sfx {
+    display: inline-flex;
+    align-items: center;
+    z-index: 1;
+    font-family: var(--kanji);
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .sfx > span {
+    display: inline-block;
+  }
+
+  .sfx-vertical {
+    flex-direction: column;
+  }
+
+  .sfx-long {
+    margin: 0 0.12em;
+  }
+
+  .sfx-vertical .sfx-long {
+    margin: 0.12em 0;
+  }
+
+  .sfx-note {
+    display: inline-block;
+    z-index: 1;
+    padding: 1px 6px;
+    border: 1.5px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--letter);
+    font-size: 12px;
+    font-style: italic;
+    font-weight: 700;
+    text-transform: uppercase;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  /* Kanji top to bottom on a black placard. Long titles wrap into a second
+     column to the left. */
+  .placard {
+    display: inline-block;
+    flex: none;
+    max-height: 8.4em;
+    padding: 7px 5px;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--kanji);
+    font-size: 20px;
+    letter-spacing: 0.06em;
+    line-height: 1.1;
+    writing-mode: vertical-rl;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .placard-light {
+    border: 2px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 3px 8px 4px;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--letter);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .tag-light {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .narration {
+    margin: 0;
+    padding: 8px 10px;
+    border: 2px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--letter);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+
+  .narration-warning {
+    border-width: 3px;
+    border-style: double;
+  }
+
+  /* 済: the seal on a finished arc. */
+  .stamp {
+    display: grid;
+    z-index: 1;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--spot);
+    box-shadow: 0 0 0 3px var(--paper);
+    color: var(--paper);
+    font-family: var(--kanji);
+    font-size: 22px;
+    line-height: 1;
+    transform: rotate(-10deg);
+  }
+
+  .next-burst {
+    display: grid;
+    z-index: 1;
+    width: calc(96px * var(--s, 1));
+    height: calc(58px * var(--s, 1));
+    place-items: center;
+    animation: burst-pulse 1.6s ease-in-out infinite;
+  }
+
+  .next-burst svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .next-burst path {
+    fill: var(--spot);
+    stroke: var(--paper);
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+
+  .next-burst > span {
+    position: relative;
+    color: var(--paper);
+    font-family: var(--letter);
+    font-size: calc(15px * var(--s, 1));
+    font-weight: 700;
+  }
+
+  /* ---------- Progress and buttons ---------- */
+
+  .meter {
+    box-sizing: border-box;
+    height: 14px;
+    border: 2px solid var(--ink);
+    background-color: var(--paper);
+    background-image: var(--tone);
+    background-size: 4px 4px;
+  }
+
+  .meter-fill {
+    height: 100%;
+    background: var(--spot);
+    transition: width 0.6s cubic-bezier(0.3, 0.9, 0.3, 1);
+  }
+
+  .meter-light {
+    border-color: var(--paper);
+    background-color: var(--ink);
+    background-image: var(--tone-light);
+  }
+
+  .meter-light .meter-fill {
+    background: var(--paper);
+  }
+
+  /* Ink buttons cut as parallelograms (SHAPES.slant), and the Continue bar
+     on the cover. */
+  .go-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 20px;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--letter);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: transform 0.15s ease;
+  }
+
+  @media (max-width: 359px) {
+    .go-button:not(.go-button-small) {
+      padding: 0 16px;
+      font-size: 14px;
+    }
+  }
+
+  .go-button-small {
+    min-height: 52px;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 30px;
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .compass-item:hover {
-      background: rgba(243, 197, 52, 0.5);
+    .go-button:hover svg {
+      transform: translateX(3px);
     }
   }
 
-  .compass-item:active {
-    background: rgba(243, 197, 52, 0.7);
+  .go-button svg {
+    transition: transform 0.15s ease;
   }
 
-  .compass-badge {
-    width: 1.65rem;
-    height: 1.65rem;
-    border: 2px solid var(--ink);
-    border-radius: 9999px;
-    background: var(--straw);
-    font-family: "Rye", Georgia, serif;
-    font-size: 0.72rem;
-    line-height: 1;
+  .go-button:active {
+    transform: translateY(1px) scale(0.99);
   }
 
-  /* ---------- Rope progress bars ---------- */
-
-  .rope-track {
-    height: 0.8rem;
-    overflow: hidden;
-    border: 2px solid var(--ink);
-    border-radius: 9999px;
-    background-color: rgba(246, 236, 210, 0.9);
-    box-shadow: inset 0 2px 0 rgba(91, 58, 28, 0.25);
-  }
-
-  /* Twisted hemp: diagonal strands in three tones. */
-  .rope-fill {
-    height: 100%;
-    border-right: 2px solid var(--ink);
-    border-radius: 9999px;
-    background-color: #c8975a;
-    background-image: repeating-linear-gradient(
-      -55deg,
-      #e3bd80 0 3px,
-      #c8975a 3px 6px,
-      #8a5a2b 6px 7.5px
-    );
-    transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  .rope-fill[style*="width: 0%"] {
-    border-right: 0;
-  }
-
-  .rope-fill-color {
-    background-color: var(--fill);
-    background-image: repeating-linear-gradient(-55deg, rgba(255, 255, 255, 0.22) 0 3px, transparent 3px 7px);
-  }
-
-  /* ---------- Captain's Log ---------- */
-
-  .logbook {
-    display: grid;
-    filter: drop-shadow(5px 7px 0 rgba(29, 22, 17, 0.85));
-  }
-
-  /* Ruled pages with a red margin line. */
-  .logbook-page {
-    position: relative;
-    padding: 1.4rem 1.25rem 1.6rem 2.75rem;
-    border: 3px solid var(--ink);
-    background-color: var(--parchment-light);
-    background-image:
-      var(--noise),
-      linear-gradient(90deg, transparent 1.9rem, rgba(212, 42, 42, 0.5) 1.9rem, rgba(212, 42, 42, 0.5) calc(1.9rem + 2px), transparent calc(1.9rem + 2px)),
-      repeating-linear-gradient(to bottom, transparent 0 1.85rem, rgba(31, 122, 153, 0.22) 1.85rem calc(1.85rem + 1px));
-  }
-
-  .logbook-left {
-    border-radius: 10px 10px 0 0;
-  }
-
-  .logbook-right {
-    margin-top: -3px;
-    border-radius: 0 0 10px 10px;
-    overflow: hidden;
-  }
-
-  /* A coffee ring left on the page. */
-  .logbook-right::after {
-    content: "";
-    position: absolute;
-    right: -26px;
-    bottom: -30px;
-    width: 120px;
-    height: 120px;
-    pointer-events: none;
-    border-radius: 9999px;
-    background: radial-gradient(circle, transparent 55%, rgba(138, 90, 43, 0.22) 57%, rgba(138, 90, 43, 0.1) 61%, transparent 64%);
-  }
-
-  @media (min-width: 768px) {
-    .logbook {
-      grid-template-columns: 1fr 1fr;
-    }
-
-    .logbook-left {
-      border-radius: 10px 0 0 10px;
-      box-shadow: inset -22px 0 20px -18px rgba(91, 58, 28, 0.55);
-    }
-
-    .logbook-right {
-      margin-top: 0;
-      margin-left: -3px;
-      border-radius: 0 10px 10px 0;
-      box-shadow: inset 22px 0 20px -18px rgba(91, 58, 28, 0.55);
-    }
-
-    /* Stitches down the spine. */
-    .logbook-left::after {
-      content: "";
-      position: absolute;
-      top: 1rem;
-      bottom: 1rem;
-      right: 6px;
-      border-right: 2px dashed rgba(91, 58, 28, 0.45);
-    }
-  }
-
-  .log-label {
-    color: var(--sepia);
-    font-family: "Permanent Marker", cursive;
-    font-size: 0.88rem;
+  .btn {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 2.5px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--letter);
+    font-size: 14px;
+    font-weight: 700;
     letter-spacing: 0.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
   }
 
-  /* A red ribbon banner with a forked tail. */
-  .rank-ribbon {
-    display: inline-block;
-    padding: 0.35rem 1.25rem 0.3rem 0.8rem;
-    background: var(--ribbon);
-    color: var(--parchment-light);
-    font-size: clamp(0.95rem, 3.8vw, 1.25rem);
-    line-height: 1.15;
-    text-shadow: 1px 1px 0 rgba(29, 22, 17, 0.5);
-    clip-path: polygon(0 0, 100% 0, calc(100% - 0.7rem) 50%, 100% 100%, 0 100%);
-    filter: drop-shadow(0 0 0 var(--ink));
+  .btn-dark {
+    background: var(--ink);
+    color: var(--paper);
   }
 
-  .log-wheel {
-    filter: drop-shadow(3px 3px 0 rgba(29, 22, 17, 0.35));
+  @media (hover: hover) and (pointer: fine) {
+    .btn:not(:disabled):not(.btn-dark):hover {
+      background-image: var(--tone);
+      background-size: 4px 4px;
+    }
+
+    .btn-dark:hover {
+      background: #2b2b2b;
+    }
   }
 
-  .wheel-turn {
-    transform-box: fill-box;
-    transform-origin: center;
-    transition: transform 1.6s cubic-bezier(0.3, 1.25, 0.4, 1);
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
   }
 
-  /* ---------- Treasure map ---------- */
-
-  /* A twisted rope frame, inked inside and out. */
-  .rope-frame {
-    padding: 7px;
-    border-radius: 14px;
-    background: repeating-linear-gradient(45deg, #dcae6c 0 4px, #8a5a2b 4px 5.5px, #ecc98d 5.5px 9px, #8a5a2b 9px 10.5px);
-    box-shadow: 0 0 0 2.5px var(--ink), inset 0 0 0 2.5px var(--ink), 6px 7px 0 2.5px rgba(29, 22, 17, 0.85);
+  .btn:disabled {
+    border-style: dashed;
+    opacity: 0.45;
+    cursor: not-allowed;
   }
 
-  /* Old chart paper: teal washes for the sea, wave marks, and edges
-     browned with age. */
-  .treasure-map {
+  .icon-button {
+    border: 2.5px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .icon-button-light {
+    border-color: var(--paper);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .icon-button:active {
+    transform: scale(0.94);
+  }
+
+  /* ---------- The cover ---------- */
+
+  .cover-title {
+    margin: 0;
+    font-family: var(--title);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 0.94;
+    text-shadow: var(--outline-3);
+    text-transform: uppercase;
+  }
+
+  .title-slam {
+    animation: title-slam 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  }
+
+  .tally {
+    margin: 0;
+    font-family: var(--title);
+    line-height: 0.9;
+    white-space: nowrap;
+  }
+
+  .tally-total {
+    margin-left: 6px;
+  }
+
+  .percent {
     position: relative;
-    border-radius: 8px;
-    background-color: #f1e2bd;
-    background-image:
-      var(--noise),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='70'%3E%3Cg fill='none' stroke='%231F7A99' stroke-opacity='.3' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M10 18q5-5 10 0t10 0'/%3E%3Cpath d='M70 52q5-5 10 0t10 0t10 0'/%3E%3C/g%3E%3C/svg%3E"),
-      radial-gradient(ellipse 45% 40% at 18% 30%, rgba(99, 191, 208, 0.32), transparent),
-      radial-gradient(ellipse 40% 45% at 82% 72%, rgba(99, 191, 208, 0.28), transparent),
-      radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(138, 90, 43, 0.32) 100%);
+    margin: 0;
+    font-family: var(--title);
+    line-height: 1;
+    text-shadow: var(--outline-ink-3);
   }
 
-  .map-cartouche {
-    padding: 0.3rem 0.8rem;
-    border: 2px solid var(--sepia-dark);
-    border-radius: 9999px;
-    background: rgba(246, 236, 210, 0.75);
-    color: var(--sepia-dark);
-    font-family: "Rye", Georgia, serif;
-    font-size: 0.72rem;
-    letter-spacing: 0.12em;
+  .percent-note {
+    position: relative;
+    margin: 4px 0 0;
+    font-size: 13px;
+    text-shadow: var(--outline-ink-2);
+    text-transform: uppercase;
+  }
+
+  .rank-title {
+    margin: 0;
+    font-family: var(--title);
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .rank-next {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  /* ---------- The voyage chart ---------- */
+
+  /* Open sea drawn as scattered little arches. */
+  .chart {
+    background-color: var(--paper);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='20'%3E%3Cpath d='M3 7 q5 -3 10 0 M26 17 q5 -3 10 0' stroke='%23111111' stroke-opacity='.4' stroke-width='1.1' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+
+  .chart-count {
+    margin: 0;
+    font-size: 14px;
     text-transform: uppercase;
   }
 
   .map-compass {
-    animation: compass-wobble 7s ease-in-out infinite;
+    animation: compass-wobble 6s ease-in-out infinite;
   }
 
   /* The islands sit in a grid: rows of four on phones and tablets (the route
@@ -600,7 +593,7 @@
     --cols: 4;
     --isl-h: 2.3rem;
     --lane: 2.4rem;
-    --label-h: 2rem;
+    --label-h: 2.1rem;
     --row-gap: 0.35rem;
     --ship-w: 2.9rem;
     --row-h: calc(var(--lane) + var(--isl-h) + var(--label-h));
@@ -626,9 +619,9 @@
   @media (min-width: 1024px) {
     .voyage-map {
       --cols: 12;
-      --isl-h: 3.5rem;
+      --isl-h: 3.4rem;
       --lane: 3.6rem;
-      --ship-w: 4.1rem;
+      --ship-w: 4rem;
     }
   }
 
@@ -661,7 +654,8 @@
   }
 
   .island-button {
-    border-radius: 1rem;
+    position: relative;
+    border-radius: 0.75rem;
     transition: transform 0.2s cubic-bezier(0.3, 1.4, 0.5, 1);
   }
 
@@ -675,15 +669,13 @@
     transform: scale(0.94);
   }
 
-  .island-ring {
-    position: absolute;
-    left: -7%;
-    right: -7%;
-    bottom: -7%;
-    height: 36%;
-    border: 2.5px solid var(--ribbon);
-    border-radius: 50%;
-    animation: ring-ping 1.8s ease-out infinite;
+  .island-burst {
+    fill: var(--paper);
+    stroke: var(--spot);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    transform-origin: 32px 33px;
+    animation: burst-pulse 1.6s ease-in-out infinite;
   }
 
   .island-flag {
@@ -693,27 +685,34 @@
     height: 43%;
   }
 
-  .island-x {
-    right: -9%;
-    bottom: -12%;
-    width: 36%;
-    height: 41%;
+  .flag-cloth {
+    transform-origin: 5px 7px;
+    animation: flag-wave 2.4s ease-in-out infinite;
   }
 
-  /* A narrow, heavy sans, so even DRESSROSA fits a phone-sized slot. The
-     paper behind it lets the route's drop between rows pass under the name. */
+  .island-airing {
+    position: absolute;
+    top: -14px;
+    right: -16px;
+    padding: 1px 4px;
+    border: 1.5px solid var(--ink);
+    background: var(--paper);
+    font-size: 10px;
+    line-height: 1.2;
+    text-transform: uppercase;
+    transform: rotate(8deg);
+  }
+
+  /* Paper behind the name lets the route's drop between rows pass under it. */
   .island-name {
     display: -webkit-box;
     max-width: 100%;
     margin-top: 0.3rem;
     overflow: hidden;
-    border-radius: 4px;
-    background: rgba(241, 226, 189, 0.9);
-    box-shadow: 0 0 5px 3px rgba(241, 226, 189, 0.9);
+    padding: 0 3px;
+    background: var(--paper);
     color: var(--ink);
-    font-family: "Alegreya Sans", system-ui, sans-serif;
-    font-size: 10.5px;
-    font-weight: 900;
+    font-size: 11px;
     letter-spacing: 0.02em;
     line-height: 1.2;
     text-align: center;
@@ -722,14 +721,9 @@
     -webkit-line-clamp: 2;
   }
 
-  @media (min-width: 1024px) {
-    .island-name {
-      font-size: 11px;
-    }
-  }
-
   .island-name-next {
-    color: var(--ribbon);
+    background: var(--ink);
+    color: var(--paper);
   }
 
   .route-dots,
@@ -739,9 +733,9 @@
   }
 
   .route-dots {
-    background-image: radial-gradient(circle, var(--sepia-dark) 1.5px, transparent 2px);
-    background-size: 11px 3px;
+    background-image: radial-gradient(circle, var(--ink) 1.5px, transparent 2px);
     background-repeat: repeat-x;
+    background-size: 11px 3px;
     animation: route-flow 1.4s linear infinite;
   }
 
@@ -750,22 +744,19 @@
   }
 
   .route-sailed {
-    background-image: linear-gradient(90deg, var(--ribbon) 0 8px, transparent 8px 13px);
-    background-size: 13px 3px;
-    background-repeat: repeat-x;
+    background: var(--ink);
   }
 
   .route-drop {
     position: absolute;
     width: 3px;
-    background-image: radial-gradient(circle, var(--sepia-dark) 1.5px, transparent 2px);
-    background-size: 3px 11px;
+    background-image: radial-gradient(circle, var(--ink) 1.5px, transparent 2px);
     background-repeat: repeat-y;
+    background-size: 3px 11px;
   }
 
   .route-drop-sailed {
-    background-image: linear-gradient(180deg, var(--ribbon) 0 8px, transparent 8px 13px);
-    background-size: 3px 13px;
+    background: var(--ink);
   }
 
   .voyage-ship {
@@ -792,519 +783,421 @@
     }
   }
 
-  .log-pose-card {
-    border: 2.5px solid var(--ink);
-    border-radius: 10px;
-    background: rgba(246, 236, 210, 0.88);
-    box-shadow: 4px 4px 0 var(--ink);
+  .ship-bob {
+    animation: ship-bob 3.2s ease-in-out infinite;
   }
 
-  .logpose-needle {
-    transform-box: view-box;
-    transform-origin: 40px 25px;
-    animation: needle-wobble 3.2s ease-in-out infinite;
+  .next-arc-number {
+    font-size: 14px;
+    text-transform: uppercase;
   }
 
-  /* ---------- Notice board of arc posters ---------- */
-
-  /* Wooden planks with grain, dark seams, and an ink frame. */
-  .plank-board {
-    --plank: 3.4rem;
-    position: relative;
-    padding: 1.9rem 0.85rem 1.7rem;
-    border: 4px solid var(--ink);
-    border-radius: 10px;
-    background-color: #9a6236;
-    background-image:
-      repeating-linear-gradient(
-        to bottom,
-        rgba(255, 228, 190, 0.07) 0 calc(var(--plank) - 3px),
-        rgba(29, 22, 17, 0.65) calc(var(--plank) - 3px) var(--plank)
-      ),
-      repeating-linear-gradient(to bottom, transparent 0 var(--plank), rgba(29, 22, 17, 0.08) var(--plank) calc(var(--plank) * 2)),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='220'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.3' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.22 0 0 0 0 0.12 0 0 0 0 0.05 1.3 0 0 0 -0.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
-    box-shadow: inset 0 0 0 3px rgba(255, 220, 170, 0.14), inset 0 0 44px rgba(29, 22, 17, 0.5), 6px 7px 0 rgba(29, 22, 17, 0.85);
+  .next-arc-name {
+    font-family: var(--title);
+    font-size: clamp(1.8rem, 7vw, 2.4rem);
+    line-height: 1.05;
+    text-transform: uppercase;
   }
 
-  @media (min-width: 640px) {
-    .plank-board {
-      padding: 2.4rem 1.75rem 2.2rem;
-    }
+  .next-arc-note {
+    margin: 2px 0 0;
+    font-size: 14px;
+    line-height: 1.3;
+    text-transform: uppercase;
   }
 
-  /* container-type lets the lettering scale with the poster's own width. */
-  .poster-card {
-    position: relative;
-    display: block;
+  .next-arc-count {
+    font-family: var(--title);
+    font-size: 18px;
+  }
+
+  /* ---------- The anime log page (ArcBoard.jsx) ---------- */
+
+  .arc-page {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .arc-panel {
+    position: absolute;
+    text-align: left;
+  }
+
+  .arc-art {
+    position: absolute;
+    inset: 0;
     width: 100%;
-    container-type: inline-size;
-    text-align: center;
-    filter: drop-shadow(3px 5px 0 rgba(29, 22, 17, 0.6));
-    transform: perspective(900px) rotate(var(--lean, 0deg)) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
-    transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
-  }
-
-  /* Picking a poster up: it straightens, lifts, and tips toward the mouse. */
-  @media (hover: hover) and (pointer: fine) {
-    .poster-card:hover {
-      z-index: 2;
-      transform: perspective(900px) rotate(0deg) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(-6px) scale(1.04);
-      transition-duration: 0.15s;
-    }
-  }
-
-  .poster-card:active {
-    transform: perspective(900px) rotate(var(--lean, 0deg)) scale(0.97);
-  }
-
-  .poster-card:focus-visible {
-    outline: 3px solid var(--straw);
-    outline-offset: 6px;
-  }
-
-  .poster-pin {
-    position: absolute;
-    z-index: 2;
-    top: -7px;
-    left: 50%;
-    width: 15px;
-    height: 15px;
-    margin-left: -7.5px;
-    border: 2px solid var(--ink);
-    border-radius: 9999px;
-    background: radial-gradient(circle at 35% 35%, #fff4c8, var(--straw) 45%, #9c7210);
-  }
-
-  .poster-sheet {
-    padding: 0.55rem 0.55rem 0.75rem;
-    background-color: #f3e3bd;
-    background-image: var(--noise), radial-gradient(ellipse at 50% 42%, transparent 52%, rgba(138, 90, 43, 0.38) 100%);
-  }
-
-  .poster-head {
-    margin-bottom: 0.45rem;
-    padding: 0.2rem 0 0.15rem;
-    border: 2px solid var(--ink);
-    color: var(--parchment-light);
-    font-family: "Rye", Georgia, serif;
-    font-size: 12px;
-    font-size: clamp(10px, 7.5cqw, 15px);
-    letter-spacing: 0.22em;
-  }
-
-  .poster-art {
-    position: relative;
-    aspect-ratio: 4 / 3;
-    overflow: hidden;
-    border: 2.5px solid var(--ink);
-  }
-
-  .poster-tone {
-    background-image: radial-gradient(circle, rgba(29, 22, 17, 0.3) 1px, transparent 1.4px);
-    background-size: 5px 5px;
-    -webkit-mask-image: radial-gradient(ellipse at 50% 45%, transparent 35%, #000 95%);
-    mask-image: radial-gradient(ellipse at 50% 45%, transparent 35%, #000 95%);
-  }
-
-  .poster-burst {
-    transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+    height: 100%;
+    transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .poster-card:hover .poster-burst {
-      transform: translate(-50%, -50%) rotate(14deg) scale(1.1);
+    .arc-panel:hover .arc-art {
+      transform: scale(1.05);
     }
   }
 
-  .poster-name {
-    display: flex;
-    min-height: 2.3em;
-    margin-top: 0.5rem;
-    align-items: center;
-    justify-content: center;
-    color: var(--ink);
-    font-family: "Rye", Georgia, serif;
-    font-size: 13px;
-    font-size: clamp(11px, 8.2cqw, 17px);
-    line-height: 1.15;
-    text-transform: uppercase;
+  .arc-panel:active .arc-art {
+    transform: scale(1.02);
   }
 
-  .poster-count {
-    display: flex;
-    margin-top: 0.3rem;
-    align-items: baseline;
-    justify-content: center;
-    gap: 0.3rem;
-    color: var(--ink);
-    font-family: "Rye", Georgia, serif;
-    font-size: 12px;
-    font-size: clamp(10px, 7cqw, 15px);
-  }
-
-  .poster-count b {
-    font-size: 22px;
-    font-size: clamp(18px, 14cqw, 30px);
-    font-weight: 400;
-    line-height: 1;
-  }
-
-  .poster-stamp {
+  .arc-number {
     position: absolute;
-    left: 50%;
-    top: 50%;
-    padding: 0.08em 0.4em 0;
-    border: 3px solid var(--ribbon);
-    border-radius: 4px;
-    background: rgba(246, 236, 210, 0.78);
-    color: var(--ribbon);
-    font-family: "Rye", Georgia, serif;
-    font-size: 16px;
-    font-size: clamp(13px, 11cqw, 24px);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    transform: translate(-50%, -50%) rotate(-14deg);
+    z-index: 1;
+    padding: 2px 8px 3px;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--title);
+    font-size: 18px;
+    line-height: 1.2;
   }
 
-  .poster-airing {
+  .arc-number-light {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .airing {
     position: absolute;
-    top: 5px;
-    right: 5px;
+    z-index: 1;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 0 6px;
+    gap: 5px;
+    padding: 2px 7px 3px;
     border: 2px solid var(--ink);
-    background: var(--ribbon);
-    color: #fff;
-    font-size: 10px;
-    font-weight: 900;
-    line-height: 1.6;
-    letter-spacing: 0.1em;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 12px;
     text-transform: uppercase;
   }
 
   .airing-dot {
-    width: 0.45rem;
-    height: 0.45rem;
-    border-radius: 9999px;
-    background: #fff;
-    animation: blink 1.2s ease-in-out infinite;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--spot);
+    animation: blink 1.2s steps(2, jump-none) infinite;
+  }
+
+  /* The caption box in a panel's bottom corner: attached to the frame, or
+     floating on panels whose bottom is cut at an angle. */
+  .arc-cap {
+    position: absolute;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 6px 12px 8px 10px;
+    border-top: 3px solid var(--ink);
+    border-right: 3px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .arc-cap-full {
+    border-right: 0;
+  }
+
+  .arc-cap-float {
+    border: 2.5px solid var(--ink);
+  }
+
+  .arc-name {
+    font-family: var(--title);
+    line-height: 1.05;
+    text-transform: uppercase;
+  }
+
+  .arc-status {
+    margin-top: 2px;
+    font-size: 13px;
+    text-transform: uppercase;
+  }
+
+  .arc-meter {
+    width: min(150px, 100%);
+    height: 10px;
+    margin-top: 6px;
+    border-width: 1.5px;
   }
 
   /* ---------- An arc's page of episodes ---------- */
 
   .sheet-backdrop {
-    background-color: rgba(15, 64, 90, 0.55);
-    background-image: radial-gradient(circle, rgba(15, 64, 90, 0.5) 1px, transparent 1.4px);
+    background-color: rgba(17, 17, 17, 0.45);
+    background-image: radial-gradient(circle, rgba(17, 17, 17, 0.5) 1px, transparent 1.4px);
     background-size: 5px 5px;
-    animation: fade-in 0.25s ease-out both;
+    animation: fade-in 0.2s ease-out;
   }
 
   .sheet-card {
-    max-height: 90vh;
-    max-height: calc(100svh - max(1.5rem, env(safe-area-inset-top)) - 0.75rem);
+    max-height: 92svh;
     overflow: hidden;
-    border: 3px solid var(--ink);
-    border-bottom: 0;
-    border-radius: 16px 16px 0 0;
-    background-color: var(--parchment-light);
-    background-image: var(--noise);
-    box-shadow: 0 -6px 0 rgba(29, 22, 17, 0.3);
-    animation: sheet-up 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.04) both;
+    border-top: 3px solid var(--ink);
+    background: var(--paper);
+    animation: sheet-up 0.32s cubic-bezier(0.2, 0.9, 0.3, 1);
   }
 
   @media (min-width: 640px) {
     .sheet-card {
-      max-height: min(88vh, 54rem);
-      border-bottom: 3px solid var(--ink);
-      border-radius: 12px;
-      box-shadow: 8px 9px 0 var(--ink);
-      animation: sheet-pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+      max-height: 86svh;
+      border: 3px solid var(--ink);
+      box-shadow: 8px 8px 0 var(--ink);
+      animation: sheet-pop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.1);
     }
   }
 
-  /* The header in the arc's own color, cut off at an angle like a panel. */
   .sheet-head {
-    flex-shrink: 0;
-    background-color: var(--deep, var(--sea-deep));
-    background-image: radial-gradient(circle, rgba(255, 255, 255, 0.13) 1px, transparent 1.4px);
-    background-size: 6px 6px;
-    color: var(--parchment-light);
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), 0 100%);
+    flex: none;
+    background: var(--ink);
+    color: var(--paper);
   }
 
-  .sheet-icon {
-    width: 2.9rem;
-    height: 2.9rem;
-    border: 3px solid var(--ink);
-    border-radius: 9999px;
-    background: var(--sky, var(--straw));
-    color: var(--ink);
-    transform: rotate(-8deg);
+  .sheet-speed {
+    position: absolute;
+    inset: 0 0 0 35%;
+    width: 65%;
+    height: 100%;
+    fill: var(--paper);
+    opacity: 0.85;
+  }
+
+  .sheet-title {
+    margin: 2px 0 0;
+    font-family: var(--title);
+    font-size: clamp(2.2rem, 10vw, 3rem);
+    font-weight: 400;
+    line-height: 0.98;
+    text-shadow: var(--outline-ink-3);
+    text-transform: uppercase;
+  }
+
+  .sheet-tagline {
+    margin: 4px 0 0;
+    font-size: 14px;
+    text-shadow: var(--outline-ink-2);
+    text-transform: uppercase;
+  }
+
+  .sheet-placard {
+    font-size: 18px;
+    max-height: 7.2em;
+  }
+
+  .sheet-count {
+    font-family: var(--title);
+    font-size: 18px;
+    text-shadow: var(--outline-ink-2);
   }
 
   .sheet-body {
-    flex: 1 1 auto;
-    min-height: 0;
+    flex: 1;
     overflow-y: auto;
     overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
   }
 
   .sheet-foot {
-    flex-shrink: 0;
-    border-top: 3px solid var(--ink);
-    background: var(--parchment);
-    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    flex: none;
+    margin-top: -6px;
+    background: var(--paper);
+    padding-bottom: env(safe-area-inset-bottom);
   }
 
-  @media (min-width: 640px) {
-    .sheet-foot {
-      padding-bottom: 0.9rem;
-    }
+  /* The arc names on either side: tighter, so a whole name fits on a phone. */
+  .sheet-nav {
+    padding: 0 8px;
+    font-size: 13px;
+    letter-spacing: 0;
   }
 
   .page-turn {
-    animation: page-turn 0.3s ease-out both;
+    animation: page-turn 0.3s ease-out;
   }
 
   /* Swipes scroll the page. Painting a run needs a press and hold first. */
   .episode-grid {
-    touch-action: manipulation;
-    -webkit-user-select: none;
-    user-select: none;
+    touch-action: pan-y;
   }
 
   .episode-grid-painting {
-    outline: 2px dashed var(--ribbon);
-    outline-offset: 5px;
+    cursor: crosshair;
   }
 
   .episode {
-    display: flex;
-    height: 2.1rem;
-    align-items: center;
-    justify-content: center;
-    border: 2px solid var(--ink);
-    border-radius: 4px 7px 5px 6px;
-    background: #fbf4e0;
+    height: 40px;
+    border: 1.5px solid var(--ink);
+    background: var(--paper);
     color: var(--ink);
-    font-family: "Alegreya Sans", system-ui, sans-serif;
-    font-size: 12px;
-    font-weight: 800;
-    font-variant-numeric: lining-nums tabular-nums;
-    box-shadow: 2px 2px 0 rgba(29, 22, 17, 0.22);
-    transition: transform 0.15s, background-color 0.15s, color 0.15s;
+    font-family: var(--title);
+    font-size: 16px;
+    line-height: 1;
+    transition: background-color 0.12s ease, color 0.12s ease;
   }
 
-  .episode:nth-child(3n + 1) {
-    border-radius: 7px 4px 6px 5px;
-  }
-
-  .episode:nth-child(4n + 2) {
-    border-radius: 5px 6px 4px 7px;
-  }
-
-  /* Only where a real mouse can hover, so taps don't leave it stuck on. */
   @media (hover: hover) and (pointer: fine) {
-    .episode:hover {
-      position: relative;
-      z-index: 1;
-      transform: scale(1.14) rotate(-3deg);
-      background-color: #f8dc7c;
+    .episode:not(.episode-watched):hover {
+      background-image: var(--tone);
+      background-size: 4px 4px;
     }
   }
 
   .episode-watched {
-    background: var(--deep, var(--ink));
-    color: var(--parchment-light);
-    box-shadow: 2px 2px 0 var(--ink);
+    background: var(--ink);
+    color: var(--paper);
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .episode-watched:hover {
-      background: var(--deep, var(--ink));
-      box-shadow: 0 0 0 2px var(--straw), 2px 2px 0 var(--ink);
-    }
+  .episode-next {
+    border: 3px solid var(--spot);
+    background-image: var(--tone);
+    background-size: 4px 4px;
+    color: var(--spot);
+    text-shadow: var(--outline-2);
   }
 
   /* Taller tiles for fingers. Comes after .episode so it wins. */
   @media (pointer: coarse) {
     .episode {
-      height: 2.6rem;
-      font-size: 13px;
+      height: 44px;
     }
   }
 
   /* ---------- Bookcase ---------- */
 
-  .bookcase {
-    padding: 1rem 0.75rem 0;
-    border: 3px solid var(--ink);
-    border-radius: 8px;
-    background-color: #e2cc9c;
-    background-image: var(--noise), repeating-linear-gradient(90deg, transparent 0 46px, rgba(91, 58, 28, 0.1) 46px 48px);
-    box-shadow: 0 0 0 7px var(--wood), 0 0 0 10px var(--ink), 7px 9px 0 10px rgba(29, 22, 17, 0.85);
-    margin: 10px;
-  }
-
-  @media (min-width: 640px) {
-    .bookcase {
-      padding: 1.2rem 1.25rem 0;
-    }
-  }
-
-  /* A wooden plank under each row of books: inked top edge, a lighter
-     front lip, and the board itself. */
+  /* Each row of books stands on an inked plank. */
   .shelf {
-    --spine-h: 7.6rem;
-    --shelf-gap: 1.6rem;
-    row-gap: var(--shelf-gap);
-    padding: 0 0.25rem var(--shelf-gap);
-    margin: 0 -0.75rem;
-    padding-left: 0.75rem;
-    padding-right: 0.75rem;
-    background-image: linear-gradient(
-      to bottom,
-      transparent var(--spine-h),
-      var(--ink) var(--spine-h),
-      var(--ink) calc(var(--spine-h) + 2px),
-      var(--wood-light) calc(var(--spine-h) + 2px),
-      var(--wood-light) calc(var(--spine-h) + 5px),
-      var(--wood) calc(var(--spine-h) + 5px),
-      var(--wood) calc(var(--spine-h) + 0.95rem),
-      var(--ink) calc(var(--spine-h) + 0.95rem),
-      var(--ink) calc(var(--spine-h) + 0.95rem + 2px),
-      rgba(29, 22, 17, 0.18) calc(var(--spine-h) + 0.95rem + 2px),
-      transparent calc(var(--spine-h) + 1.35rem)
+    --book: 6.6rem;
+    --row: calc(var(--book) + 14px);
+    grid-auto-rows: var(--row);
+    background-image: repeating-linear-gradient(
+      180deg,
+      transparent 0,
+      transparent calc(var(--row) - 10px),
+      var(--ink) calc(var(--row) - 10px),
+      var(--ink) calc(var(--row) - 6px),
+      transparent calc(var(--row) - 6px),
+      transparent var(--row)
     );
-    background-size: 100% calc(var(--spine-h) + var(--shelf-gap));
-  }
-
-  @media (min-width: 640px) {
-    .shelf {
-      margin: 0 -1.25rem;
-      padding-left: 1.25rem;
-      padding-right: 1.25rem;
-    }
+    background-origin: content-box;
+    background-clip: content-box;
   }
 
   .spine {
     display: flex;
-    height: calc(var(--spine-h) * var(--h, 1));
-    align-self: end;
+    width: 100%;
+    height: calc(var(--book) * var(--h));
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    padding: 0.6rem 0 0.7rem;
-    border-radius: 3px 3px 1px 1px;
-    transition: transform 0.2s cubic-bezier(0.3, 1.4, 0.5, 1);
+    align-self: end;
+    margin-bottom: 10px;
+    padding: 6px 0 7px;
+    border: 2px solid var(--ink);
+    border-bottom: 0;
+    border-radius: 3px 3px 0 0;
+    transition: transform 0.18s cubic-bezier(0.3, 1.4, 0.5, 1);
   }
 
-  /* Only where a real mouse can hover, so taps don't leave it stuck on. */
   @media (hover: hover) and (pointer: fine) {
     .spine:hover {
-      transform: translateY(-7px) rotate(-2deg);
+      transform: translateY(-5px);
+    }
+
+    .spine-empty:hover {
+      background-image: var(--tone);
+      background-size: 4px 4px;
     }
   }
 
-  /* Cloth binding with straw-yellow bands near the top and bottom. */
+  /* Inked cloth with paper bands near the top and bottom. */
   .spine-owned {
-    border: 2px solid var(--ink);
-    background-color: var(--book);
-    background-image:
-      linear-gradient(
-        to bottom,
-        transparent 6px,
-        var(--straw) 6px,
-        var(--straw) 9px,
-        transparent 9px,
-        transparent calc(100% - 9px),
-        var(--straw) calc(100% - 9px),
-        var(--straw) calc(100% - 6px),
-        transparent calc(100% - 6px)
-      ),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.2), transparent 40%, rgba(0, 0, 0, 0.2));
-    color: var(--parchment-light);
+    background:
+      linear-gradient(var(--paper), var(--paper)) 0 12px / 100% 2px no-repeat,
+      linear-gradient(var(--paper), var(--paper)) 0 calc(100% - 12px) / 100% 2px no-repeat,
+      var(--ink);
+    color: var(--paper);
   }
 
   .spine-empty {
-    border: 2px dashed rgba(91, 58, 28, 0.55);
-    background: rgba(246, 236, 210, 0.4);
-    color: rgba(91, 58, 28, 0.75);
+    border-style: dashed;
+    background: var(--paper);
+    color: var(--ink);
   }
 
   .spine-number {
-    font-family: "Rye", Georgia, serif;
-    font-size: 0.85rem;
+    margin-top: 10px;
+    font-family: var(--title);
+    font-size: 15px;
     line-height: 1;
   }
 
   .spine-volumes {
+    margin-bottom: 9px;
+    font-size: 10px;
+    line-height: 1;
     writing-mode: vertical-rl;
-    font-family: "Alegreya Sans", system-ui, sans-serif;
-    font-size: 0.66rem;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    opacity: 0.9;
   }
 
-  /* ---------- Sea horizon between sections ---------- */
+  /* ---------- Compass menu ---------- */
 
-  .sea-divider {
-    height: 50px;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  .compass-button {
+    border: 3px solid var(--ink);
+    background: var(--paper);
+    box-shadow: 0 0 0 3px var(--paper);
+    transition: transform 0.2s ease;
   }
 
-  .sea-divider-water {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 22px;
-    border-top: 2.5px solid var(--ink);
-    background-color: rgba(99, 191, 208, 0.22);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='20'%3E%3Cg fill='none' stroke-linecap='round' stroke-width='2.2'%3E%3Cpath d='M4 9q5-5 10 0t10 0' stroke='%231F7A99'/%3E%3Cpath d='M36 15q4-4 8 0t8 0' stroke='%2363BFD0'/%3E%3C/g%3E%3C/svg%3E");
-    background-size: 64px 20px;
-    animation: water-drift 6s linear infinite;
+  .compass-button:active {
+    transform: scale(0.94);
   }
 
-  .warning-note {
-    border: 3px solid var(--ribbon);
-    border-radius: 8px;
-    background: var(--parchment-light);
+  .compass-spin {
+    transform-origin: 50px 50px;
+    animation: compass-spin 0.9s cubic-bezier(0.2, 0.9, 0.3, 1);
   }
 
-  /* ---------- Notches and the home indicator ---------- */
-
-  /* As a home screen app the page runs edge to edge, so keep content clear
-     of the notch in landscape and the home indicator at the bottom. */
-  .safe-x {
-    padding-left: max(1rem, env(safe-area-inset-left));
-    padding-right: max(1rem, env(safe-area-inset-right));
+  .compass-chart {
+    transform-origin: top right;
+    animation: menu-open 0.18s ease-out;
   }
 
-  .safe-bottom {
-    padding-bottom: max(3.5rem, calc(env(safe-area-inset-bottom) + 2rem));
+  .chart-rule {
+    border-top: 2px dashed var(--ink);
   }
 
-  .safe-corner {
-    top: max(0.75rem, env(safe-area-inset-top));
-    right: max(0.75rem, env(safe-area-inset-right));
+  .compass-item {
+    min-height: 44px;
+    font-size: 15px;
+    text-transform: uppercase;
   }
 
-  @media (min-width: 640px) {
-    .safe-x {
-      padding-left: max(1.5rem, env(safe-area-inset-left));
-      padding-right: max(1.5rem, env(safe-area-inset-right));
+  @media (hover: hover) and (pointer: fine) {
+    .compass-item:hover {
+      background-image: var(--tone);
+      background-size: 4px 4px;
     }
+  }
 
-    .safe-corner {
-      top: max(1.25rem, env(safe-area-inset-top));
-      right: max(1.25rem, env(safe-area-inset-right));
-    }
+  .compass-item:active {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .compass-badge {
+    width: 26px;
+    height: 26px;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--title);
+    font-size: 15px;
+  }
+
+  /* ---------- End of the page ---------- */
+
+  .fin p {
+    margin-bottom: 0;
+    font-size: 14px;
+    line-height: 1.4;
+    text-transform: uppercase;
   }
 
   /* ---------- Scroll reveal ---------- */
@@ -1325,7 +1218,6 @@
   .haki-host {
     position: absolute;
     inset: 0;
-    z-index: 5;
     pointer-events: none;
   }
 
@@ -1333,7 +1225,6 @@
     position: absolute;
     overflow: visible;
     pointer-events: none;
-    filter: drop-shadow(0 0 4px rgba(255, 42, 61, 0.85));
   }
 
   .haki-glow,
@@ -1344,36 +1235,32 @@
     stroke-linejoin: round;
   }
 
+  /* Ink lightning with a paper edge, so it reads over the toned sky. */
   .haki-glow {
-    stroke: rgba(255, 42, 61, 0.5);
-    stroke-width: 11;
-  }
-
-  .haki-body {
-    stroke: #e0162f;
-    stroke-width: 4.6;
-  }
-
-  .haki-core {
-    stroke: #0a0a0a;
-    stroke-width: 1.8;
-  }
-
-  .haki-screen {
-    left: 0;
-    top: 0;
-  }
-
-  .haki-screen .haki-glow {
-    stroke-width: 18;
-  }
-
-  .haki-screen .haki-body {
+    stroke: var(--paper);
     stroke-width: 7;
   }
 
-  .haki-screen .haki-core {
-    stroke-width: 2.8;
+  .haki-body {
+    stroke: var(--ink);
+    stroke-width: 3.2;
+  }
+
+  .haki-core {
+    display: none;
+  }
+
+  .haki-screen {
+    position: absolute;
+    inset: 0;
+  }
+
+  .haki-screen .haki-glow {
+    stroke-width: 12;
+  }
+
+  .haki-screen .haki-body {
+    stroke-width: 5.5;
   }
 }
 
@@ -1381,49 +1268,48 @@
 
 .click-burst {
   position: fixed;
-  z-index: 60;
+  z-index: 70;
   overflow: visible;
   pointer-events: none;
 }
 
-/* The "DON!!" impact frame. */
 .celebration {
   position: fixed;
   inset: 0;
-  z-index: 70;
-  pointer-events: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  z-index: 60;
   overflow: hidden;
-}
-
-.celebration-flash {
-  position: absolute;
-  inset: 0;
-  background: #fffbf0;
-  opacity: 0;
+  background: var(--paper);
+  pointer-events: none;
 }
 
 .celebration-lines {
   position: absolute;
-  inset: -15%;
-  opacity: 0;
-  background: repeating-conic-gradient(from 0deg at 50% 46%, rgba(29, 22, 17, 0.9) 0deg 0.8deg, transparent 0.8deg 4.2deg);
-  -webkit-mask-image: radial-gradient(circle at 50% 46%, transparent 0 18%, #000 38%);
-  mask-image: radial-gradient(circle at 50% 46%, transparent 0 18%, #000 38%);
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
-.celebration-impact {
+.celebration-stage {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  display: flex;
+  width: min(92vw, 560px);
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+
+.celebration-balloon {
   position: relative;
   display: grid;
-  width: min(80vw, 30rem);
-  aspect-ratio: 1;
+  width: min(80vw, 330px);
+  aspect-ratio: 200 / 120;
   place-items: center;
 }
 
-.celebration-impact svg {
+.celebration-balloon svg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1431,154 +1317,95 @@
   overflow: visible;
 }
 
-.celebration-title {
+.celebration-balloon span {
   position: relative;
-  color: #f6ecd2;
-  font-family: "Rye", Georgia, serif;
-  font-size: clamp(3.2rem, 15vw, 7rem);
-  line-height: 1;
-  -webkit-text-stroke: 0.08em #1d1611;
-  paint-order: stroke fill;
-  filter: drop-shadow(0.04em 0.05em 0 #1d1611);
+  font-family: var(--letter);
+  font-size: clamp(1.5rem, 7vw, 2.1rem);
+  font-weight: 700;
+  text-transform: uppercase;
 }
 
-.celebration-subtitle {
-  position: relative;
-  margin-top: -1.5rem;
-  padding: 0.5rem 1.1rem 0.4rem;
-  border: 3px solid #1d1611;
-  border-radius: 6px;
-  background: #f6ecd2;
-  color: #1d1611;
-  font-family: "Rye", Georgia, serif;
-  font-size: clamp(1rem, 3.6vw, 1.5rem);
-  text-align: center;
-  box-shadow: 5px 5px 0 #1d1611;
+.celebration-name {
+  margin-top: 8px;
+  font-family: var(--title);
+  font-size: clamp(3.4rem, 17vw, 6rem);
+  line-height: 0.95;
+  text-shadow: var(--outline-3);
+  text-transform: uppercase;
+}
+
+.celebration-stamp {
+  position: absolute;
+  right: 4%;
+  top: 0;
+  display: grid;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--spot);
+  box-shadow: 0 0 0 4px var(--paper);
+  color: var(--paper);
+  font-family: var(--kanji);
+  font-size: 32px;
+}
+
+.celebration-note {
+  margin-top: 14px;
+  padding: 8px 12px;
+  border: 2.5px solid var(--ink);
+  background: var(--paper);
+  font-family: var(--letter);
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.celebration-sfx {
+  position: absolute;
+  left: 6%;
+  top: max(4%, env(safe-area-inset-top));
+  display: flex;
+  color: var(--ink);
+  font-family: var(--kanji);
+  font-size: clamp(3.6rem, 18vw, 7rem);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.celebration-sfx span {
+  display: inline-block;
 }
 
 /* ---------- Keyframes ---------- */
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes cloud-drift {
-  from {
-    transform: translateX(-280px);
-  }
-  to {
-    transform: translateX(calc(100vw + 40px));
-  }
-}
-
-@keyframes gull-fly {
-  0% {
-    transform: translate(-60px, 0);
-  }
-  50% {
-    transform: translate(50vw, -18px);
-  }
-  100% {
-    transform: translate(calc(100vw + 60px), 4px);
-  }
-}
-
-@keyframes flap {
-  from {
-    transform: scaleY(1);
-  }
-  to {
-    transform: scaleY(0.25);
-  }
-}
-
-@keyframes wave-slide {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@keyframes wave-bob {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(5px);
-  }
-}
-
-@keyframes water-drift {
-  from {
-    background-position: 0 0;
-  }
-  to {
-    background-position: 64px 0;
-  }
-}
-
-@keyframes ship-drift {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  50% {
-    transform: translateX(-4vw);
-  }
-}
-
-@keyframes ship-bob {
-  0%,
-  100% {
-    transform: translateY(0) rotate(-2.5deg);
-  }
-  50% {
-    transform: translateY(-7px) rotate(2.5deg);
-  }
-}
-
-@keyframes flag-wave {
-  from {
-    transform: skewY(-5deg) scaleX(1);
-  }
-  to {
-    transform: skewY(6deg) scaleX(0.9);
-  }
-}
-
-@keyframes caption-in {
-  from {
-    transform: translateY(-12px) rotate(-8deg);
-    opacity: 0;
-  }
-  to {
-    transform: rotate(-3deg);
-    opacity: 1;
-  }
-}
-
 @keyframes title-slam {
   0% {
-    transform: scale(1.8) rotate(-7deg);
     opacity: 0;
+    transform: scale(1.6) rotate(-4deg);
   }
   60% {
-    transform: scale(0.96) rotate(-1deg);
     opacity: 1;
+    transform: scale(0.96) rotate(0deg);
   }
   100% {
-    transform: scale(1) rotate(-2deg);
-    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes burst-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
   }
 }
 
 @keyframes compass-spin {
   from {
-    transform: rotate(-540deg);
+    transform: rotate(-360deg);
   }
   to {
     transform: rotate(0deg);
@@ -1595,26 +1422,30 @@
   }
 }
 
-@keyframes needle-wobble {
+@keyframes ship-bob {
   0%,
   100% {
-    transform: rotate(18deg);
+    transform: translateY(0) rotate(-2deg);
   }
-  30% {
-    transform: rotate(-10deg);
-  }
-  55% {
-    transform: rotate(30deg);
-  }
-  80% {
-    transform: rotate(8deg);
+  50% {
+    transform: translateY(-3px) rotate(2deg);
   }
 }
 
-@keyframes chart-unroll {
+@keyframes flag-wave {
+  0%,
+  100% {
+    transform: skewY(0deg) scaleX(1);
+  }
+  50% {
+    transform: skewY(-6deg) scaleX(0.92);
+  }
+}
+
+@keyframes menu-open {
   from {
     opacity: 0;
-    transform: scale(0.85) rotate(4deg);
+    transform: translateY(-6px) scale(0.94);
   }
   to {
     opacity: 1;
@@ -1634,7 +1465,7 @@
 @keyframes sheet-pop {
   from {
     opacity: 0;
-    transform: translateY(24px) scale(0.94) rotate(-1.5deg);
+    transform: translateY(14px) scale(0.97);
   }
   to {
     opacity: 1;
@@ -1646,12 +1477,15 @@
   from {
     opacity: 0;
   }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes page-turn {
   from {
     opacity: 0;
-    transform: translateX(16px) rotate(0.6deg);
+    transform: translateX(14px);
   }
   to {
     opacity: 1;
@@ -1660,45 +1494,42 @@
 }
 
 @keyframes blink {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.25;
+  to {
+    opacity: 0.2;
   }
 }
 
 /* Moves the route dots along by exactly one 11px tile, so the loop is seamless. */
 @keyframes route-flow {
   from {
-    background-position: 0 50%;
+    background-position: 0 0;
   }
   to {
-    background-position: 11px 50%;
+    background-position: 11px 0;
   }
 }
 
-@keyframes ring-ping {
-  0% {
-    transform: scale(0.75);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1.45);
-    opacity: 0;
-  }
-}
-
-/* With reduced motion, loops freeze where they are (so clouds and gulls stay
-   spread across the sky), entrance animations are skipped, nothing slides or
-   tilts, and haki.js and effects.js draw no lightning or bursts at all. */
+/* With reduced motion, loops stop, entrance animations are skipped, nothing
+   slides or tilts, and haki.js and effects.js draw no lightning or bursts. */
 @media (prefers-reduced-motion: reduce) {
-  .motion-loop {
-    animation-play-state: paused !important;
+  .motion-loop,
+  .next-burst,
+  .island-burst,
+  .map-compass,
+  .ship-bob,
+  .flag-cloth,
+  .route-dots,
+  .airing-dot {
+    animation: none !important;
   }
 
-  .motion-once {
+  .motion-once,
+  .title-slam,
+  .compass-spin,
+  .compass-chart,
+  .sheet-card,
+  .sheet-backdrop,
+  .page-turn {
     animation: none !important;
   }
 
@@ -1709,18 +1540,14 @@
   }
 
   .voyage-ship,
-  .rope-fill,
+  .meter-fill,
   .island-button,
-  .poster-card,
-  .poster-burst,
-  .wheel-turn,
+  .arc-art,
   .compass-button,
   .spine,
-  .episode {
+  .episode,
+  .go-button,
+  .go-button svg {
     transition: none !important;
-  }
-
-  .compass-spin {
-    animation: none;
   }
 }
