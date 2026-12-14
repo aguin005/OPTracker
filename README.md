@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Your voyage through the Grand Line, inked like a manga.</b><br>
-  A hand-drawn captain's logbook for all 1,172 episodes and 38 omnibus volumes.
+  A hand-drawn captain's logbook for all 1,180 episodes and 38 omnibus volumes.
 </p>
 
 <p align="center">
@@ -33,7 +33,7 @@ line. All of it is drawn in code, so it stays sharp on any screen and uses no of
 
 ## Features
 
-- **Twelve arcs, 1,172 episodes.** East Blue through Elbaf, numbered in the order they aired. Elbaf is still airing and
+- **Twelve arcs, 1,180 episodes.** East Blue through Elbaf, numbered in the order they aired. Elbaf is still airing and
   carries an Airing tag.
 - **Quick marking.** Tap an episode to mark it, or hold one and drag across a run. Mark a whole arc with one button.
 - **Pick up where you left off.** The Continue button on the cover names your next arc and episode, and that episode is
