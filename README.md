@@ -1,11 +1,11 @@
 # OPTracker
 Track your episodes and books.
 
-Everything runs in your browser. Your name, watched episodes, and owned omnibus volumes are saved to `localStorage`,
-so there's no account, server, or database to set up.
+Everything runs in your browser. Your watched episodes and owned omnibus volumes are saved to `localStorage`, so
+there's no account, server, or database to set up, and nothing to fill in before you start.
 
-That data lives in one browser, so use **Export backup** in the menu to keep a copy or move your progress to another
-device, then **Import backup** (or **Restore from a backup** on the welcome screen) to load it there.
+That data lives in one browser, so use **Export backup** in the compass menu (top right) to keep a copy or move your
+progress to another device, then **Import backup** in the same menu to load it there.
 
 ## Live site
 
@@ -40,5 +40,7 @@ npm run dev
 `npm run build` outputs a static site to `frontend/dist`. Asset paths are relative, so it works from any folder on
 any static host, not only GitHub Pages.
 
-The page is styled like a printed black-and-white manga, with red Conqueror's Haki lightning. Animations follow your
-device's reduced-motion setting: with it on, the scenery holds still, and the lightning and celebrations are skipped.
+The page is styled like a hand-made pirate's logbook: parchment and ink, a treasure map of the voyage, a poster for
+every arc pinned to a wooden board, and a bookcase for the manga. Each arc has its own colors. Animations follow your
+device's reduced-motion setting: with it on, the sea and sky hold still, and the bursts, lightning, and celebrations
+are skipped.

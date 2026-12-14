@@ -1,6 +1,6 @@
 import { prefersReducedMotion } from "./hooks";
 
-// Conqueror's Haki as red-and-black lightning, drawn on the fly as SVG. Every
+// Conqueror's Haki as ink lightning with a paper edge, drawn on the fly as SVG. Every
 // strike is short-lived and removes itself. Nothing runs when the device asks
 // for reduced motion, and a bolt flickers at most twice, so nothing strobes.
 
@@ -57,8 +57,8 @@ function makeLayer(width, height, className) {
   return svg;
 }
 
-// Each bolt is stroked three times: a soft red glow, a red body, and a thin
-// black core, the way the anime draws Conqueror's Haki.
+// Each bolt is stroked in layers (see .haki-glow, .haki-body and .haki-core in
+// index.css): a wide paper edge under an ink body, so it reads over anything.
 function addBolt(svg, d, delay) {
   const group = document.createElementNS(SVG_NS, "g");
   for (const layer of ["haki-glow", "haki-body", "haki-core"]) {

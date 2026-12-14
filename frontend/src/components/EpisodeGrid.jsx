@@ -11,7 +11,8 @@ const MOVE_SLOP = 10;
 //  - finger: tap to toggle, swipe to scroll the page as usual, or press and
 //    hold for a moment and then drag to paint a run
 //  - keyboard: Enter or Space toggles the focused episode
-// `onPaint(arc, episode, watched, element)` sets one episode to `watched`.
+// `onPaint(arc, episode, watched, element, inRun)` sets one episode to
+// `watched`. `inRun` is true for the tiles a drag passes over after the first.
 export default function EpisodeGrid({ arc, watchedSet, onPaint }) {
   const grid = useRef(null);
   const gesture = useRef(null);
@@ -74,7 +75,7 @@ export default function EpisodeGrid({ arc, watchedSet, onPaint }) {
     const ep = Number(tile.dataset.ep);
     if (ep === g.last) return;
     g.last = ep;
-    if (watchedSet.has(ep) !== g.value) onPaint(arc, ep, g.value, tile);
+    if (watchedSet.has(ep) !== g.value) onPaint(arc, ep, g.value, tile, true);
   }
 
   function handlePointerEnd(event) {
@@ -88,6 +89,10 @@ export default function EpisodeGrid({ arc, watchedSet, onPaint }) {
     if (event.type === "pointerup" && !g.painting) onPaint(arc, g.ep, g.value, g.tile);
   }
 
+  const episodes = arcEpisodes(arc);
+  // The first episode you haven't watched yet is outlined, so it's easy to find.
+  const upNext = episodes.find((ep) => !watchedSet.has(ep));
+
   return (
     <div
       ref={grid}
@@ -96,11 +101,11 @@ export default function EpisodeGrid({ arc, watchedSet, onPaint }) {
       onPointerUp={handlePointerEnd}
       onPointerCancel={handlePointerEnd}
       onContextMenu={(event) => event.preventDefault()}
-      className={`episode-grid grid grid-cols-8 gap-1.5 sm:grid-cols-10 md:grid-cols-[repeat(14,minmax(0,1fr))] ${
+      className={`episode-grid grid grid-cols-6 gap-1.5 min-[360px]:grid-cols-8 sm:grid-cols-10 sm:gap-2 md:grid-cols-12 ${
         painting ? "episode-grid-painting" : ""
       }`}
     >
-      {arcEpisodes(arc).map((ep) => {
+      {episodes.map((ep) => {
         const watched = watchedSet.has(ep);
         return (
           <button
@@ -114,7 +119,7 @@ export default function EpisodeGrid({ arc, watchedSet, onPaint }) {
             onClick={(event) => {
               if (event.detail === 0) onPaint(arc, ep, !watched, event.currentTarget);
             }}
-            className={`episode ${watched ? "episode-watched" : ""}`}
+            className={`episode ${watched ? "episode-watched" : ""} ${ep === upNext ? "episode-next" : ""}`}
           >
             {ep}
           </button>

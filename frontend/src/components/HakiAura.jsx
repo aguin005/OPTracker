@@ -2,8 +2,8 @@ import { useEffect, useRef } from "react";
 import { strike } from "../haki";
 import { useReducedMotion } from "../hooks";
 
-// Wraps something in Conqueror's Haki: every few seconds red-and-black
-// lightning crackles out of it. `intensity` runs from 0 (never) to 1 (every
+// Wraps something in Conqueror's Haki: every few seconds ink lightning
+// crackles out of it. `intensity` runs from 0 (never) to 1 (every
 // second or two, several bolts at a time).
 export default function HakiAura({ intensity = 1, reach = 90, className = "", children }) {
   const host = useRef(null);

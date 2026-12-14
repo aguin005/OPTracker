@@ -8,21 +8,16 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        // Japanese gothic for everyday text, like the type in a printed volume.
-        sans: ['"Zen Kaku Gothic New"', "system-ui", "sans-serif"],
-        // Heavy gothic for titles, headings, and sound effects.
-        display: ['"Dela Gothic One"', '"Zen Kaku Gothic New"', "system-ui", "sans-serif"],
-        // Wanted-poster slab serif.
-        poster: ['"Alfa Slab One"', "Georgia", "serif"],
-        // Brush calligraphy for chapter labels and seals.
-        brush: ['"Yuji Syuku"', '"Zen Kaku Gothic New"', "serif"],
+        // Hand-lettered captions, buttons and everyday text.
+        sans: ['"Kalam"', '"Marker Felt"', '"Comic Sans MS"', "cursive"],
+        // Rough brush capitals for titles and numbers.
+        title: ['"Caveat Brush"', '"Marker Felt"', '"Comic Sans MS"', "cursive"],
+        // Marker-drawn Japanese lettering for kanji and sound effects.
+        kanji: ['"Yusei Magic"', '"Hiragino Maru Gothic ProN"', '"Yu Gothic"', '"Noto Sans JP"', "sans-serif"],
       },
       colors: {
-        ink: "#121212",
-        paper: "#F3EEE4",
-        sheet: "#FBF8F2",
-        tone: "#8A8478",
-        haki: { DEFAULT: "#D3122A", glow: "#FF2A3D" },
+        ink: "#111111",
+        paper: "#FAFAF7",
       },
     },
   },

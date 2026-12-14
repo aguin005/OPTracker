@@ -1,12 +1,10 @@
 import { useEffect, useState } from "react";
 
-// Everything the tracker remembers (your name plus anime and manga progress)
-// is kept as one JSON blob under this key in the browser's localStorage.
-// Nothing is sent anywhere, there's no account or server.
+// Everything the tracker remembers (anime and manga progress) is kept as one
+// JSON blob under this key in the browser's localStorage. Nothing is sent
+// anywhere, there's no account or server.
 const STORAGE_KEY = "op-tracker";
 const STORAGE_VERSION = 1;
-
-export const MAX_NAME_LENGTH = 40;
 
 // Arc ids are short slugs like "east-blue", anything else gets ignored.
 const ARC_ID_PATTERN = /^[a-z0-9-]+$/;
@@ -14,11 +12,7 @@ const ARC_ID_PATTERN = /^[a-z0-9-]+$/;
 export const byNumber = (a, b) => a - b;
 
 export function emptyData() {
-  return { profile: null, watchedByArc: {}, ownedOmnibus: [] };
-}
-
-export function createProfile(name) {
-  return { name: name.trim().slice(0, MAX_NAME_LENGTH) };
+  return { watchedByArc: {}, ownedOmnibus: [] };
 }
 
 function isPlainObject(value) {
@@ -30,22 +24,14 @@ function cleanNumberList(value) {
   return [...new Set(value.filter((n) => Number.isInteger(n) && n > 0))].sort(byNumber);
 }
 
-function cleanProfile(raw) {
-  if (!isPlainObject(raw) || typeof raw.name !== "string") return null;
-  // Anything else on an older profile, like the avatar and photo fields, is dropped.
-  const profile = createProfile(raw.name);
-  return profile.name ? profile : null;
-}
-
 // Turns whatever came out of localStorage or a backup file into the shape the
-// app expects, dropping anything that doesn't fit. It also understands the
+// app expects, dropping anything that doesn't fit, like the name older
+// versions asked for. It also understands the
 // { arcs: [{ arcId, watchedEpisodes }], ownedOmnibus } shape the old server's
 // /api/progress endpoint returned, so progress saved there can be imported.
 export function normalizeData(raw) {
   const data = emptyData();
   if (!isPlainObject(raw)) return data;
-
-  data.profile = cleanProfile(raw.profile);
 
   const arcEntries = isPlainObject(raw.watchedByArc)
     ? Object.entries(raw.watchedByArc)
@@ -168,7 +154,7 @@ export async function readBackupFile(file) {
   } catch {
     throw notABackup;
   }
-  const knownKeys = ["profile", "watchedByArc", "arcs", "ownedOmnibus"];
+  const knownKeys = ["watchedByArc", "arcs", "ownedOmnibus"];
   if (!isPlainObject(parsed) || !knownKeys.some((key) => key in parsed)) throw notABackup;
   return normalizeData(parsed);
 }
