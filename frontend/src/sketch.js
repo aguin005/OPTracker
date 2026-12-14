@@ -119,15 +119,16 @@ function plank() {
 }
 
 // A wobble for the drawings: every line nudged this way and that, so nothing
-// looks ruled. #ink-wobble moves lines up to about 2px, for the big
-// illustrations; #ink-wobble-fine about 1px, for small icons that would lose
-// their shape. index.css applies them with `filter: url(#...)`.
-const wobble = (id, freq, scale, seed) => `<filter id="${id}" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
-<feTurbulence type="fractalNoise" baseFrequency="${freq}" numOctaves="2" seed="${seed}" result="noise"/>
+// looks ruled. #ink-wobble drifts lines by about a pixel in long, smooth
+// swings, for the big illustrations, whose pen lines already swell and taper
+// and would fray with more; #ink-wobble-fine moves small icons about 1px.
+// index.css applies them with `filter: url(#...)`.
+const wobble = (id, freq, scale, seed, octaves = 2) => `<filter id="${id}" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="${freq}" numOctaves="${octaves}" seed="${seed}" result="noise"/>
 <feDisplacementMap in="SourceGraphic" in2="noise" scale="${scale}" xChannelSelector="R" yChannelSelector="G"/>
 </filter>`;
 const WOBBLE = `<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden">
-${wobble("ink-wobble", 0.038, 4.4, 5)}${wobble("ink-wobble-fine", 0.05, 2.4, 9)}</svg>`;
+${wobble("ink-wobble", 0.03, 2.6, 5, 1)}${wobble("ink-wobble-fine", 0.05, 2.4, 9)}</svg>`;
 
 export function installSketch(root = document.documentElement) {
   const vars = {
