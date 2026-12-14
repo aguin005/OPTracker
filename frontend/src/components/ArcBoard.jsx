@@ -3,7 +3,7 @@ import { vignette } from "../artwork";
 import { ARCS, arcNumber } from "../data";
 import { useElementSize } from "../hooks";
 import { boxOf, rowPanels } from "../panels";
-import { Cut, NextBurst, Sfx, Stamp } from "./manga";
+import { Cut, NextBurst, Sfx, Splat, Stamp } from "./manga";
 import { ProgressBar, Reveal } from "./ui";
 
 // The page is cut into rows of panels. Each row has a height (measured at
@@ -29,6 +29,11 @@ const WIDE_ROWS = [
 ];
 
 const GAP = 8;
+
+// The panels whose bottom right corner gets an ink splatter, where the
+// gutters around it meet.
+const SPLATS_PHONE = [0, 3, 7, 10];
+const SPLATS_WIDE = [0, 4, 6, 10];
 
 // Every panel's corner points for a page `W` wide whose side margins are
 // `bleed` wide, in reading order, and the page's total height.
@@ -138,23 +143,30 @@ export default function ArcBoard({ watchedByArc, nextIndex, bleed, onOpenArc }) 
   const layout = useMemo(() => (W ? pageLayout(W, bleed) : null), [W, bleed]);
 
   return (
-    <ol ref={ref} className="arc-page relative" style={{ height: layout?.height ?? 1200 }}>
+    <div className="relative">
+      <ol ref={ref} className="arc-page relative" style={{ height: layout?.height ?? 1200 }}>
+        {layout &&
+          ARCS.map((arc, index) => {
+            const { points, bleed: rowBleed } = layout.panels[index];
+            return (
+              <ArcPanel
+                key={arc.id}
+                arc={arc}
+                index={index}
+                watched={watchedByArc[arc.id]?.length ?? 0}
+                isNext={index === nextIndex}
+                geo={boxOf(points)}
+                bleed={rowBleed}
+                onOpen={onOpenArc}
+              />
+            );
+          })}
+      </ol>
       {layout &&
-        ARCS.map((arc, index) => {
-          const { points, bleed: rowBleed } = layout.panels[index];
-          return (
-            <ArcPanel
-              key={arc.id}
-              arc={arc}
-              index={index}
-              watched={watchedByArc[arc.id]?.length ?? 0}
-              isNext={index === nextIndex}
-              geo={boxOf(points)}
-              bleed={rowBleed}
-              onOpen={onOpenArc}
-            />
-          );
+        (W < 640 ? SPLATS_PHONE : SPLATS_WIDE).map((index) => {
+          const [x, y] = layout.panels[index].points[2];
+          return <Splat key={index} x={x + GAP / 2} y={y + GAP / 2} r={W < 640 ? 10 : 12} seed={index * 7 + 3} />;
         })}
-    </ol>
+    </div>
   );
 }

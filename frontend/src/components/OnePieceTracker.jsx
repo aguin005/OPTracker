@@ -7,7 +7,7 @@ import ArcBoard from "./ArcBoard";
 import ArcSheet from "./ArcSheet";
 import CompassMenu from "./CompassMenu";
 import Cover from "./Cover";
-import { Narration, SectionHead, Sfx, SfxNote } from "./manga";
+import { Narration, SectionHead, Sfx, SfxNote, Splat } from "./manga";
 import MangaShelf from "./MangaShelf";
 import { JollyRoger } from "./Scenery";
 import VoyageMap from "./VoyageMap";
@@ -200,6 +200,7 @@ export default function OnePieceTracker({ data, setData }) {
         <footer className="fin mt-16 flex flex-col items-center text-center sm:mt-24">
           <div className="relative">
             <Sfx text="つづく" size={44} rotate={-5} />
+            <Splat x={-16} y={10} r={9} seed={31} />
             <SfxNote className="absolute -right-6 bottom-0 -rotate-6">To be continued</SfxNote>
           </div>
           <JollyRoger size={34} className="mt-6" />

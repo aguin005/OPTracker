@@ -1,6 +1,6 @@
 import { useElementSize } from "../hooks";
 import { outline, sketchPanel } from "../panels";
-import { INK, PAPER, burst } from "../pen";
+import { INK, PAPER, burst, splatter } from "../pen";
 import { Reveal } from "./ui";
 
 // The building blocks of a manga page: panels cut at an angle, sound effects
@@ -148,11 +148,27 @@ const NEXT_BURST = burst(48, 29, 46, 27, 12, 3, 0.2);
 export function NextBurst({ className = "", style }) {
   return (
     <span aria-hidden="true" className={`next-burst ${className}`} style={style}>
-      <svg viewBox="0 0 96 58" className="ink-wobble">
+      <svg viewBox="0 0 96 58" className="ink-wobble-fine">
         <path d={NEXT_BURST} />
       </svg>
       <span>NEXT!!</span>
     </span>
+  );
+}
+
+// An ink splatter centred on (x, y), for the gutters and corners of a page.
+// It sits over everything but lets taps through, and screen readers skip it.
+export function Splat({ x, y, r = 8, seed = 1 }) {
+  const size = Math.ceil(r * 8);
+  return (
+    <svg
+      aria-hidden="true"
+      className="splat ink-wobble-fine"
+      viewBox={`0 0 ${size} ${size}`}
+      style={{ left: x - size / 2, top: y - size / 2, width: size, height: size }}
+    >
+      <path d={splatter(size / 2, size / 2, r, seed)} />
+    </svg>
   );
 }
 
@@ -169,7 +185,10 @@ export function SectionHead({ id, kicker, title, kanji, note }) {
             {title}
           </h2>
         </div>
-        <Placard>{kanji}</Placard>
+        <span className="relative flex-none">
+          <Placard>{kanji}</Placard>
+          <Splat x={2} y={2} r={7} seed={kanji.charCodeAt(0)} />
+        </span>
       </div>
       {note && <Narration className="mt-3">{note}</Narration>}
     </Reveal>

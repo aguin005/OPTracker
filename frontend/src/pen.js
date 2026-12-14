@@ -193,6 +193,55 @@ export function roughLine(x0, y0, x1, y1, r, { over = [1, 6], bow = 0.015, wob =
   return `M${f(sx)} ${f(sy)}Q${f(cx)} ${f(cy)} ${f(ex)} ${f(ey)}`;
 }
 
+// An ink splatter: a lumpy blot with a few arms, droplets flung out around
+// it (the far ones drawn out into teardrops along the way they flew), and a
+// scatter of fine specks. Returns path data to fill.
+export function splatter(cx, cy, R, seed) {
+  const r = rng(seed);
+  const n = 12 + Math.floor(r() * 5);
+  const arms = new Set([Math.floor(r() * n), Math.floor(r() * n), Math.floor(r() * n)]);
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + (r() - 0.5) * 0.3;
+    const k = arms.has(i) ? 1.25 + r() * 0.5 : 0.7 + r() * 0.35;
+    pts.push([cx + Math.cos(a) * R * k, cy + Math.sin(a) * R * k]);
+  }
+  const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  const start = mid(pts[n - 1], pts[0]);
+  let d = `M${f(start[0])} ${f(start[1])}`;
+  for (let i = 0; i < n; i++) {
+    const m = mid(pts[i], pts[(i + 1) % n]);
+    d += `Q${f(pts[i][0])} ${f(pts[i][1])} ${f(m[0])} ${f(m[1])}`;
+  }
+  d += "Z";
+
+  const drops = 6 + Math.floor(r() * 6);
+  for (let i = 0; i < drops; i++) {
+    const a = r() * Math.PI * 2;
+    const far = 1.35 + r() * 1.7;
+    const size = R * (0.08 + r() * 0.2) * (1.4 - far / 3.2);
+    const x = cx + Math.cos(a) * R * far;
+    const y = cy + Math.sin(a) * R * far;
+    const stretch = far > 2 ? 1.6 + r() * 0.8 : 1;
+    const rx = size * stretch;
+    const deg = (a * 180) / Math.PI;
+    const dx = Math.cos(a) * rx;
+    const dy = Math.sin(a) * rx;
+    d += `M${f(x - dx)} ${f(y - dy)}A${f(rx)} ${f(size)} ${f(deg)} 1 0 ${f(x + dx)} ${f(y + dy)}A${f(rx)} ${f(size)} ${f(deg)} 1 0 ${f(x - dx)} ${f(y - dy)}Z`;
+  }
+
+  const specks = 6 + Math.floor(r() * 7);
+  for (let i = 0; i < specks; i++) {
+    const a = r() * Math.PI * 2;
+    const far = 1.6 + r() * 1.9;
+    const rr = 0.35 + r() * 0.55;
+    const x = cx + Math.cos(a) * R * far;
+    const y = cy + Math.sin(a) * R * far;
+    d += `M${f(x - rr)} ${f(y)}a${f(rr)} ${f(rr)} 0 1 0 ${f(rr * 2)} 0a${f(rr)} ${f(rr)} 0 1 0 ${f(-rr * 2)} 0Z`;
+  }
+  return d;
+}
+
 // Little "m" shaped seagulls.
 export function gulls(list, width = 1.5) {
   const d = list.map(([x, y, k]) => `M${f(x)} ${f(y)}q${f(4 * k)} ${f(-5 * k)} ${f(8 * k)} 0q${f(4 * k)} ${f(-5 * k)} ${f(8 * k)} 0`).join("");

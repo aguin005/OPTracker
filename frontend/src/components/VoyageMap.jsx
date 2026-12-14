@@ -30,7 +30,7 @@ function Island({ state, toneId }) {
   const ahead = state === "ahead";
   return (
     <span className="island relative block">
-      <svg viewBox="0 0 64 56" className="ink-wobble absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
+      <svg viewBox="0 0 64 56" className="ink-wobble-fine absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
         {state === "next" && <path d={NEXT_RING} className="island-burst motion-loop" />}
         <path d="M2 51 q8 -4 16 0 t16 0 t16 0 t14 0" fill="none" stroke={INK} strokeWidth="1.6" strokeLinecap="round" />
         <path

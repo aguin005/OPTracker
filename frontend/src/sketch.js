@@ -36,13 +36,17 @@ function sides(inset) {
 }
 
 // A box drawn twice over: a firm stroke, then a lighter one that wanders off
-// it. `double` adds a second box inside, for warnings.
+// it, and on some sides a third, looser still. `double` adds a second box
+// inside, for warnings.
 function box(seed, { color = INK, width = 3.2, thin = 1.5, double = false } = {}) {
   const r = rng(seed);
   let firm = "";
   let loose = "";
   for (const [x0, y0, x1, y1] of sides(EDGE)) firm += roughLine(x0, y0, x1, y1, r, { over: [0.5, 4], bow: 0.03, wob: 0.4 });
-  for (const [x0, y0, x1, y1] of sides(EDGE)) loose += roughLine(x0, y0, x1, y1, r, { over: [1, 4.5], bow: 0.05, wob: 1.3 });
+  for (const [x0, y0, x1, y1] of sides(EDGE)) loose += roughLine(x0, y0, x1, y1, r, { over: [1, 5], bow: 0.06, wob: 1.8 });
+  for (const [x0, y0, x1, y1] of sides(EDGE)) {
+    if (r() < 0.5) loose += roughLine(x0, y0, x1, y1, r, { over: [0, 4.5], bow: 0.08, wob: 2.3 });
+  }
   if (double) {
     for (const [x0, y0, x1, y1] of sides(EDGE + 4.6)) firm += roughLine(x0, y0, x1, y1, r, { over: [0.5, 3], bow: 0.03, wob: 0.4 });
   }
@@ -114,14 +118,16 @@ function plank() {
   return svgUrl(body, 400, 120, ` preserveAspectRatio="none"`);
 }
 
-// A gentle wobble for the drawings: every line nudged a pixel or so this way
-// and that, so nothing looks ruled. index.css applies it with
-// `filter: url(#ink-wobble)`.
+// A wobble for the drawings: every line nudged this way and that, so nothing
+// looks ruled. #ink-wobble moves lines up to about 2px, for the big
+// illustrations; #ink-wobble-fine about 1px, for small icons that would lose
+// their shape. index.css applies them with `filter: url(#...)`.
+const wobble = (id, freq, scale, seed) => `<filter id="${id}" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="${freq}" numOctaves="2" seed="${seed}" result="noise"/>
+<feDisplacementMap in="SourceGraphic" in2="noise" scale="${scale}" xChannelSelector="R" yChannelSelector="G"/>
+</filter>`;
 const WOBBLE = `<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden">
-<filter id="ink-wobble" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB">
-<feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="5" result="noise"/>
-<feDisplacementMap in="SourceGraphic" in2="noise" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
-</filter></svg>`;
+${wobble("ink-wobble", 0.038, 4.4, 5)}${wobble("ink-wobble-fine", 0.05, 2.4, 9)}</svg>`;
 
 export function installSketch(root = document.documentElement) {
   const vars = {

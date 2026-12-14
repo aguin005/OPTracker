@@ -6,7 +6,7 @@ import { useCountUp, useElementSize } from "../hooks";
 import { focusLines } from "../pen";
 import HakiAura from "./HakiAura";
 import { boxOf, rowPanels } from "../panels";
-import { Cut, Placard, Sfx, SfxNote, Tag } from "./manga";
+import { Cut, Placard, Sfx, SfxNote, Splat, Tag } from "./manga";
 import { ProgressBar } from "./ui";
 
 // Where everything on the cover goes for a page `W` pixels wide: the splash
@@ -207,6 +207,12 @@ export default function Cover({ episodesWatched, omnibusCount, overall, rank, ne
               <ArrowRight aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={2.8} />
             </span>
           </Cut>
+
+          {/* Ink flicked onto the splash where the first gutter starts, and on
+              wide screens where that gutter ends. On phones the second would
+              land on the Rank tag, so it's left off. */}
+          <Splat x={layout.panels[0][1][0] + 4} y={layout.panels[0][1][1] - 6} r={12} seed={11} />
+          {W >= 700 && <Splat x={layout.panels[0][2][0] + 5} y={layout.panels[0][2][1] + 6} r={9} seed={23} />}
         </>
       )}
     </div>

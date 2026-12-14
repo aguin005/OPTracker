@@ -104,13 +104,13 @@ function sideOf(n, [a, b]) {
 //  - ring: a closed path along the cut, for the keyboard focus frame.
 //  - line: the frame, drawn on its own shaky line, so its width swells and
 //    thins where the two lines drift apart. Only the sides in `edges`.
-//  - strays: thin second strokes that drift off the frame and run past the
-//    corners.
+//  - strays: thin second (and sometimes third) strokes that drift off the
+//    frame and run past the corners.
 export function sketchPanel(points, edges) {
   const n = points.length;
   const seed = seedOf(points);
-  const clipRuns = shakyRuns(points, seed, 0.8);
-  const lineRuns = shakyRuns(points, seed + 1, 1.3);
+  const clipRuns = shakyRuns(points, seed, 1.1);
+  const lineRuns = shakyRuns(points, seed + 1, 1.8);
   const sides = (edges ?? points.map((_, i) => [i, (i + 1) % n])).map((e) => sideOf(n, e)).filter(Boolean);
 
   const ring = `M${lineRuns.flat().map(pt).join("L")}Z`;
@@ -125,7 +125,6 @@ export function sketchPanel(points, edges) {
   const r = rng(seed + 2);
   let strays = "";
   for (const { side } of sides) {
-    if (r() < 0.25) continue;
     const [x0, y0] = points[side];
     const [x1, y1] = points[(side + 1) % n];
     const len = Math.hypot(x1 - x0, y1 - y0) || 1;
@@ -136,10 +135,14 @@ export function sketchPanel(points, edges) {
       ny = -ny;
     }
     // One end tucked under the frame, the other drifting a few pixels in.
-    const near = 2 + r() * 1.5;
-    const far = 4.5 + r() * 4;
-    const [i0, i1] = r() < 0.5 ? [near, far] : [far, near];
-    strays += roughLine(x0 + nx * i0, y0 + ny * i0, x1 + nx * i1, y1 + ny * i1, r, { over: [4, 14], bow: 0.006, wob: 0.3 });
+    // About half the sides get a second, looser pass as well.
+    const passes = r() < 0.5 ? 2 : 1;
+    for (let k = 0; k < passes; k++) {
+      const near = 2 + r() * 1.5;
+      const far = 4.5 + r() * (k ? 7 : 4);
+      const [i0, i1] = r() < 0.5 ? [near, far] : [far, near];
+      strays += roughLine(x0 + nx * i0, y0 + ny * i0, x1 + nx * i1, y1 + ny * i1, r, { over: [6, 20], bow: k ? 0.012 : 0.006, wob: 0.4 });
+    }
   }
 
   return { clip: clipRuns.flat(), ring, line, strays };

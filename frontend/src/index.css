@@ -193,10 +193,25 @@
     color: var(--ink);
   }
 
-  /* Drawings nudged a pixel or so off true (see sketch.js). */
+  /* Drawings nudged off true (see sketch.js): the big illustrations by up to
+     about 2px, small icons by about 1px. */
   .ink-wobble,
   .arc-art {
     filter: url(#ink-wobble);
+  }
+
+  .ink-wobble-fine {
+    filter: url(#ink-wobble-fine);
+  }
+
+  /* Ink splatters (Splat in manga.jsx), over the panels but never in the
+     way of a tap. */
+  .splat {
+    position: absolute;
+    z-index: 3;
+    overflow: visible;
+    fill: var(--ink);
+    pointer-events: none;
   }
 
   .panel-dark {
@@ -1341,9 +1356,12 @@
 }
 
 .celebration-lines,
-.celebration-balloon svg,
-.click-burst {
+.celebration-balloon svg {
   filter: url(#ink-wobble);
+}
+
+.click-burst {
+  filter: url(#ink-wobble-fine);
 }
 
 .celebration-stage {
