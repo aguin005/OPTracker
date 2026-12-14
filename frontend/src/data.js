@@ -3,9 +3,9 @@
 // numbers matching what actually aired, not arc-relative counts, so Wano
 // really does start at 890 and Elbaf really does start at 1156.
 //
-// Elbaf is still airing as of this writing (through episode 1172), bump its
-// `episodes` count as new ones release. `short` is the label on the map and
-// on the arc's panel.
+// Elbaf is still airing as of this writing (through episode 1180, with 1181
+// due in 2027), bump its `episodes` count as new ones release. `short` is
+// the label on the map and on the arc's panel.
 //
 // Every arc also has its Japanese title (`kanji`), shown on a placard at the
 // top of its page of episodes, and a sound effect (`sfx`) lettered across its
@@ -22,7 +22,7 @@ export const ARCS = [
   { id: "whole-cake", name: "Whole Cake Island Saga", short: "Whole Cake", start: 747, episodes: 143, tagline: "Zou, tea parties, and a world council", kanji: "ホールケーキアイランド編", sfx: "パクパク" },
   { id: "wano", name: "Wano Country", short: "Wano", start: 890, episodes: 196, tagline: "The land of samurai", kanji: "ワノ国編", sfx: "ヒラヒラ" },
   { id: "egghead", name: "Egghead", short: "Egghead", start: 1086, episodes: 70, tagline: "The future arrives early", kanji: "エッグヘッド編", sfx: "ピピピ" },
-  { id: "elbaf", name: "Elbaf", short: "Elbaf", start: 1156, episodes: 17, tagline: "Land of the giants", kanji: "エルバフ編", sfx: "ズシン", current: true },
+  { id: "elbaf", name: "Elbaf", short: "Elbaf", start: 1156, episodes: 25, tagline: "Land of the giants", kanji: "エルバフ編", sfx: "ズシン", current: true },
 ];
 
 export const TOTAL_EPISODES = ARCS.reduce((sum, arc) => sum + arc.episodes, 0);
