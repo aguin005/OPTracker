@@ -1,3 +1,4 @@
+import { mapShip } from "../artwork";
 import { INK, PAPER } from "../pen";
 
 // Small pen-and-ink pieces used around the page, drawn without copying any of
@@ -71,18 +72,10 @@ export function CompassRose({ className = "", spinning = false }) {
   );
 }
 
-// A little ship for the map: a black hull, two outlined sails, and a flag.
+// The little ship for the map: the splash's caravel, simplified to read at
+// thumbnail size (see mapShip in artwork.js).
+const SHIP_ART = mapShip();
+
 export function Ship({ className = "", style }) {
-  return (
-    <svg viewBox="0 0 64 56" className={`ink-wobble-fine ${className}`} style={style} aria-hidden="true">
-      <path d="M22 44 V10 M38 44 V4" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
-      <path d="M38 3 Q45 0 52 3 L51 11 Q45 9 38 11 Z" fill={INK} />
-      <circle cx="44.5" cy="6.4" r="1.7" fill={PAPER} />
-      <path d="M30 12 L46 13 Q49 22 46 31 L30 30 Q27 21 30 12 Z" fill={PAPER} stroke={INK} strokeWidth="2" strokeLinejoin="round" />
-      <path d="M14 18 L29 19 Q31 26 29 34 L14 33 Q11 26 14 18 Z" fill={PAPER} stroke={INK} strokeWidth="2" strokeLinejoin="round" />
-      <path d="M36 21 q5 -2 8 0 M19 26 q4 -2 7 0" stroke={INK} strokeWidth="1.2" fill="none" />
-      <path d="M4 40 L58 41 L62 35 L57 52 L14 53 Q7 48 4 40 Z" fill={INK} />
-      <path d="M10 46 Q32 49 56 46" stroke={PAPER} strokeWidth="1.3" fill="none" />
-    </svg>
-  );
+  return <svg viewBox="0 0 64 56" className={`ink-wobble-fine ${className}`} style={style} aria-hidden="true" dangerouslySetInnerHTML={{ __html: SHIP_ART }} />;
 }

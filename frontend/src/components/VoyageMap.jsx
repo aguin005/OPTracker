@@ -1,5 +1,5 @@
-import { useId } from "react";
 import { ArrowRight } from "lucide-react";
+import { ISLAND } from "../artwork";
 import { ARCS, arcNumber } from "../data";
 import { burst, INK, PAPER } from "../pen";
 import { SHAPES } from "../panels";
@@ -20,29 +20,25 @@ function spot(index, cols) {
   return [row % 2 === 0 ? step + 1 : cols - step, row + 1];
 }
 
-const HILL = "M7 46 C11 29 20 15 32 13 C44 15 53 29 57 46 Z";
 const NEXT_RING = burst(32, 33, 34, 27, 12, 5, 0.2);
 
 // Islands you've cleared are inked solid and fly a flag, the next one is
-// cross-hatched inside a spiky burst, and the ones still ahead are
-// only pencilled in with a dashed line.
-function Island({ state, toneId }) {
+// hatched in pen inside a spiky burst, and the ones still ahead are only
+// pencilled in with a dashed line.
+function Island({ state }) {
   const ahead = state === "ahead";
+  const dash = { stroke: INK, strokeWidth: 2.4, strokeDasharray: "4 3", strokeLinejoin: "round" };
   return (
     <span className="island relative block">
       <svg viewBox="0 0 64 56" className="ink-wobble-fine absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
         {state === "next" && <path d={NEXT_RING} className="island-burst motion-loop" />}
-        <path d="M2 51 q8 -4 16 0 t16 0 t16 0 t14 0" fill="none" stroke={INK} strokeWidth="1.6" strokeLinecap="round" />
-        <path
-          d={HILL}
-          fill={state === "cleared" ? INK : state === "next" ? `url(#${toneId})` : PAPER}
-          stroke={INK}
-          strokeWidth="2.5"
-          strokeLinejoin="round"
-          strokeDasharray={ahead ? "4 3" : undefined}
-        />
-        {state === "cleared" && <path d="M20 30 q5 -9 12 -11" fill="none" stroke={PAPER} strokeWidth="1.8" strokeLinecap="round" />}
-        <ellipse cx="32" cy="45.5" rx="26" ry="6" fill={PAPER} stroke={INK} strokeWidth="2.5" strokeDasharray={ahead ? "4 3" : undefined} />
+        <path d={ISLAND.waves} fill={INK} />
+        <path d={ISLAND.hill} fill={state === "cleared" ? INK : PAPER} {...(ahead ? dash : {})} />
+        {state === "next" && <path d={ISLAND.hatch} fill={INK} />}
+        {!ahead && <path d={ISLAND.outline} fill={INK} />}
+        {state === "cleared" && <path d={ISLAND.shine} fill={PAPER} />}
+        <ellipse cx="32" cy="45.5" rx="26" ry="6" fill={PAPER} {...(ahead ? dash : {})} />
+        {!ahead && <path d={ISLAND.beach} fill={INK} />}
       </svg>
       {state === "cleared" && (
         <svg viewBox="0 0 20 26" className="island-flag absolute" aria-hidden="true">
@@ -107,8 +103,6 @@ function chartShape(w, h) {
 // The voyage as a sea chart: one island per arc along a route, the ship at
 // the first one you haven't finished, and a card under it with that island.
 export default function VoyageMap({ watchedByArc, next, onSelectArc }) {
-  // useId can include characters like ":" or "«" that don't survive inside url(#...).
-  const toneId = `tone${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
 
   const stops = ARCS.map((arc, index) => {
     const watched = watchedByArc[arc.id]?.length ?? 0;
@@ -137,14 +131,6 @@ export default function VoyageMap({ watchedByArc, next, onSelectArc }) {
   return (
     <div>
       <Cut shape={chartShape} className="chart panel -mx-[10px] sm:mx-0">
-        <svg width="0" height="0" className="absolute" aria-hidden="true">
-          <defs>
-            <pattern id={toneId} width="3.4" height="3.4" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)">
-              <path d="M-1 1.7 H4.4 M1.7 -1 V4.4" fill="none" stroke={INK} strokeWidth="0.85" />
-            </pattern>
-          </defs>
-        </svg>
-
         <div className="relative px-[22px] pb-5 pt-7 sm:px-7 sm:pb-7">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
@@ -184,7 +170,7 @@ export default function VoyageMap({ watchedByArc, next, onSelectArc }) {
                       }${arc.current ? ", airing now" : ""}`}
                       className="island-button"
                     >
-                      <Island state={state} toneId={toneId} />
+                      <Island state={state} />
                       {arc.current && (
                         <span aria-hidden="true" className="island-airing">
                           Airing
