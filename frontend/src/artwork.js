@@ -9,7 +9,7 @@ const ink = (d, w = 1.6, extra = "") => `<path d="${d}" fill="none" ${line(w)} s
 
 // ---------- The splash at the top of the page ----------
 
-// A ship under full sail beside banks of curling cloud, open sea in rows of
+// A ship under sail beside banks of curling cloud, open sea in rows of
 // little arches, and a curling black wave in the foreground. Drawn on a
 // 364 x 444 base and stretched sideways by keeping the ship to the right and
 // the wave to the left, so it fills wide screens without distorting.
@@ -17,10 +17,7 @@ export function splash(w, h, p) {
   const k = h / 444;
   const horizon = 250 * k;
   const dx = w - 364 * k - (w > 600 ? w * 0.05 : 0);
-  let s = `<defs><clipPath id="${p}s1"><path d="M240 182 L284 184 Q290 210 284 236 L240 234 Q232 208 240 182 Z"/></clipPath>
-<clipPath id="${p}s2"><path d="M208 206 L248 208 Q254 228 248 250 L208 248 Q200 228 208 206 Z"/></clipPath>
-<clipPath id="${p}s3"><path d="M246 140 L278 142 Q282 160 278 176 L246 174 Q240 157 246 140 Z"/></clipPath>
-</defs>`;
+  let s = `<defs>${shade(`${p}st`, { w: 0.9, step: 2.2, angle: 70 })}</defs>`;
   s += `<rect width="${f(w)}" height="${f(h)}" fill="${PAPER}"/>`;
   // A sky ruled in pen, thinning out toward the horizon.
   s += ink(skyLines(0, w, 0, 190 * k, 17, { step: 4.6 }), 0.85);
@@ -37,10 +34,10 @@ export function splash(w, h, p) {
   // The ship and the big cloud banks behind it.
   s += `<g transform="translate(${f(dx)} 0) scale(${f(k * 100) / 100})">`;
   s += cloud(
-    [[356, 150, 26, 0], [334, 166, 22, "l"], [312, 152, 18, "l"], [292, 172, 20, 0], [348, 196, 30, 0], [316, 198, 26, "l"], [282, 204, 22, "l"], [258, 216, 18, 0], [236, 230, 14, "l"], [214, 240, 11, 0], [300, 232, 24, 0], [340, 236, 22, 0], [268, 240, 16, 0], [384, 210, 28, 0], [400, 176, 24, "l"]],
+    [[356, 150, 26, 0], [334, 166, 22, "l"], [312, 152, 18, "l"], [292, 172, 20, 0], [348, 196, 30, 0], [326, 204, 20, "l"], [340, 236, 22, 0], [384, 210, 28, 0], [400, 176, 24, "l"]],
     { sw: 1.7 }
   );
-  s += ink("M228 238 l6 -5 M236 240 l6 -5 M244 241 l6 -5 M300 240 l6 -5 M308 241 l6 -5 M316 241 l6 -5 M324 240 l6 -5", 0.9);
+  s += ink("M332 240 l6 -5 M340 241 l6 -5 M348 240 l6 -5", 0.9);
   s += `</g>`;
 
   // The sea covers the bottoms of the clouds.
@@ -48,33 +45,15 @@ export function splash(w, h, p) {
   s += `<path d="M0 ${f(horizon)}H${f(w)}" stroke="${INK}" stroke-width="1.3"/>`;
   s += ink(seaRows(0, w, horizon, h, 7), 1.05);
 
-  s += `<g transform="translate(${f(dx)} 0) scale(${f(k * 100) / 100})">`;
+  // The ship's stern sits just left of the kanji placard in the corner (52px
+  // in from the edge on phones, 60px on wider screens). On wide screens it's
+  // drawn a quarter bigger, and where the title crowds it (the narrowest
+  // phones and small tablets) a little smaller, keeping its waterline.
+  const ks = k * (w >= 700 ? 1.25 : w >= 592 ? 0.94 : Math.min(1, 0.82 + (w - 300) * 0.003));
+  const sx = w - (w >= 592 ? 76 : 62) - 322 * ks;
+  s += `<g transform="translate(${f(sx)} ${f(300 * (k - ks))}) scale(${f(ks * 100) / 100})">`;
   s += `<g class="art-gulls">${gulls([[146, 192, 1.25], [172, 176, 1], [126, 206, 0.75]], 1.6)}</g>`;
-  s += `<g class="art-ship">`;
-  s += ink("M262 126 L304 262 M262 126 L228 160 M228 160 L172 263 M262 126 L196 272", 0.8);
-  s += ink("M228 278 V158 M262 280 V120 M192 276 L168 262", 2.4);
-  s += `<path d="M172 262 Q194 214 226 168 L224 250 Z" fill="${PAPER}" ${line(1.5)}/>`;
-  const sails = [
-    [`${p}s3`, "M246 140 L278 142 Q282 160 278 176 L246 174 Q240 157 246 140 Z", [246, 140, 282, 176]],
-    [`${p}s1`, "M240 182 L284 184 Q290 210 284 236 L240 234 Q232 208 240 182 Z", [236, 182, 290, 236]],
-    [`${p}s2`, "M208 206 L248 208 Q254 228 248 250 L208 248 Q200 228 208 206 Z", [200, 206, 254, 250]],
-  ];
-  for (const [id, d, [x0, y0, x1, y1]] of sails) {
-    s += `<path d="${d}" fill="${PAPER}" ${line(1.7)}/>`;
-    s += `<path d="${hatch(x1 - 16, y0, x1 + 4, y1, 2.6, 80)}" stroke="${INK}" stroke-width="0.8" clip-path="url(#${id})"/>`;
-    s += ink(`M${x0 + 6} ${f((y0 + y1) / 2)} q${f((x1 - x0) * 0.35)} -3 ${f((x1 - x0) * 0.6)} 0`, 0.8);
-  }
-  s += ink("M240 140 H284 M234 182 H290 M206 206 H254 M212 168 H244", 2.2);
-  s += `<path d="M214 168 L242 170 Q246 186 242 200 L214 198 Q208 183 214 168 Z" fill="${PAPER}" ${line(1.7)}/>`;
-  // A plain skull and crossbones on the flag.
-  s += `<path d="M262 112 Q274 107 288 112 L286 128 Q273 124 262 128 Z" fill="${INK}"/>`;
-  s += `<circle cx="274" cy="117" r="3.1" fill="${PAPER}"/><path d="M268.5 123.5 L279.5 127 M279.5 123 L268.5 127" stroke="${PAPER}" stroke-width="1.3" stroke-linecap="round"/><path d="M272.6 116.6 h0.1 M275.4 116.6 h0.1" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/>`;
-  s += `<path d="M190 275 L290 278 L303 260 L309 264 L301 301 L214 303 Q200 293 190 275 Z" fill="${INK}"/>`;
-  s += `<path d="M199 284 Q250 290 301 283 M206 293 Q252 298 299 292" stroke="${PAPER}" stroke-width="1.1" fill="none"/>`;
-  s += `<path d="M291 268 h4 v5 h-4 z M298 266 h4 v5 h-4 z" fill="${PAPER}"/>`;
-  s += `<path d="M194 270 L290 273 M200 270.2 v5 M212 270.6 v5 M224 271 v5 M236 271.3 v5 M248 271.7 v5 M260 272 v5 M272 272.4 v5 M284 272.8 v5" stroke="${INK}" stroke-width="1.1"/>`;
-  s += `<path d="M178 304 q4 -16 12 -8 q2 -12 10 -5 q4 -10 10 0 q5 -6 8 4 q8 2 4 10 Z" fill="${PAPER}" ${line(1.5)}/>`;
-  s += ink("M184 288 a1.6 1.6 0 1 0 0.1 0 M176 294 a1.2 1.2 0 1 0 0.1 0 M196 282 a1.4 1.4 0 1 0 0.1 0 M170 300 a1 1 0 1 0 0.1 0", 1.2);
+  s += `<g class="art-ship">${ship(p)}`;
   s += ink("M302 304 q18 3 34 1 M300 310 q24 4 50 1 M214 308 q-20 4 -40 2", 1.3);
   s += `</g></g>`;
 
@@ -85,6 +64,110 @@ export function splash(w, h, p) {
   s += `<path d="M102 331 q8 -10 14 -2 q4 -9 11 -1 q6 -6 9 4 q7 -2 6 8 q8 3 2 10 q-10 -4 -16 -2 q-10 -8 -26 -17 Z" fill="${PAPER}" ${line(1.4)}/>`;
   s += ink("M118 318 a1.6 1.6 0 1 0 0.1 0 M132 322 a1.3 1.3 0 1 0 0.1 0 M146 330 a1.1 1.1 0 1 0 0.1 0 M108 320 a1 1 0 1 0 0.1 0 M154 342 a1.3 1.3 0 1 0 0.1 0", 1.2);
   s += `</g>`;
+  return s;
+}
+
+// A point on a quadratic curve, for lining things up along one.
+const onQ = ([x0, y0], [x1, y1], [x2, y2], t) => [
+  (1 - t) * (1 - t) * x0 + 2 * t * (1 - t) * x1 + t * t * x2,
+  (1 - t) * (1 - t) * y0 + 2 * t * (1 - t) * y1 + t * t * y2,
+];
+
+// A pale stroke with an ink outline, for the ship's white curling woodwork.
+const carved = (d, w = 2.2) =>
+  `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${f(w + 2.6)}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${PAPER}" stroke-width="${f(w)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+// A small caravel heading left: a sheep's head with a curled horn for a
+// figurehead, curling white ribs along the hull, a cannon at the bow, a
+// lookout on a wrapped main mast under a draped sail, a striped sail on the
+// rear mast, and a little orchard on deck. Drawn on the splash's 364 x 444
+// base, facing the wave.
+function ship(p) {
+  let s = "";
+  const deck = [[178, 254], [240, 268], [308, 248]];
+  const rail = [[182, 238], [246, 254], [308, 234]];
+
+  // Stays and shrouds behind everything, ratlines across the shrouds.
+  s += ink("M246 106 L180 250 M246 106 L304 246 M246 110 L292 186 M292 186 L310 238", 0.8);
+  let rat = "M240 134 L212 250 M245 134 L222 250 M251 134 L276 248 M256 134 L286 248";
+  for (let t = 0.12; t < 0.97; t += 0.11) {
+    rat += `M${f(240 - 28 * t)} ${f(134 + 116 * t)}L${f(245 - 23 * t)} ${f(134 + 116 * t)}`;
+    rat += `M${f(251 + 25 * t)} ${f(134 + 114 * t)}L${f(256 + 30 * t)} ${f(134 + 114 * t)}`;
+  }
+  s += ink(rat, 0.7);
+
+  // Rear mast with a pennant, and its striped sail on a slanted yard.
+  s += ink("M294 250 V178", 2.4) + `<path d="M294 178 l13 2.5 -13 4 z" fill="${INK}"/>`;
+  s += ink("M276 204 L322 189", 1.9);
+  const sail = "M279 204 L319 191 Q318 210 315 228 Q300 233 285 238 Q281 222 279 204 Z";
+  s += `<path d="${sail}" fill="${PAPER}" ${line(1.6)}/>`;
+  for (const [a, b] of [[0.14, 0.32], [0.5, 0.68], [0.86, 1]]) {
+    const top = (t) => [279 + 40 * t, 204 - 13 * t];
+    const foot = (t) => [285 + 30 * t, 238 - 10 * t];
+    const [p1, p2, p3, p4] = [top(a), top(b), foot(b), foot(a)];
+    s += `<path d="M${f(p1[0])} ${f(p1[1])}L${f(p2[0])} ${f(p2[1])}L${f(p3[0])} ${f(p3[1])}L${f(p4[0])} ${f(p4[1])}Z" fill="url(#${p}st)" ${line(0.9)}/>`;
+  }
+
+  // Main mast, wrapped in bands, with a lookout basket and the flag on top.
+  s += ink("M246 262 V104", 3.4);
+  s += ink("M243 176 l7 -4 M243 182 l7 -4 M243 222 l7 -4 M243 228 l7 -4", 1.1);
+  s += `<path d="M235 122 H257 L255 135 H237 Z" fill="${PAPER}" ${line(1.6)}/>` + ink("M236 127 H256 M241 122 V135 M251 122 V135", 0.9);
+  s += `<path d="M247 96 Q259 91 273 96 L271 111 Q259 107 247 111 Z" fill="${INK}"/>`;
+  s += `<circle cx="259.5" cy="100.5" r="3" fill="${PAPER}"/><path d="M254.5 106.5 L264.5 109.5 M264.5 106 L254.5 109.5" stroke="${PAPER}" stroke-width="1.2" stroke-linecap="round"/><path d="M258.2 100.3 h0.1 M260.8 100.3 h0.1" stroke="${INK}" stroke-width="1.3" stroke-linecap="round"/>`;
+
+  // The main sail, hanging loose from a slanted yard.
+  s += `<path d="M200 163 C202 181 205 196 211 207 Q231 200 250 211 Q270 197 291 194 C292 175 293 158 294 143 Z" fill="${PAPER}" ${line(1.7)}/>`;
+  s += ink("M222 159 Q224 181 229 204 M246 154 Q248 178 250 209 M270 149 Q271 171 273 199", 0.9);
+  s += ink("M205 186 q22 -3 40 4 M262 182 q14 -4 28 -3", 0.8);
+  s += ink("M194 165 L300 141", 2.8);
+
+  // A small orchard of round bushes on the deck, dotted with fruit.
+  s += cloud([[262, 236, 7, 0], [271, 229, 8, "l"], [281, 233, 7, 0], [289, 238, 5, 0]], { sw: 1.3 });
+  s += `<path d="${[[264, 233], [274, 226], [283, 231], [268, 238], [287, 237]].map(([x, y]) => `M${x - 1.2} ${y}a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0`).join("")}" fill="${PAPER}" ${line(0.9)}/>`;
+
+  // The hull: pale planks above, inked below the wale, studded with rivets.
+  s += `<path d="M178 254 Q240 268 308 248 L306 276 Q302 296 290 304 L206 304 Q186 296 181 278 Q178 266 178 254 Z" fill="${PAPER}" ${line(1.8)}/>`;
+  s += ink("M179 266 Q240 276 307 261 M180 274 Q240 283 306 270", 0.9);
+  s += `<path d="M181 283 Q240 291 305 281 L303 290 Q298 300 290 304 L206 304 Q190 298 181 283 Z" fill="${INK}"/>`;
+  let rivets = "";
+  for (let x = 196; x < 300; x += 9) rivets += `M${x} ${f(295 - (x - 196) * 0.03)}h0.1`;
+  s += `<path d="${rivets}" stroke="${PAPER}" stroke-width="1.7" stroke-linecap="round"/>`;
+  s += `<circle cx="292" cy="268" r="3.4" fill="${PAPER}" ${line(1.3)}/>`;
+
+  // White ribs curling up over the rail.
+  for (const t of [0.2, 0.47, 0.75]) {
+    const [x, y] = onQ(...deck, t);
+    s += carved(`M${f(x + 1)} ${f(y - 14)}Q${f(x - 7)} ${f(y + 6)} ${f(x + 3)} ${f(y + 26)}`, 2.6);
+    s += carved(curl(x + 5, y - 18, 5, Math.PI * 0.9, 1.05, 1, 22), 1.8);
+  }
+
+  // The rail and its posts, raised at the bow and the stern.
+  let posts = "";
+  for (let t = 0.05; t < 0.97; t += 0.065) {
+    const [xr, yr] = onQ(...rail, t);
+    const [xd, yd] = onQ(...deck, t);
+    posts += `M${f(xr)} ${f(yr)}L${f(xd)} ${f(yd)}`;
+  }
+  s += ink(posts, 1.1);
+  s += carved(`M${rail[0].join(" ")}Q${rail[1].join(" ")} ${rail[2].join(" ")}`, 2);
+  s += carved(curl(310, 230, 6, Math.PI * 1.1, 1.1, -1, 22), 1.8);
+
+  // A cannon poking out of the bow.
+  s += `<path d="M186 262 L168 263 Q165 268 168 273 L186 272 Z" fill="${PAPER}" ${line(1.5)}/>`;
+  s += `<ellipse cx="167.5" cy="268" rx="2.2" ry="4.6" fill="${INK}"/>` + ink("M178 262.5 V272.5", 1);
+
+  // The figurehead: a sheep's head on a curving neck, with a curled horn.
+  s += carved("M190 258 C179 255 171 246 166 233", 11);
+  s += ink("M170 251 L181 243", 1.6);
+  s += `<path d="M140 224 Q138 207 155 204 Q173 204 174 220 Q174 236 157 238 Q142 238 140 224 Z" fill="${PAPER}" ${line(1.8)}/>`;
+  s += `<circle cx="150.5" cy="216.5" r="3" fill="${INK}"/><circle cx="149.7" cy="215.6" r="0.9" fill="${PAPER}"/>`;
+  s += ink("M142 228 q4.5 3.5 9.5 1.5 M142.4 222.5 h0.1", 1.3);
+  s += `<circle cx="171" cy="211" r="8.6" fill="${PAPER}" ${line(1.8)}/>`;
+  s += ink(curl(171, 211, 7.4, -Math.PI / 2, 1.6, 1, 32), 1.3);
+
+  // Spray thrown up at the bow.
+  s += `<path d="M172 306 q4 -16 12 -8 q2 -12 10 -5 q4 -10 10 0 q5 -6 8 4 q8 2 4 10 Z" fill="${PAPER}" ${line(1.5)}/>`;
+  s += ink("M178 290 a1.6 1.6 0 1 0 0.1 0 M170 296 a1.2 1.2 0 1 0 0.1 0 M166 302 a1 1 0 1 0 0.1 0 M188 286 a1.2 1.2 0 1 0 0.1 0", 1.2);
   return s;
 }
 
