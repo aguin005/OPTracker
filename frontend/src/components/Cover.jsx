@@ -21,7 +21,7 @@ function coverLayout(W) {
     const top = (x) => splashH + gap - (slant * x) / W;
     const row1 = splashH + gap + 150;
     const row2Top = row1 + 8;
-    const row2 = row2Top + 124;
+    const row2 = row2Top + 136;
     const goTop = row2 + 12;
     return {
       W,
@@ -58,7 +58,7 @@ function padFor({ w, h, local }, tag = true) {
   return {
     paddingLeft: Math.max(tl[0], bl[0]) + 14,
     paddingRight: w - Math.min(tr[0], br[0]) + 14,
-    paddingTop: Math.max(tl[1], tr[1]) + (tag ? 30 : 12),
+    paddingTop: Math.max(tl[1], tr[1]) + (tag ? 34 : 12),
     paddingBottom: h - Math.min(br[1], bl[1]) + 14,
   };
 }
@@ -119,8 +119,12 @@ export default function Cover({ episodesWatched, omnibusCount, overall, rank, ne
   let rankSize = 32;
   if (geos) {
     const pad = padFor(geos.panels[3]);
+    const room = geos.panels[3].w - pad.paddingLeft - pad.paddingRight;
     const longest = Math.max(...rank.title.split(" ").map((word) => word.length));
-    rankSize = fitTitle(geos.panels[3].w - pad.paddingLeft - pad.paddingRight, longest, rank.title.length > 12 ? 28 : 32);
+    // Smaller when it has to wrap onto a second line, so both lines and the
+    // note under them fit in the panel.
+    const wraps = fitTitle(room, rank.title.length, 32) < 24;
+    rankSize = fitTitle(room, longest, wraps ? 26 : 32);
   }
   const k = layout ? layout.splashH / 444 : 1;
 
