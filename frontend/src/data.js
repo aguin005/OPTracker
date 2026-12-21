@@ -14,7 +14,7 @@ export const ARCS = [
   { id: "east-blue", name: "East Blue", short: "East Blue", start: 1, episodes: 61, tagline: "Where the journey begins", kanji: "東の海編", colour: "#5CBCEB" },
   { id: "alabasta", name: "Alabasta", short: "Alabasta", start: 62, episodes: 74, tagline: "A kingdom buried in sand", kanji: "アラバスタ編", colour: "#F7B64A" },
   { id: "skypiea", name: "Sky Island", short: "Sky Island", start: 136, episodes: 71, tagline: "Up among the clouds", kanji: "空島編", colour: "#FFD042" },
-  { id: "water7", name: "Water Seven / Enies Lobby", short: "Water 7", start: 207, episodes: 119, tagline: "Storm the gates of justice", kanji: "ウォーターセブン編", colour: "#84B4E6" },
+  { id: "water7", name: "Water Seven\u00a0/ Enies Lobby", short: "Water 7", start: 207, episodes: 119, tagline: "Storm the gates of justice", kanji: "ウォーターセブン編", colour: "#84B4E6" },
   { id: "thriller-bark", name: "Thriller Bark", short: "Thriller Bark", start: 326, episodes: 59, tagline: "A haunted ghost ship", kanji: "スリラーバーク編", colour: "#AE97E4" },
   { id: "summit-war", name: "Summit War", short: "Summit War", start: 385, episodes: 132, tagline: "The war that changed everything", kanji: "頂上戦争編", colour: "#FF7463" },
   { id: "fishman-island", name: "Fish-Man Island", short: "Fish-Man", start: 517, episodes: 58, tagline: "Deep beneath the waves", kanji: "魚人島編", colour: "#46C6C2" },

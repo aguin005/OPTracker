@@ -7,18 +7,18 @@ export const PAGES = [
     ratio: 1.66,
     panels: [
       { id: "east-blue", at: [[0, 0], [100, 0], [100, 21], [0, 27]], bleed: "lrt", label: { left: 5, bottom: 17 }, sfx: { right: 3, top: 1.4, width: 38 }, focus: "50% 10%" },
-      { id: "alabasta", at: [[0, 27], [57, 23.58], [45, 52.8], [0, 51]], label: { left: 5, bottom: 6 }, sfx: { left: 1, top: 26.6, width: 20 }, focus: "50% 42%" },
+      { id: "alabasta", at: [[0, 27], [57, 23.58], [45, 52.8], [0, 51]], label: { left: 4, bottom: 12 }, sfx: { left: 1, top: 26.6, width: 20 }, focus: "50% 42%" },
       { id: "skypiea", at: [[57, 23.58], [100, 21], [100, 55], [45, 52.8]], bleed: "r", label: { right: 6, bottom: 6 }, sfx: { right: 0.6, top: 38, width: 25 }, focus: "50% 22%" },
       { id: "water7", at: [[0, 51], [43, 52.72], [55, 77.25], [0, 80]], bleed: "l", label: { left: 6, bottom: 9 }, sfx: { left: 1, top: 52.4, width: 20 }, focus: "46% 14%" },
-      { id: "thriller-bark", at: [[43, 52.72], [100, 55], [100, 75], [55, 77.25]], label: { right: 5, bottom: 10 }, sfx: { right: 1.5, top: 55.6, width: 34 }, focus: "52% 50%" },
+      { id: "thriller-bark", at: [[43, 52.72], [100, 55], [100, 75], [55, 77.25]], label: { right: 3, bottom: 14 }, sfx: { right: 1.5, top: 55.6, width: 34 }, focus: "52% 50%" },
       { id: "summit-war", at: [[0, 80], [100, 75], [100, 100], [0, 100]], bleed: "lr", label: { left: 4, bottom: 9 }, sfx: { right: 2, top: 90.5, width: 36 }, focus: "50% 34%" },
     ],
   },
   {
     ratio: 1.66,
     panels: [
-      { id: "fishman-island", at: [[0, 0], [42, 0], [50, 47], [0, 44]], bleed: "l", label: { left: 6, bottom: 5 }, sfx: { left: 1.5, top: 1.4, width: 27 }, focus: "66% 50%" },
-      { id: "dressrosa", at: [[42, 0], [100, 0], [100, 21], [46.26, 25]], label: { right: 5, bottom: 15 }, sfx: { right: 1.5, top: 1.2, width: 29 }, focus: "50% 78%" },
+      { id: "fishman-island", at: [[0, 0], [42, 0], [50, 47], [0, 44]], bleed: "l", label: { left: 6, bottom: 9 }, sfx: { left: 1.5, top: 1.4, width: 27 }, focus: "66% 50%" },
+      { id: "dressrosa", at: [[42, 0], [100, 0], [100, 21], [46.26, 25]], label: { right: 5, bottom: 22 }, sfx: { right: 1.5, top: 1.2, width: 29 }, focus: "50% 78%" },
       { id: "whole-cake", at: [[46.26, 25], [100, 21], [100, 50], [50, 47]], bleed: "r", label: { right: 6, bottom: 10 }, sfx: { right: 1.5, top: 23.4, width: 24 }, focus: "50% 46%" },
       { id: "wano", at: [[0, 44], [100, 50], [100, 70], [0, 74]], bleed: "lr", label: { left: 4, bottom: 16 }, sfx: { right: 5, top: 57, width: 31 }, focus: "46% 7%" },
       { id: "egghead", at: [[0, 74], [54, 71.84], [44, 100], [0, 100]], label: { left: 5, bottom: 6 }, sfx: { left: 1, top: 75, width: 20 }, focus: "50% 46%" },

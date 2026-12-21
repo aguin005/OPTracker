@@ -15,6 +15,10 @@ const APP_CACHE = "op-tracker-app-v2";
 const SHELL = new URL("./", self.registration.scope).href;
 const EXTRAS = ["manifest.webmanifest", "favicon.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
 
+// Some servers mark every file as varying by who asked for it. These are the
+// same for everyone, so a saved copy always counts as a match.
+const findSaved = (request) => caches.match(request, { ignoreVary: true });
+
 async function saveAssets() {
   const response = await fetch(new URL("precache.json", SHELL), { cache: "no-cache" });
   if (!response.ok) return;
@@ -69,14 +73,14 @@ async function networkFirst(event) {
     if (response.ok) event.waitUntil(saveShell(response.clone()).catch(() => {}));
     return response;
   } catch (err) {
-    const saved = await caches.match(SHELL);
+    const saved = await findSaved(SHELL);
     if (saved) return saved;
     throw err;
   }
 }
 
 async function cacheFirst(request) {
-  const saved = await caches.match(request);
+  const saved = await findSaved(request);
   if (saved) return saved;
   const response = await fetch(request);
   if (response.ok) await (await caches.open(APP_CACHE)).put(request, response.clone());
@@ -84,7 +88,7 @@ async function cacheFirst(request) {
 }
 
 async function staleWhileRevalidate(event) {
-  const saved = await caches.match(event.request);
+  const saved = await findSaved(event.request);
   const refresh = fetch(event.request).then(async (response) => {
     if (response.ok) await (await caches.open(APP_CACHE)).put(event.request, response.clone());
     return response;

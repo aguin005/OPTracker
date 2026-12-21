@@ -13,7 +13,7 @@ function icon() {
   a.focus(512, 470, 470, 470, 60, { seed: 5, w: 16, c: PAPER, vary: 0.5 });
   tower(a, 90, 880, 1.1, 4, { w: 12 });
   tower(a, 940, 880, 1.1, 9, { flip: -1, w: 12 });
-  a.group("translate(512 560) scale(2.35)", (g) => ship(g));
+  a.group("translate(512 846) scale(1.72)", (g) => ship(g));
   return a.svg();
 }
 
