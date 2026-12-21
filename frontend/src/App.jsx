@@ -1,7 +1,7 @@
 import { useSavedData } from "./storage";
-import OnePieceTracker from "./components/OnePieceTracker";
+import Tracker from "./components/Tracker";
 
 export default function App() {
   const [data, setData] = useSavedData();
-  return <OnePieceTracker data={data} setData={setData} />;
+  return <Tracker data={data} setData={setData} />;
 }

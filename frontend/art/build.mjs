@@ -1,4 +1,4 @@
-// Draws every picture in the app and saves it under src/art. Run it with
+// Draws every picture in the app and saves it under src/art and public. Run it with
 // `npm run art` after changing anything in this folder. The finished files are
 // committed, so building or running the app never needs this step.
 import { spawn } from "node:child_process";
@@ -9,6 +9,7 @@ import sharp from "sharp";
 import * as first from "./arcs.mjs";
 import * as second from "./arcs2.mjs";
 import { island, marker } from "./chart.mjs";
+import { publicFiles } from "./icons.mjs";
 import { tall, wide } from "./cover.mjs";
 import { SFX, dodon, don, sfx, title, tsuzuku } from "./letters.mjs";
 import { mural } from "./mural.mjs";
@@ -45,6 +46,9 @@ text("letters/don.svg", don);
 text("letters/dodon.svg", dodon);
 text("letters/tsuzuku.svg", tsuzuku);
 for (const [id, [word, opts]] of Object.entries(SFX)) text(`letters/${id}.svg`, () => sfx(word, opts));
+
+// Icons and the share picture live in public/, which is served as it is.
+for (const [name, draw] of publicFiles) jobs.push([`../../public/${name}`, () => draw(new URL(`../../public/${name}`, OUT).pathname)]);
 
 // `npm run art` draws everything. `npm run art wano title` only redraws files
 // with those words in their names. The work is split across the processor's

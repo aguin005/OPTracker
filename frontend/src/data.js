@@ -5,34 +5,29 @@
 //
 // Elbaf is still airing as of this writing (through episode 1180, with 1181
 // due in 2027), bump its `episodes` count as new ones release. `short` is
-// the label on the map and on the arc's panel.
+// the label on the chart and on the arc's panel.
 //
-// Every arc also has its Japanese title (`kanji`), shown on a placard at the
-// top of its page of episodes, and a sound effect (`sfx`) lettered across its
-// panel: waves, wind, thunder, a ghostly wail, and so on.
+// Every arc also has its Japanese title (`kanji`), lettered down the side of
+// its picture, and a `colour` that fills in its watched episodes. The picture
+// itself is in src/art, under the same id.
 export const ARCS = [
-  { id: "east-blue", name: "East Blue", short: "East Blue", start: 1, episodes: 61, tagline: "Where the journey begins", kanji: "東の海編", sfx: "ザザーン" },
-  { id: "alabasta", name: "Alabasta", short: "Alabasta", start: 62, episodes: 74, tagline: "A kingdom buried in sand", kanji: "アラバスタ編", sfx: "ゴオオ" },
-  { id: "skypiea", name: "Sky Island", short: "Sky Island", start: 136, episodes: 71, tagline: "Up among the clouds", kanji: "空島編", sfx: "ゴロゴロ" },
-  { id: "water7", name: "Water Seven / Enies Lobby", short: "Water 7", start: 207, episodes: 119, tagline: "Storm the gates of justice", kanji: "ウォーターセブン編", sfx: "ザバァ" },
-  { id: "thriller-bark", name: "Thriller Bark", short: "Thriller Bark", start: 326, episodes: 59, tagline: "A haunted ghost ship", kanji: "スリラーバーク編", sfx: "ヒュードロドロ" },
-  { id: "summit-war", name: "Summit War", short: "Summit War", start: 385, episodes: 132, tagline: "The war that changed everything", kanji: "頂上戦争編", sfx: "ドドドド" },
-  { id: "fishman-island", name: "Fish-Man Island", short: "Fish-Man", start: 517, episodes: 58, tagline: "Deep beneath the waves", kanji: "魚人島編", sfx: "ゴボゴボ" },
-  { id: "dressrosa", name: "Dressrosa Saga", short: "Dressrosa", start: 575, episodes: 172, tagline: "Punk Hazard to a toy kingdom in chains", kanji: "ドレスローザ編", sfx: "ワアアア" },
-  { id: "whole-cake", name: "Whole Cake Island Saga", short: "Whole Cake", start: 747, episodes: 143, tagline: "Zou, tea parties, and a world council", kanji: "ホールケーキアイランド編", sfx: "パクパク" },
-  { id: "wano", name: "Wano Country", short: "Wano", start: 890, episodes: 196, tagline: "The land of samurai", kanji: "ワノ国編", sfx: "ヒラヒラ" },
-  { id: "egghead", name: "Egghead", short: "Egghead", start: 1086, episodes: 70, tagline: "The future arrives early", kanji: "エッグヘッド編", sfx: "ピピピ" },
-  { id: "elbaf", name: "Elbaf", short: "Elbaf", start: 1156, episodes: 25, tagline: "Land of the giants", kanji: "エルバフ編", sfx: "ズシン", current: true },
+  { id: "east-blue", name: "East Blue", short: "East Blue", start: 1, episodes: 61, tagline: "Where the journey begins", kanji: "東の海編", colour: "#5CBCEB" },
+  { id: "alabasta", name: "Alabasta", short: "Alabasta", start: 62, episodes: 74, tagline: "A kingdom buried in sand", kanji: "アラバスタ編", colour: "#F7B64A" },
+  { id: "skypiea", name: "Sky Island", short: "Sky Island", start: 136, episodes: 71, tagline: "Up among the clouds", kanji: "空島編", colour: "#FFD042" },
+  { id: "water7", name: "Water Seven / Enies Lobby", short: "Water 7", start: 207, episodes: 119, tagline: "Storm the gates of justice", kanji: "ウォーターセブン編", colour: "#84B4E6" },
+  { id: "thriller-bark", name: "Thriller Bark", short: "Thriller Bark", start: 326, episodes: 59, tagline: "A haunted ghost ship", kanji: "スリラーバーク編", colour: "#AE97E4" },
+  { id: "summit-war", name: "Summit War", short: "Summit War", start: 385, episodes: 132, tagline: "The war that changed everything", kanji: "頂上戦争編", colour: "#FF7463" },
+  { id: "fishman-island", name: "Fish-Man Island", short: "Fish-Man", start: 517, episodes: 58, tagline: "Deep beneath the waves", kanji: "魚人島編", colour: "#46C6C2" },
+  { id: "dressrosa", name: "Dressrosa Saga", short: "Dressrosa", start: 575, episodes: 172, tagline: "Punk Hazard to a toy kingdom in chains", kanji: "ドレスローザ編", colour: "#FFBE2E" },
+  { id: "whole-cake", name: "Whole Cake Island Saga", short: "Whole Cake", start: 747, episodes: 143, tagline: "Zou, tea parties, and a world council", kanji: "ホールケーキアイランド編", colour: "#F79DB8" },
+  { id: "wano", name: "Wano Country", short: "Wano", start: 890, episodes: 196, tagline: "The land of samurai", kanji: "ワノ国編", colour: "#FF7F62" },
+  { id: "egghead", name: "Egghead", short: "Egghead", start: 1086, episodes: 70, tagline: "The future arrives early", kanji: "エッグヘッド編", colour: "#FFA53D" },
+  { id: "elbaf", name: "Elbaf", short: "Elbaf", start: 1156, episodes: 25, tagline: "Land of the giants", kanji: "エルバフ編", colour: "#7FCB5E", current: true },
 ];
 
 export const TOTAL_EPISODES = ARCS.reduce((sum, arc) => sum + arc.episodes, 0);
 export const TOTAL_OMNIBUS = 38;
 export const VOLUMES_PER_OMNIBUS = 3;
-
-// "Arc 03": the arc's place in the voyage, padded the way a poster prints it.
-export function arcNumber(index) {
-  return String(index + 1).padStart(2, "0");
-}
 
 export function arcEpisodes(arc) {
   return Array.from({ length: arc.episodes }, (_, i) => arc.start + i);
@@ -45,11 +40,11 @@ export function omnibusVolumes(omnibusNumber) {
 
 // Pirate ranks from the show, earned as overall progress grows.
 export const RANKS = [
-  { at: 0, title: "Rookie Pirate", short: "Rookie" },
-  { at: 0.1, title: "Supernova", short: "Supernova" },
-  { at: 0.3, title: "Warlord of the Sea", short: "Warlord" },
-  { at: 0.6, title: "Emperor of the Sea", short: "Emperor" },
-  { at: 1, title: "King of the Pirates", short: "Pirate King" },
+  { at: 0, title: "Rookie Pirate", kanji: "ルーキー" },
+  { at: 0.1, title: "Supernova", kanji: "超新星" },
+  { at: 0.3, title: "Warlord of the Sea", kanji: "王下七武海" },
+  { at: 0.6, title: "Emperor of the Sea", kanji: "四皇" },
+  { at: 1, title: "King of the Pirates", kanji: "海賊王" },
 ];
 
 export function rankFor(progress) {
@@ -73,3 +68,21 @@ export function nextStop(watchedByArc) {
   const episode = arcEpisodes(arc).find((n) => !seen.has(n)) ?? null;
   return { arc, index, watched: watchedList.length, allClear, episode };
 }
+
+// The arc a given episode belongs to.
+export function arcOf(episode) {
+  return ARCS.find((arc) => episode >= arc.start && episode < arc.start + arc.episodes) ?? null;
+}
+
+// 165 as 百六十五, for chapter headings.
+const DIGITS = "〇一二三四五六七八九";
+export function kanjiNumber(n) {
+  let out = "";
+  [[1000, "千"], [100, "百"], [10, "十"]].forEach(([size, name]) => {
+    const digit = Math.floor(n / size) % 10;
+    if (digit) out += (digit > 1 ? DIGITS[digit] : "") + name;
+  });
+  return out + (n % 10 ? DIGITS[n % 10] : "") || DIGITS[0];
+}
+
+export const count = (n) => n.toLocaleString("en-US");

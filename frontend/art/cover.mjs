@@ -37,24 +37,24 @@ export function tall() {
   const W = 1000;
   const H = 1600;
   const back = new Art(W, H);
-  heroBack(back, { horizon: 1040, sun: [500, 760], clouds: [[840, 1000, 0.92, 4], [130, 1010, 0.82, 9, { flip: -1 }]] });
-  gull(back, 210, 560, 0.62, -12);
-  gull(back, 800, 520, 0.44, 10);
-  back.shape("M-20 1040 H1020 V1620 H-20 Z", { c: C.sea, w: 6 });
-  back.fill("M0 1110 Q250 1090 500 1114 T1000 1102 V1600 H0 Z", C.seaDeep);
-  swells(back, 0, W, 1050, 1150, 4, { c: C.seaLight, w: 4, rows: 5, l: 110 });
+  heroBack(back, { horizon: 880, sun: [500, 620], clouds: [[840, 840, 0.92, 4], [130, 850, 0.82, 9, { flip: -1 }]] });
+  gull(back, 170, 420, 0.62, -12);
+  gull(back, 850, 380, 0.44, 10);
+  back.shape("M-20 880 H1020 V1620 H-20 Z", { c: C.sea, w: 6 });
+  back.fill("M0 950 Q250 930 500 954 T1000 942 V1600 H0 Z", C.seaDeep);
+  swells(back, 0, W, 890, 990, 4, { c: C.seaLight, w: 4, rows: 5, l: 110 });
 
   const mid = new Art(W, H);
-  mid.group("translate(505 1000) rotate(4) scale(.76)", (g) => ship(g));
-  mid.spray(350, 1230, 12, 90, 270, 195, 250, { size: 11, w: 4.6, seed: 2 });
-  mid.spray(670, 1230, 12, 90, 270, 290, 345, { size: 11, w: 4.6, seed: 6 });
-  foam(mid, [[190, 1290], [270, 1235], [350, 1240], [430, 1280]], 26, 60, 3);
-  foam(mid, [[590, 1280], [670, 1235], [760, 1230], [840, 1290]], 26, 60, 8);
+  mid.group("translate(505 840) rotate(4) scale(.76)", (g) => ship(g));
+  mid.spray(350, 1070, 12, 90, 270, 195, 250, { size: 11, w: 4.6, seed: 2 });
+  mid.spray(670, 1070, 12, 90, 270, 290, 345, { size: 11, w: 4.6, seed: 6 });
+  foam(mid, [[190, 1130], [270, 1075], [350, 1080], [430, 1120]], 26, 60, 3);
+  foam(mid, [[590, 1120], [670, 1075], [760, 1070], [840, 1130]], 26, 60, 8);
 
   const front = new Art(W, H);
-  swell(front, "M-20 1640 V1270 C120 1240 260 1300 400 1300 C560 1300 640 1244 780 1260 C880 1270 950 1240 1020 1220 V1640 Z");
-  foam(front, [[-20, 1290], [120, 1262], [260, 1298], [400, 1312], [560, 1300], [700, 1262], [840, 1270], [1020, 1236]], 14, 36, 21, { w: 6 });
-  swells(front, 0, W, 1340, 1560, 9, { c: C.seaLight, w: 5, rows: 7, l: 130 });
+  swell(front, "M-20 1640 V1110 C120 1080 260 1140 400 1140 C560 1140 640 1084 780 1100 C880 1110 950 1080 1020 1060 V1640 Z");
+  foam(front, [[-20, 1130], [120, 1102], [260, 1138], [400, 1152], [560, 1140], [700, 1102], [840, 1110], [1020, 1076]], 14, 36, 21, { w: 6 });
+  swells(front, 0, W, 1180, 1560, 9, { c: C.seaLight, w: 5, rows: 11, l: 130 });
   return { back, mid, front };
 }
 

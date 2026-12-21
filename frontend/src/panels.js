@@ -1,149 +1,79 @@
-import { f, rng, roughLine } from "./pen";
+// The two manga pages the arcs are laid out on. Corners are in percent of the
+// page, and neighbours share them, so a slanted cut always lines up. Turning
+// them into pixels leaves gaps between panels: wide ones between rows and
+// narrow ones within a row, which is how a manga page tells you to read on.
+export const PAGES = [
+  {
+    ratio: 1.66,
+    panels: [
+      { id: "east-blue", at: [[0, 0], [100, 0], [100, 21], [0, 27]], bleed: "lrt", label: { left: 5, bottom: 17 }, sfx: { right: 3, top: 1.4, width: 38 }, focus: "50% 10%" },
+      { id: "alabasta", at: [[0, 27], [57, 23.58], [45, 52.8], [0, 51]], label: { left: 5, bottom: 6 }, sfx: { left: 1, top: 26.6, width: 20 }, focus: "50% 42%" },
+      { id: "skypiea", at: [[57, 23.58], [100, 21], [100, 55], [45, 52.8]], bleed: "r", label: { right: 6, bottom: 6 }, sfx: { right: 0.6, top: 38, width: 25 }, focus: "50% 22%" },
+      { id: "water7", at: [[0, 51], [43, 52.72], [55, 77.25], [0, 80]], bleed: "l", label: { left: 6, bottom: 9 }, sfx: { left: 1, top: 52.4, width: 20 }, focus: "46% 14%" },
+      { id: "thriller-bark", at: [[43, 52.72], [100, 55], [100, 75], [55, 77.25]], label: { right: 5, bottom: 10 }, sfx: { right: 1.5, top: 55.6, width: 34 }, focus: "52% 50%" },
+      { id: "summit-war", at: [[0, 80], [100, 75], [100, 100], [0, 100]], bleed: "lr", label: { left: 4, bottom: 9 }, sfx: { right: 2, top: 90.5, width: 36 }, focus: "50% 34%" },
+    ],
+  },
+  {
+    ratio: 1.66,
+    panels: [
+      { id: "fishman-island", at: [[0, 0], [42, 0], [50, 47], [0, 44]], bleed: "l", label: { left: 6, bottom: 5 }, sfx: { left: 1.5, top: 1.4, width: 27 }, focus: "66% 50%" },
+      { id: "dressrosa", at: [[42, 0], [100, 0], [100, 21], [46.26, 25]], label: { right: 5, bottom: 15 }, sfx: { right: 1.5, top: 1.2, width: 29 }, focus: "50% 78%" },
+      { id: "whole-cake", at: [[46.26, 25], [100, 21], [100, 50], [50, 47]], bleed: "r", label: { right: 6, bottom: 10 }, sfx: { right: 1.5, top: 23.4, width: 24 }, focus: "50% 46%" },
+      { id: "wano", at: [[0, 44], [100, 50], [100, 70], [0, 74]], bleed: "lr", label: { left: 4, bottom: 16 }, sfx: { right: 5, top: 57, width: 31 }, focus: "46% 7%" },
+      { id: "egghead", at: [[0, 74], [54, 71.84], [44, 100], [0, 100]], label: { left: 5, bottom: 6 }, sfx: { left: 1, top: 75, width: 20 }, focus: "50% 46%" },
+      { id: "elbaf", at: [[54, 71.84], [100, 70], [100, 100], [44, 100]], bleed: "rb", label: { right: 6, bottom: 6 }, sfx: { right: 1.5, top: 70.6, width: 26 }, focus: "50% 40%" },
+    ],
+  },
+];
 
-// Geometry for manga panels cut at angles. Points are [x, y] in pixels.
-
-// The bounding box of a panel's corner points on the page, and the same
-// points measured from that box's top left corner.
-export function boxOf(points) {
-  const xs = points.map((p) => p[0]);
-  const ys = points.map((p) => p[1]);
-  const left = Math.min(...xs);
-  const top = Math.min(...ys);
-  return {
-    left,
-    top,
-    w: Math.max(...xs) - left,
-    h: Math.max(...ys) - top,
-    local: points.map(([x, y]) => [x - left, y - top]),
-  };
-}
-
-// A paper (or ink) outline around lettering: the same shadow in 16
-// directions, so the letters stay readable over busy artwork.
-export function outline(width, color) {
-  const out = [];
-  for (let k = 0; k < 16; k++) {
-    const a = (k * Math.PI) / 8;
-    out.push(`${(Math.cos(a) * width).toFixed(1)}px ${(Math.sin(a) * width).toFixed(1)}px 0 ${color}`);
-  }
-  return out.join(", ");
-}
-
-// Shapes for panels in the normal flow.
-export const SHAPES = {
-  // A button cut as a parallelogram.
-  slant: (w, h) => [[10, 0], [w, 0], [w - 10, h], [0, h]],
-  // Top edge rising to the right.
-  topRise: (w, h) => [[0, Math.min(10, h / 4)], [w, 0], [w, h], [0, h]],
-  // Bottom edge rising to the right.
-  bottomRise: (w, h) => [[0, 0], [w, 0], [w, h - Math.min(18, h / 6)], [0, h]],
-  // Both long edges tilted a little, opposite ways.
-  tilted: (w, h) => [[0, 0], [w, 8], [w, h], [0, h - 8]],
+const meet = ([p, u], [q, v]) => {
+  const cross = u[0] * v[1] - u[1] * v[0];
+  const t = ((q[0] - p[0]) * v[1] - (q[1] - p[1]) * v[0]) / cross;
+  return [p[0] + u[0] * t, p[1] + u[1] * t];
 };
 
-// The panels of one row, side by side between `x0` and `x1`. Their tops and
-// bottoms follow the lines `top(x)` and `bottom(x)`. Each divider is
-// [x, slant]: the gutter starts at x along the top and ends `slant` pixels
-// further right along the bottom, so neighbours keep an even gap.
-export function rowPanels(x0, x1, top, bottom, dividers, gap = 8) {
-  const panels = [];
-  let lt = x0;
-  let lb = x0;
-  for (const [x, slant] of [...dividers, [x1, 0]]) {
-    const end = x === x1;
-    const rt = x;
-    const rb = end ? x1 : x + slant;
-    panels.push([[lt, top(lt)], [rt, top(rt)], [rb, bottom(rb)], [lb, bottom(lb)]]);
-    lt = x + gap;
-    lb = x + slant + gap;
-  }
-  return panels;
-}
-
-
-// The same seed for the same panel every time it's drawn.
-function seedOf(points) {
-  let h = 7;
-  for (const [x, y] of points) h = (h * 31 + Math.round(x) * 17 + Math.round(y) * 13) >>> 0;
-  return h;
-}
-
-// Every side of a panel as a run of points that wanders up to `amp` pixels
-// off the straight line, a little at a time, like a hand pulling a pen along
-// a ruler that isn't there. The corners stay where they are.
-function shakyRuns(points, seed, amp, step = 22) {
-  const r = rng(seed);
-  return points.map(([x0, y0], i) => {
-    const [x1, y1] = points[(i + 1) % points.length];
-    const len = Math.hypot(x1 - x0, y1 - y0) || 1;
-    const nx = -(y1 - y0) / len;
-    const ny = (x1 - x0) / len;
-    const n = Math.max(1, Math.round(len / step));
-    const run = [[x0, y0]];
-    let o = 0;
-    for (let k = 1; k < n; k++) {
-      o = o * 0.55 + (r() * 2 - 1) * amp * 0.75;
-      const t = k / n;
-      run.push([x0 + (x1 - x0) * t + nx * o, y0 + (y1 - y0) * t + ny * o]);
-    }
-    return run;
+// Moves every side of a clockwise shape inward by its own distance.
+function inset(points, distances) {
+  const sides = points.map((p, i) => {
+    const q = points[(i + 1) % points.length];
+    const length = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const u = [(q[0] - p[0]) / length, (q[1] - p[1]) / length];
+    return [[p[0] - u[1] * distances[i], p[1] + u[0] * distances[i]], u];
   });
+  return sides.map((side, i) => meet(sides[(i + sides.length - 1) % sides.length], side));
 }
 
-const pt = ([x, y]) => `${f(x)} ${f(y)}`;
+const clip = (points, box) => `polygon(${points.map(([x, y]) => `${(x - box.x).toFixed(1)}px ${(y - box.y).toFixed(1)}px`).join(", ")})`;
 
-// Which side of the panel a pair of point indexes names, and which way round.
-function sideOf(n, [a, b]) {
-  if (b === (a + 1) % n) return { side: a, reverse: false };
-  if (a === (b + 1) % n) return { side: b, reverse: true };
-  return null;
-}
+// Pixel positions for one page that is `width` wide. `margin` is how far a
+// panel marked to bleed runs past the page's edge.
+export function layOut(page, width, margin) {
+  const height = Math.round(width * page.ratio);
+  const across = Math.max(3, width * 0.006);
+  const between = Math.max(5, width * 0.0115);
+  const border = Math.max(3, Math.min(5, width * 0.0085));
 
-// A panel drawn by hand. Returns:
-//  - clip: the cut, as points for clip-path, its sides a little shaky.
-//  - ring: a closed path along the cut, for the keyboard focus frame.
-//  - line: the frame, drawn on its own shaky line, so its width swells and
-//    thins where the two lines drift apart. Only the sides in `edges`.
-//  - strays: thin second (and sometimes third) strokes that drift off the
-//    frame and run past the corners.
-export function sketchPanel(points, edges) {
-  const n = points.length;
-  const seed = seedOf(points);
-  const clipRuns = shakyRuns(points, seed, 1.1);
-  const lineRuns = shakyRuns(points, seed + 1, 1.8);
-  const sides = (edges ?? points.map((_, i) => [i, (i + 1) % n])).map((e) => sideOf(n, e)).filter(Boolean);
-
-  const ring = `M${lineRuns.flat().map(pt).join("L")}Z`;
-  let line = "";
-  for (const { side } of sides) {
-    line += `M${[...lineRuns[side], points[(side + 1) % n]].map(pt).join("L")}`;
-  }
-
-  // The middle of the panel, to know which way is in.
-  const cx = points.reduce((sum, p) => sum + p[0], 0) / n;
-  const cy = points.reduce((sum, p) => sum + p[1], 0) / n;
-  const r = rng(seed + 2);
-  let strays = "";
-  for (const { side } of sides) {
-    const [x0, y0] = points[side];
-    const [x1, y1] = points[(side + 1) % n];
-    const len = Math.hypot(x1 - x0, y1 - y0) || 1;
-    let nx = -(y1 - y0) / len;
-    let ny = (x1 - x0) / len;
-    if ((cx - x0) * nx + (cy - y0) * ny < 0) {
-      nx = -nx;
-      ny = -ny;
-    }
-    // One end tucked under the frame, the other drifting a few pixels in.
-    // About half the sides get a second, looser pass as well.
-    const passes = r() < 0.5 ? 2 : 1;
-    for (let k = 0; k < passes; k++) {
-      const near = 2 + r() * 1.5;
-      const far = 4.5 + r() * (k ? 7 : 4);
-      const [i0, i1] = r() < 0.5 ? [near, far] : [far, near];
-      strays += roughLine(x0 + nx * i0, y0 + ny * i0, x1 + nx * i1, y1 + ny * i1, r, { over: [6, 20], bow: k ? 0.012 : 0.006, wob: 0.4 });
-    }
-  }
-
-  return { clip: clipRuns.flat(), ring, line, strays };
+  const panels = page.panels.map((panel, index) => {
+    const corners = panel.at.map(([x, y]) => [(x / 100) * width, (y / 100) * height]);
+    const gaps = panel.at.map(([x, y], i) => {
+      const [x1, y1] = panel.at[(i + 1) % panel.at.length];
+      const edge = x === 0 && x1 === 0 ? "l" : x === 100 && x1 === 100 ? "r" : y === 0 && y1 === 0 ? "t" : y === 100 && y1 === 100 ? "b" : null;
+      if (edge) return panel.bleed?.includes(edge) && edge !== "t" && edge !== "b" ? -margin - border : 0;
+      return Math.abs(x1 - x) * width > Math.abs(y1 - y) * height ? between : across;
+    });
+    const outer = inset(corners, gaps);
+    // Ruled by hand: each side of the border is a touch heavier or lighter.
+    const inner = inset(outer, gaps.map((_, i) => border * (0.86 + (((index * 7 + i * 5) % 6) / 6) * 0.4)));
+    const xs = outer.map(([x]) => x);
+    const ys = outer.map(([, y]) => y);
+    const box = { x: Math.min(...xs), y: Math.min(...ys) };
+    return {
+      ...panel,
+      box: { left: box.x, top: box.y, width: Math.max(...xs) - box.x, height: Math.max(...ys) - box.y },
+      outer: clip(outer, box),
+      inner: clip(inner, box),
+    };
+  });
+  return { height, panels };
 }
