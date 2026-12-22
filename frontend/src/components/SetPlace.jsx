@@ -3,7 +3,7 @@ import { TOTAL_EPISODES, arcOf, plural } from "../data";
 import Dialog from "./Dialog";
 
 // "I've watched up to episode 540." Opens empty from a button, or already
-// filled in after dragging the hat. `changeFor` says how many episodes a place
+// filled in after dragging the marker. `changeFor` says how many episodes a place
 // would mark (above zero) or unmark (below zero).
 export default function SetPlace({ start, changeFor, onChange, onSave, onClose }) {
   const [text, setText] = useState(start === null ? "" : String(start));

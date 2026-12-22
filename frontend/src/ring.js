@@ -1,12 +1,13 @@
 import { ARCS, TOTAL_EPISODES, lastEpisode } from "./data";
 
-// The ring around Shanks. It runs from his right shoulder, over his head and
-// down to his left, with one stretch per arc and one step per episode. Angles
-// are in degrees, clockwise from three o'clock, the way SVG draws them.
+// The ring around the Jolly Roger. It starts at the lower left, runs over the
+// top and ends at the lower right, with one stretch per arc and one step per
+// episode. Angles are in degrees, clockwise from three o'clock, the way SVG
+// draws them.
 export const CENTRE = { x: 300, y: 280 };
 export const RADIUS = 262;
-export const START = 152;
-export const END = 388;
+export const START = 128;
+export const END = 412;
 const GAP = 1.7;
 
 const PER_EPISODE = (END - START - GAP * (ARCS.length - 1)) / TOTAL_EPISODES;
@@ -23,7 +24,7 @@ export function angleAt(episode) {
   return from + (episode - arc.start) * PER_EPISODE;
 }
 
-// How many episodes lie before an angle, for dragging the hat.
+// How many episodes lie before an angle, for dragging the marker.
 export function episodesBefore(angle) {
   // Straight down is where the two loose ends of the ring are furthest away.
   const turned = angle < 90 ? angle + 360 : angle;

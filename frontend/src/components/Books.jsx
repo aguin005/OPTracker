@@ -1,8 +1,9 @@
-import ArcEmblem from "../art/ArcEmblem";
+import JollyRoger from "../art/JollyRoger";
 import { ARCS, range, volumesIn } from "../data";
 import { usePaint } from "../hooks";
 
-// The 38 omnibus volumes, standing on the shelf by arc. An empty slot waits
+// The 38 omnibus volumes, standing on the shelf by arc, each under that
+// arc's flag. An empty slot waits
 // for each one you don't have yet.
 export default function Books({ owned, onSet }) {
   const onShelf = new Set(owned);
@@ -30,7 +31,7 @@ export default function Books({ owned, onSet }) {
                     onClick={onKeyClick}
                   >
                     <span className="book-cover">
-                      <ArcEmblem id={arc.id} />
+                      <JollyRoger className="emblem" hat={arc.id} ink={14} />
                       <span>{n}</span>
                     </span>
                   </button>

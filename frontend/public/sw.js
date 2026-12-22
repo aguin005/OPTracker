@@ -10,8 +10,8 @@
 // - Icons and the manifest: answered from the saved copy when there is one,
 //   and refreshed in the background.
 
-// v3: the Shanks redesign, with new icons.
-const APP_CACHE = "op-tracker-app-v3";
+// v4: the Jolly Roger redesign, with new icons.
+const APP_CACHE = "op-tracker-app-v4";
 const SHELL = new URL("./", self.registration.scope).href;
 const EXTRAS = ["manifest.webmanifest", "icon.svg", "favicon.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Hat } from "../art/marks";
+import { Place } from "../art/marks";
 import { arcEpisodes, lastEpisode } from "../data";
 import { pop, usePaint } from "../hooks";
 
@@ -59,7 +59,7 @@ export default function EpisodeGrid({ arc, seen, upNext, onSet }) {
             onClick={onKeyClick}
           >
             <span>{n}</span>
-            {n === upNext && <Hat className="episode-hat" />}
+            {n === upNext && <Place className="episode-place" />}
           </button>
         );
       })}

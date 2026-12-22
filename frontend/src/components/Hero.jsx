@@ -1,23 +1,23 @@
 import { useState } from "react";
-import Shanks from "../art/Shanks";
-import { Berry, HatShape } from "../art/marks";
+import { JollyShape } from "../art/JollyRoger";
+import { Berry } from "../art/marks";
 import { TOTAL_EPISODES, arcOf, count } from "../data";
 import { useGlide } from "../hooks";
-import { CENTRE } from "../ring";
-import Bolts from "./Bolts";
 import Ring from "./Ring";
+import Waves from "./Waves";
 
-// The first screen, and on a computer the left half of every screen: Shanks,
-// the ring of episodes around him, and your next episode on his cape.
+// The first screen, and on a computer the left half of every screen: Luffy's
+// flag flying at the top, the ring of episodes around its skull, and your next
+// episode below.
 export default function Hero({ seen, next, place, rank, bounty, complete, onMark, onOpenArc, onPlace, onOpen }) {
-  const [dragged, setDragged] = useState(null); // where a held hat is, or null
-  const [hits, setHits] = useState(0);
+  const [dragged, setDragged] = useState(null); // where a held marker is, or null
+  const [laughs, setLaughs] = useState(0);
   const shownBounty = useGlide(bounty, { duration: 700 });
   const spot = dragged ?? place;
   const { arc, episode, allClear } = next;
 
   function mark() {
-    setHits(hits + 1);
+    setLaughs(laughs + 1);
     onMark(episode);
   }
 
@@ -32,33 +32,29 @@ export default function Hero({ seen, next, place, rank, bounty, complete, onMark
 
   return (
     <header className="hero">
-      <h1 className="name">One Piece Tracker</h1>
+      <div className="hero-flag">
+        <h1 className="name">One Piece Tracker</h1>
+        <svg className="scene" viewBox="-20 0 640 540" aria-hidden="true">
+          <g transform="translate(90 68) scale(1.05)"><JollyShape laugh={laughs} /></g>
+          <Ring
+            seen={seen}
+            next={next}
+            place={spot}
+            onOpenArc={onOpenArc}
+            onDrag={setDragged}
+            onDrop={(last) => {
+              setDragged(null);
+              onPlace(last);
+            }}
+          />
+        </svg>
+        <Waves />
+      </div>
 
-      <svg className="scene" viewBox="-20 0 640 640" aria-hidden="true">
-        <circle cx={CENTRE.x} cy={CENTRE.y} r="236" fill="#fff" />
-        {hits > 0 && <Bolts key={hits} {...CENTRE} inner={130} reach={110} count={9} />}
-        <Shanks />
-        <Ring
-          seen={seen}
-          next={next}
-          place={spot}
-          onOpenArc={onOpenArc}
-          onDrag={setDragged}
-          onDrop={(last) => {
-            setDragged(null);
-            onPlace(last);
-          }}
-        />
-        {allClear && spot === null && (
-          <g className="hat-home"><g transform="translate(145.800 -12) scale(4.300)"><HatShape /></g></g>
-        )}
-      </svg>
-
-      <div className="cape">
+      <div className="deck">
         <div className="up-next" style={{ "--digits": Math.max(3, String(numeral).length) }}>
           <p className="numeral">
-            <span key={numeral} className={hits && spot === null ? "numeral-new" : ""}>{numeral}</span>
-            {hits > 0 && <span key={`cut-${hits}`} className="cuts" aria-hidden="true"><i /><i /><i /></span>}
+            <span key={numeral} className={laughs && spot === null ? "numeral-new" : ""}>{numeral}</span>
           </p>
           <p className="up-next-where">
             {label}
@@ -67,15 +63,15 @@ export default function Hero({ seen, next, place, rank, bounty, complete, onMark
         </div>
 
         {allClear ? (
-          <button type="button" className="button button-gold" onClick={() => onOpen(complete ? "bounty" : "books")}>
-            {complete ? "See your bounty" : "Fill your bookshelf"}
+          <button type="button" className="button button-red" onClick={() => onOpen(complete ? "flag" : "books")}>
+            {complete ? "See your flag" : "Fill your bookshelf"}
           </button>
         ) : (
-          <button type="button" className="button button-gold" onClick={mark}>Mark watched</button>
+          <button type="button" className="button button-red" onClick={mark}>Mark watched</button>
         )}
 
-        <div className="cape-foot">
-          <button type="button" className="rank-link" onClick={() => onOpen("bounty")}>
+        <div className="deck-foot">
+          <button type="button" className="rank-link" onClick={() => onOpen("flag")}>
             <span>{rank.title}</span>
             <b><Berry />{count(Math.round(shownBounty / 100000) * 100000)}</b>
           </button>

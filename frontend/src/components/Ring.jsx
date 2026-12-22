@@ -1,15 +1,15 @@
 import { useRef, useState } from "react";
-import { HatShape } from "../art/marks";
+import { PlaceShape } from "../art/marks";
 import { TOTAL_EPISODES } from "../data";
 import { useGlide } from "../hooks";
 import { CENTRE, END, SEGMENTS, START, angleAt, arcPath, episodesBefore, pointAt, watchedRuns } from "../ring";
 
-// Every episode, wrapped around Shanks. Watched ones are solid white, each arc
-// opens when you click its stretch, and the straw hat sits on your next
-// episode. Drag the hat to say where you're up to: `onDrag` hears every step,
-// and `onDrop` hears the last one, or null if the hat was only tapped.
+// Every episode, wrapped around the flag. Watched ones are straw yellow, each
+// arc opens when you click its stretch, and a little Jolly Roger sits on your
+// next episode. Drag it to say where you're up to: `onDrag` hears every step,
+// and `onDrop` hears the last one, or null if it was only tapped.
 export default function Ring({ seen, next, place, onOpenArc, onDrag, onDrop }) {
-  const hat = useRef(null);
+  const marker = useRef(null);
   const [dragging, setDragging] = useState(false);
   const drawn = useGlide(END, { from: START, duration: 1100 });
   const here = place ?? (next.episode ?? TOTAL_EPISODES + 1) - 1;
@@ -17,7 +17,7 @@ export default function Ring({ seen, next, place, onOpenArc, onDrag, onDrop }) {
   const spot = pointAt(angle);
 
   function placeUnder(event) {
-    const box = hat.current.ownerSVGElement;
+    const box = marker.current.ownerSVGElement;
     const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(box.getScreenCTM().inverse());
     return episodesBefore((Math.atan2(point.y - CENTRE.y, point.x - CENTRE.x) * 180) / Math.PI);
   }
@@ -25,7 +25,7 @@ export default function Ring({ seen, next, place, onOpenArc, onDrag, onDrop }) {
   function pickUp(event) {
     if (event.pointerType === "mouse" && event.button !== 0) return;
     event.preventDefault();
-    hat.current.setPointerCapture(event.pointerId);
+    marker.current.setPointerCapture(event.pointerId);
     setDragging(true);
   }
 
@@ -53,20 +53,18 @@ export default function Ring({ seen, next, place, onOpenArc, onDrag, onDrop }) {
           );
         })}
       </g>
-      {!(next.allClear && place === null) && (
-        <g
-          ref={hat}
-          className={`ring-hat ${dragging ? "ring-hat-held" : ""}`}
-          transform={`translate(${spot.x.toFixed(2)} ${spot.y.toFixed(2)})`}
-          onPointerDown={pickUp}
-          onPointerMove={(event) => dragging && onDrag(placeUnder(event))}
-          onPointerUp={letGo}
-          onPointerCancel={letGo}
-        >
-          <circle r="44" fill="transparent" />
-          <g className="ring-hat-shape"><g transform="translate(-36 -23)"><HatShape /></g></g>
-        </g>
-      )}
+      <g
+        ref={marker}
+        className={`ring-place ${dragging ? "ring-place-held" : ""}`}
+        transform={`translate(${spot.x.toFixed(2)} ${spot.y.toFixed(2)})`}
+        onPointerDown={pickUp}
+        onPointerMove={(event) => dragging && onDrag(placeUnder(event))}
+        onPointerUp={letGo}
+        onPointerCancel={letGo}
+      >
+        <circle r="46" fill="transparent" />
+        <g className="ring-place-shape"><g transform="scale(0.200) translate(-200 -178)"><PlaceShape /></g></g>
+      </g>
     </>
   );
 }
