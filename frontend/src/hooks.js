@@ -46,7 +46,7 @@ export function useGlide(target, { from = target, duration = 900 } = {}) {
   return jump ? target : shown;
 }
 
-// Which view is open, kept in the address: #books, #bounty, #episodes, or an
+// Which view is open, kept in the address: #books, #flag, #episodes, or an
 // arc like #wano. That gives every arc its own link, and lets the phone's back
 // button or gesture return to the first screen.
 const addressListeners = new Set();

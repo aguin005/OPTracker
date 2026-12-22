@@ -36,17 +36,28 @@ export function volumesIn(first, last = first) {
 }
 
 // Your bounty grows with every episode and omnibus, each worth half of the
-// total, until it matches the one on Shanks's head.
-export const SHANKS_BOUNTY = 4048900000;
-export const bountyFor = (progress) => Math.round((progress * SHANKS_BOUNTY) / 100000) * 100000;
+// total, until it matches the one on Luffy's head.
+export const LUFFY_BOUNTY = 3000000000;
+export const bountyFor = (progress) => Math.round((progress * LUFFY_BOUNTY) / 100000) * 100000;
 
-// Pirate ranks from the show, earned as overall progress grows.
+// Your flag gets drawn the way Eiichiro Oda teaches it, one step at a time.
+// The first circle is free, and the straw hat goes on at the very end.
+export const FLAG_STEPS = [
+  "Start with a circle", "Eyes and a nose", "A jaw underneath",
+  "Two lines across", "Three lines down", "Bones behind it",
+  "Finished! Wait\u2026", "Fill in the eyes", "The straw hat",
+].map((title, i, { length }) => ({ step: i + 1, title, at: i / (length - 1) }));
+
+export const flagStepFor = (progress) => FLAG_STEPS.findLast(({ at }) => progress >= at).step;
+
+// Pirate ranks from the show, earned as overall progress grows. `a` is the
+// word that goes in front.
 export const RANKS = [
-  { at: 0, title: "Rookie Pirate" },
-  { at: 0.1, title: "Supernova" },
-  { at: 0.3, title: "Warlord of the Sea" },
-  { at: 0.6, title: "Emperor of the Sea" },
-  { at: 1, title: "King of the Pirates" },
+  { at: 0, title: "Rookie Pirate", a: "a" },
+  { at: 0.1, title: "Supernova", a: "a" },
+  { at: 0.3, title: "Warlord of the Sea", a: "a" },
+  { at: 0.6, title: "Emperor of the Sea", a: "an" },
+  { at: 1, title: "King of the Pirates", a: "the" },
 ];
 
 export const rankFor = (progress) => RANKS.findLast((rank) => progress >= rank.at) ?? RANKS[0];

@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./art/marks";
 import Books from "./components/Books";
-import Bounty from "./components/Bounty";
 import Confirm from "./components/Confirm";
 import Episodes from "./components/Episodes";
+import Flag from "./components/Flag";
 import Hero from "./components/Hero";
 import SetPlace from "./components/SetPlace";
 import Toast from "./components/Toast";
 import Triumph from "./components/Triumph";
-import { ARCS, TOTAL_EPISODES, TOTAL_OMNIBUS, arcEpisodes, arcOf, bountyFor, count, lastEpisode, nextStop, plural, rankFor } from "./data";
+import Waves from "./components/Waves";
+import { ARCS, FLAG_STEPS, TOTAL_EPISODES, TOTAL_OMNIBUS, arcEpisodes, arcOf, bountyFor, count, flagStepFor, lastEpisode, nextStop, plural, rankFor } from "./data";
 import { useAddress } from "./hooks";
 import { byNumber, canUseStorage, downloadBackup, emptyData, readBackupFile, useSavedData } from "./storage";
 
@@ -19,7 +20,7 @@ const VIEWS = [
   { id: "", icon: "home", name: "Home" },
   { id: "episodes", icon: "episodes", name: "Episodes" },
   { id: "books", icon: "books", name: "Books" },
-  { id: "bounty", icon: "bounty", name: "Bounty" },
+  { id: "flag", icon: "flag", name: "Flag" },
 ];
 
 // Only episodes that belong to the arc count, whatever a backup says.
@@ -36,7 +37,7 @@ export default function App() {
   const [address, goTo] = useAddress();
   const [folded, setFolded] = useState(false); // every arc closed, by hand
   const [jump, setJump] = useState(() => {
-    if (address === "episodes") return { toHat: true };
+    if (address === "episodes") return { toPlace: true };
     return ARCS.some(({ id }) => id === address) ? { arcId: address } : null;
   });
   const [placing, setPlacing] = useState(null); // { start, preview } while the dialog is open
@@ -174,7 +175,7 @@ export default function App() {
     setFolded(false);
     goTo(id);
     window.scrollTo(0, 0);
-    setJump(id === "episodes" ? { toHat: true } : null);
+    setJump(id === "episodes" ? { toPlace: true } : null);
   }
 
   function toggleArc(id) {
@@ -230,7 +231,7 @@ export default function App() {
   const heads = {
     episodes: { title: "Episodes", stat: <><b>{count(all.length)}</b> of {count(TOTAL_EPISODES)} watched</>, hint: "Tap an episode to mark it, or hold and drag to mark a run." },
     books: { title: "Books", stat: <><b>{shelved}</b> of {TOTAL_OMNIBUS} on your shelf</>, hint: "Tap the omnibus volumes you own. Each one holds three volumes of the manga." },
-    bounty: { title: "Bounty", stat: <><b>{rank.title}</b></>, hint: rank.at < 1 ? `${Math.floor(overall * 100)}% of the way to Shanks.` : "All the way to Shanks." },
+    flag: { title: "Your flag", stat: <><b>{flagStepFor(overall)}</b> of {FLAG_STEPS.length} steps drawn</>, hint: rank.at < 1 ? `You're ${Math.floor(overall * 100)}% of the way. Every episode and omnibus brings the next step closer.` : "Finished, straw hat and all." },
   };
   const shown = view || "episodes";
 
@@ -277,13 +278,14 @@ export default function App() {
           <h2>{heads[shown].title}</h2>
           <p className="head-stat">{heads[shown].stat}</p>
           <p className="head-hint">{heads[shown].hint}</p>
+          <Waves />
         </div>
         {shown === "episodes" && (
           <Episodes seen={seen} next={next} openArc={openArc} jump={jump} onOpenArc={toggleArc} onSet={setEpisode} onSetAll={setWholeArc} onOpenBooks={() => openView("books")} />
         )}
         {shown === "books" && <Books owned={owned} onSet={setOmnibus} />}
-        {shown === "bounty" && (
-          <Bounty
+        {shown === "flag" && (
+          <Flag
             overall={overall}
             rank={rank}
             bounty={bounty}

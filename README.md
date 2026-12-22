@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="docs/icon.png" width="128" height="128" alt="One Piece Tracker icon: red-haired Shanks in a black cape on a white disc">
+  <img src="docs/icon.png" width="128" height="128" alt="One Piece Tracker icon: Luffy's Jolly Roger on black">
 </p>
 
 <h1 align="center">One Piece Tracker</h1>
 
 <p align="center">
-  <b>Shanks gave his hat away. Bring it back to him.</b><br>
+  <b>Watch One Piece. Draw the flag.</b><br>
   Track all 1,180 episodes and 38 omnibus volumes.
 </p>
 
@@ -15,41 +15,42 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/desktop.png" width="820" alt="The app on a computer: Shanks on the left with a ring of episodes around him and the next episode on his cape, and the arcs as red bars on the right">
+  <img src="docs/screenshots/desktop.png" width="820" alt="The app on a computer: Luffy's flag on the left with a ring of episodes around it and the next episode below, and the arcs as yellow bones on the right">
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/home.png" width="160" alt="The first screen on a phone: Shanks, the ring, and a button to mark the next episode watched">
-  <img src="docs/screenshots/episodes.png" width="160" alt="Episodes: the arcs as bars that fill with red, with Water Seven open">
-  <img src="docs/screenshots/books.png" width="160" alt="Books: omnibus volumes standing on shelves, one shelf for each arc">
-  <img src="docs/screenshots/bounty.png" width="160" alt="Bounty: a bounty of 956,400,000 berries and the five pirate ranks">
-  <img src="docs/screenshots/cleared.png" width="160" alt="An arc cleared, with black lightning bursting across the screen">
+  <img src="docs/screenshots/home.png" width="160" alt="The first screen on a phone: Luffy's flag, the ring of episodes, and a button to mark the next one watched">
+  <img src="docs/screenshots/episodes.png" width="160" alt="Episodes: each arc is a bone that grows as you watch, with its own flag">
+  <img src="docs/screenshots/books.png" width="160" alt="Books: omnibus volumes as small black flags standing on shelves, one shelf for each arc">
+  <img src="docs/screenshots/flag.png" width="160" alt="Your flag: the Jolly Roger drawn in nine steps, with four of them done">
+  <img src="docs/screenshots/cleared.png" width="160" alt="An arc cleared, with its flag raised over the screen">
 </p>
 
 ## About this app
 
-Shanks wears the whole interface. His red hair runs into the page, and his black cape holds the controls. Around him is
-a ring of every episode, and the straw hat on it marks your place. Watch an episode and the hat moves along. Finish
-every episode and it lands back on his head.
+Luffy's flag flies over the whole app. A ring of every episode goes around the skull, and a little Jolly Roger on it
+marks your place. Each arc is a bone that grows as you watch, under a flag of its own.
 
-Red is what you've watched. On a computer it flows from Shanks straight into the arcs beside him, and each arc fills up
-as you go.
+Then there's your flag. Eiichiro Oda once drew a nine-step guide to the skull and crossbones: a circle, three circles
+inside it, a jaw, and so on. Your progress follows the same nine steps, false finish included, and the straw hat goes on
+when you've seen every episode and filled the bookshelf.
 
 ## Features
 
-- **Log an episode with one tap.** Your next episode is always on the first screen. Tap **Mark watched**, three cuts
-  slash the number, and the next one is up. Undo is right there.
-- **Drag the hat to your place.** Already on episode 806? Pull the hat around the ring, or tap **Set your place** and
-  type the number.
-- **Twelve arcs, 1,180 episodes.** East Blue through Elbaf, numbered in the order they aired, ten to a row like a
-  calendar.
+- **Log an episode with one tap.** Your next episode is always on the first screen. Tap **Mark watched**, the skull
+  laughs, and the next one is up. Undo is right there.
+- **Draw your flag.** Every episode and omnibus brings the next of the nine steps closer.
+- **Drag the marker to your place.** Already on episode 806? Pull the little skull around the ring, or tap
+  **Set your place** and type the number.
+- **Twelve arcs, twelve flags.** East Blue through Elbaf, 1,180 episodes numbered in the order they aired, ten to a row
+  like a calendar. Each arc puts something different on the skull, from a clown's nose to a giant's helmet.
 - **Quick marking.** Tap an episode, or hold one and drag across a run. Mark a whole arc with one button. Jump ahead and
   the app offers to fill in the episodes before it.
 - **A shelf for each arc.** All 38 omnibus volumes, grouped by the arc they cover, with three manga volumes in each.
-- **A bounty.** Every episode and omnibus raises it, until it matches Shanks at 4,048,900,000 berries. On the way you
+- **A bounty.** Every episode and omnibus raises it, until it matches Luffy's own 3,000,000,000 berries. On the way you
   go from Rookie Pirate to Supernova, Warlord of the Sea, Emperor of the Sea and King of the Pirates.
-- **Conqueror's Haki.** Clear an arc, fill the shelf or finish the voyage, and black lightning takes over the screen.
-- **A Den Den Mushi** that calls with messages. It has red hair and three scars, because Shanks is the one calling.
+- **Raise the flag.** Clear an arc, fill the shelf or finish the voyage, and its flag comes down over the screen.
+- **A Den Den Mushi** in a straw hat that calls with messages.
 - **Links and the back button.** Every arc has its own address, like `#wano`.
 - **Backups.** Export your progress to a file, and import it on another device.
 - **Keyboard and Reduce Motion support.** Arrow keys move around the episodes, and with Reduce Motion on, nothing moves.
@@ -83,7 +84,7 @@ The tracker installs like an app: it gets its own icon, opens full screen withou
 ### Bringing your progress along
 
 On iPhone and iPad, the home screen app keeps its own saved progress, separate from Safari's. If you've already been
-tracking in a Safari tab, open **Bounty** there and tap **Export backup**, then open the home screen app and tap
+tracking in a Safari tab, open **Flag** there and tap **Export backup**, then open the home screen app and tap
 **Import backup** in the same place. Safari can clear a website's saved data after about a week without a visit, and
 this doesn't apply to home screen apps, so the app is the safer home for your progress.
 
@@ -92,18 +93,17 @@ this doesn't apply to home screen apps, so the app is the safer home for your pr
 **Data not collected.** Your watched episodes and books are saved in your browser on your device and never leave it.
 There is no account, no server and no analytics. Everything the app needs, fonts included, comes from its own address.
 
-Since your progress lives in one browser, use **Export backup** under **Bounty** to keep a copy or move it to another
+Since your progress lives in one browser, use **Export backup** under **Flag** to keep a copy or move it to another
 device, then **Import backup** in the same place to load it there.
 
 ## What's new
 
-- **Redesigned from zero around Shanks.** New layout, new drawings, new type, new icon. Your saved progress and backups
-  carry over.
-- **Separate views in place of one long page:** Home, Episodes, Books and Bounty. On a computer, Shanks and your next
-  episode stay beside all of them.
-- **The ring and the hat,** which you can drag to set your place.
-- **Books sorted by arc,** and a link from each arc to the volumes that cover it.
-- **A tenth of the size.** The app went from about 4 MB to under half a megabyte.
+- **A new look built on the Jolly Roger.** Luffy's flag takes over from Shanks: new drawings, new colors, new icon. Your
+  saved progress and backups carry over.
+- **Your flag, drawn in nine steps,** in place of the Bounty view. Your bounty and backups are there too.
+- **A flag for every arc,** on its bone in Episodes, on its books, and over the screen when you clear it.
+- **Separate views in place of one long page:** Home, Episodes, Books and Flag. On a computer, Luffy's flag and your
+  next episode stay beside all of them.
 
 ## Information
 
@@ -117,8 +117,8 @@ device, then **Import backup** in the same place to load it there.
 | **Language** | English |
 | **Account** | None needed |
 
-Unofficial fan-made tracker. One Piece is created by Eiichiro Oda and published by Shueisha, and the anime is produced
-by Toei Animation. The drawings in this app are original fan art.
+Unofficial fan-made tracker. One Piece and its Jolly Roger are created by Eiichiro Oda. One Piece is published by
+Shueisha, and the anime is produced by Toei Animation. The drawings in this app are fan art.
 
 ---
 
@@ -150,10 +150,10 @@ React and Vite, with plain CSS, under `frontend/`.
 - `src/data.js` has the arcs, episode ranges, omnibus ranges and ranks. When new Elbaf episodes air, raise its
   `episodes` count there.
 - `src/storage.js` keeps progress in `localStorage` and reads and writes backups.
-- `src/ring.js` is the geometry of the ring: where each episode sits, and which episode is under the hat.
-- `src/art/` holds every drawing as inline SVG: Shanks, the hat, the Den Den Mushi and the twelve arc emblems. There are
-  no image files to load.
-- `src/index.css` starts with the six colors and what each one is for.
+- `src/ring.js` is the geometry of the ring: where each episode sits, and which episode is under the marker.
+- `src/art/` holds every drawing as inline SVG: the Jolly Roger and its nine steps, what each arc puts on
+  it, the Den Den Mushi and the icons. There are no image files to load.
+- `src/index.css` starts with the colors and what each one is for.
 - `public/sw.js` is the service worker that keeps the app working offline.
 
 The fonts are Sansita and LINE Seed JP, both under the SIL Open Font License. See `frontend/src/fonts/LICENSES.txt`.

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
-import ArcEmblem from "../art/ArcEmblem";
+import JollyRoger from "../art/JollyRoger";
 import { ARCS, volumesIn } from "../data";
 import Bar from "./Bar";
 import EpisodeGrid from "./EpisodeGrid";
@@ -13,7 +13,7 @@ function Arc({ arc, seen, upNext, open, onToggle, onSet, onSetAll, onOpenBooks }
       <h3>
         <button type="button" className="arc-row" aria-expanded={open} onClick={onToggle}>
           <Bar fill={seen.length / arc.episodes}>
-            <ArcEmblem id={arc.id} />
+            <JollyRoger className="emblem" hat={arc.id} ink={17} />
             <span className="bar-name">{arc.name}</span>
             <span className="bar-note">{cleared ? "Cleared" : `${seen.length} of ${arc.episodes}`}</span>
           </Bar>
@@ -35,8 +35,8 @@ function Arc({ arc, seen, upNext, open, onToggle, onSet, onSetAll, onOpenBooks }
   );
 }
 
-// The twelve arcs as twelve bars that fill with Shanks's red as you watch.
-// One is open at a time, showing its episodes.
+// The twelve arcs as twelve bones that grow as you watch, each under its own
+// flag. One is open at a time, showing its episodes.
 export default function Episodes({ seen, next, openArc, jump, onOpenArc, onSet, onSetAll, onOpenBooks }) {
   const list = useRef(null);
   const tapped = useRef(null);
@@ -51,12 +51,12 @@ export default function Episodes({ seen, next, openArc, jump, onOpenArc, onSet, 
   }, [openArc]);
 
   // Arriving at an arc from the ring or a link brings its row to the top, and
-  // arriving from the tab bar brings the hat into view if it's further down.
+  // arriving from the tab bar brings your place into view if it's further down.
   useEffect(() => {
     if (jump?.arcId) list.current.querySelector(`#arc-${jump.arcId}`).scrollIntoView({ block: "start" });
-    if (jump?.toHat) {
-      const hat = list.current.querySelector(".episode-next");
-      if (hat?.getBoundingClientRect().bottom > window.innerHeight * 0.8) hat.scrollIntoView({ block: "center" });
+    if (jump?.toPlace) {
+      const cell = list.current.querySelector(".episode-next");
+      if (cell?.getBoundingClientRect().bottom > window.innerHeight * 0.8) cell.scrollIntoView({ block: "center" });
     }
   }, [jump]);
 
