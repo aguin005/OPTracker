@@ -1,8 +1,8 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// Lists every built file in precache.json, so the service worker can save all
-// the pictures and fonts for offline use, and clear out old ones later.
+// Lists every built file in precache.json, so the service worker can save the
+// code, styles and fonts for offline use, and clear out old ones later.
 function precacheList() {
   return {
     name: 'precache-list',

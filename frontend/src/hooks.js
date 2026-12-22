@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
@@ -18,61 +18,37 @@ export function useReducedMotion() {
   return useSyncExternalStore(subscribeToMotionPreference, prefersReducedMotion, () => false);
 }
 
-// Rolls a number toward `target` whenever it changes, like a tally being
-// rewritten in the log. With reduced motion it just shows the target.
-export function useCountUp(target, duration = 900) {
-  const reduced = useReducedMotion();
-  const [shown, setShown] = useState(target);
-  const current = useRef(target);
+// Moves a number to `target` whenever it changes, starting from `from` the
+// first time. With reduced motion, or a duration of 0, it's simply there.
+export function useGlide(target, { from = target, duration = 900 } = {}) {
+  const jump = useReducedMotion() || duration === 0;
+  const [shown, setShown] = useState(from);
+  const current = useRef(from);
 
   useEffect(() => {
-    if (reduced || current.current === target) return;
-    const from = current.current;
+    if (jump) current.current = target;
+    const start = current.current;
     const startedAt = performance.now();
     let frame;
 
     function tick(now) {
-      const t = Math.min(1, (now - startedAt) / duration);
+      const t = start === target ? 1 : Math.min(1, Math.max(0, (now - startedAt) / duration));
       const eased = 1 - (1 - t) ** 3;
-      current.current = Math.round(from + (target - from) * eased);
+      current.current = t < 1 ? start + (target - start) * eased : target;
       setShown(current.current);
       if (t < 1) frame = requestAnimationFrame(tick);
     }
 
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [target, duration, reduced]);
+  }, [target, duration, jump]);
 
-  return reduced ? target : shown;
+  return jump ? target : shown;
 }
 
-// The element's size in whole pixels, kept up to date as it changes. Measured
-// before the first paint, so shapes drawn from it never flash in at the
-// wrong size. Starts out as { w: 0, h: 0 }.
-export function useElementSize() {
-  const ref = useRef(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
-
-  useLayoutEffect(() => {
-    const element = ref.current;
-    if (!element) return undefined;
-    function measure() {
-      const w = Math.round(element.offsetWidth);
-      const h = Math.round(element.offsetHeight);
-      setSize((old) => (old.w === w && old.h === h ? old : { w, h }));
-    }
-    measure();
-    if (typeof ResizeObserver === "undefined") return undefined;
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
-  return [ref, size];
-}
-
-// Which arc is open, kept in the address as #wano. That gives every arc its
-// own link, and lets the phone's back button or gesture close it.
+// Which view is open, kept in the address: #books, #bounty, #episodes, or an
+// arc like #wano. That gives every arc its own link, and lets the phone's back
+// button or gesture return to the first screen.
 const addressListeners = new Set();
 function subscribeToAddress(callback) {
   addressListeners.add(callback);
@@ -86,27 +62,28 @@ function subscribeToAddress(callback) {
 }
 const readHash = () => window.location.hash.slice(1);
 
-export function useHash() {
-  const hash = useSyncExternalStore(subscribeToAddress, readHash, () => "");
-
-  const open = useCallback((next) => {
-    // Moving from one arc to the next replaces the entry, so going back
-    // always lands on the page and never retraces every arc.
-    if (readHash()) window.history.replaceState(window.history.state, "", `#${next}`);
-    else window.history.pushState({ opened: true }, "", `#${next}`);
-    addressListeners.forEach((listener) => listener());
-  }, []);
-
-  const close = useCallback(() => {
-    if (window.history.state?.opened) {
-      window.history.back();
+function goTo(next) {
+  if (next === readHash()) return;
+  const { history, location } = window;
+  if (!next) {
+    // Home. If that's where this visit came from, it's one step back.
+    if (history.state?.opened) {
+      history.back();
       return;
     }
-    window.history.replaceState(null, "", window.location.pathname + window.location.search);
-    addressListeners.forEach((listener) => listener());
-  }, []);
+    history.replaceState(null, "", location.pathname + location.search);
+  } else if (readHash()) {
+    // Moving between views replaces the entry, so going back always lands on
+    // the first screen and never retraces every tab.
+    history.replaceState(history.state, "", `#${next}`);
+  } else {
+    history.pushState({ opened: true }, "", `#${next}`);
+  }
+  addressListeners.forEach((listener) => listener());
+}
 
-  return [hash, open, close];
+export function useAddress() {
+  return [useSyncExternalStore(subscribeToAddress, readHash, () => ""), goTo];
 }
 
 // How long a finger has to rest before dragging paints, and how far it can
@@ -115,7 +92,7 @@ const HOLD_MS = 350;
 const MOVE_SLOP = 10;
 
 // Every way of switching numbered buttons on and off, for the episode tiles
-// and the omnibus spines alike. Each button carries its number in `data-n`.
+// and the omnibus books alike. Each button carries its number in `data-n`.
 //  - mouse or pen: press and drag across a run to paint it
 //  - finger: tap to toggle, swipe to scroll the page as usual, or press and
 //    hold for a moment and then drag to paint a run
@@ -125,7 +102,6 @@ const MOVE_SLOP = 10;
 export function usePaint(isOn, onSet) {
   const ref = useRef(null);
   const gesture = useRef(null);
-  const [painting, setPainting] = useState(false);
 
   // Once a held finger starts painting, keep the page from scrolling under it.
   useEffect(() => {
@@ -145,7 +121,6 @@ export function usePaint(isOn, onSet) {
   function startPainting(g) {
     g.painting = true;
     g.last = g.n;
-    setPainting(true);
     onSet(g.n, g.value, g.tile);
   }
 
@@ -194,7 +169,6 @@ export function usePaint(isOn, onSet) {
     if (!g || g.id !== event.pointerId) return;
     clearTimeout(g.timer);
     gesture.current = null;
-    setPainting(false);
     // A quick tap with a finger toggles the button it landed on. A cancel
     // means the browser took the touch over to scroll, so nothing changes.
     if (event.type === "pointerup" && !g.painting) onSet(g.n, g.value, g.tile);
@@ -211,39 +185,11 @@ export function usePaint(isOn, onSet) {
     onPointerDown, onPointerMove, onPointerUp: onPointerEnd, onPointerCancel: onPointerEnd,
     onContextMenu: (event) => event.preventDefault(),
   };
-  return { ref, painting, handlers, onKeyClick };
+  return { ref, handlers, onKeyClick };
 }
 
 // A button jumping under the finger when it's marked.
 export function pop(element) {
   if (prefersReducedMotion()) return;
   element?.animate?.([{ scale: 0.8 }, { scale: 1.16, offset: 0.45 }, { scale: 1 }], { duration: 240, easing: "ease-out" });
-}
-
-// True while the screen matches a CSS media query.
-export function useMediaQuery(query) {
-  const subscribe = useCallback((callback) => {
-    const list = window.matchMedia(query);
-    list.addEventListener("change", callback);
-    return () => list.removeEventListener("change", callback);
-  }, [query]);
-  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => false);
-}
-
-// True after scrolling down the page, false again on the way back up, so the
-// menu ribbon can get out of the way of whatever you're reading.
-export function useScrollingDown() {
-  const [down, setDown] = useState(false);
-  useEffect(() => {
-    let last = window.scrollY;
-    function handleScroll() {
-      const y = Math.max(0, window.scrollY);
-      if (Math.abs(y - last) < 12) return;
-      setDown(y > last && y > 160);
-      last = y;
-    }
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-  return down;
 }
