@@ -1,7 +1,0 @@
-Fonts in this folder and in src/fonts are subsets, used under the SIL Open Font License 1.1 (https://openfontlicense.org).
-
-- Holtwood One SC, Copyright 2011 The Holtwood Project Authors
-- Shantell Sans, Copyright 2022 The Shantell Sans Project Authors
-- Shippori Antique B1, Copyright 2020 The Shippori Antique Project Authors
-- Reggae One, Copyright 2020 The Reggae Project Authors
-- Dela Gothic One, Copyright 2020 The Dela Gothic Project Authors

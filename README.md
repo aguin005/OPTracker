@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="docs/icon.png" width="128" height="128" alt="One Piece Tracker icon: a pirate ship seen head-on, with a ram figurehead and a skull on its sail">
+  <img src="docs/icon.png" width="128" height="128" alt="One Piece Tracker icon: red-haired Shanks in a black cape on a white disc">
 </p>
 
 <h1 align="center">One Piece Tracker</h1>
 
 <p align="center">
-  <b>The manga starts in black and white. Your progress colors it in.</b><br>
+  <b>Shanks gave his hat away. Bring it back to him.</b><br>
   Track all 1,180 episodes and 38 omnibus volumes.
 </p>
 
@@ -15,45 +15,47 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/desktop.png" width="820" alt="The cover: the title and the next episode beside a pirate ship crashing through waves, in full color">
+  <img src="docs/screenshots/desktop.png" width="820" alt="The app on a computer: Shanks on the left with a ring of episodes around him and the next episode on his cape, and the arcs as red bars on the right">
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/cover.png" width="160" alt="The cover on a phone, with a button to mark the next episode watched">
-  <img src="docs/screenshots/voyage.png" width="160" alt="The voyage: a sea chart of twelve islands, colored in as far as Water 7">
-  <img src="docs/screenshots/arcs.png" width="160" alt="The story so far: a manga page of slanted panels, some in color and some in black and white">
-  <img src="docs/screenshots/episodes.png" width="160" alt="An arc: its picture on top, partly colored in, and its episodes below">
-  <img src="docs/screenshots/shelf.png" width="160" alt="The bookshelf: omnibus spines that line up into one picture of a sea serpent">
+  <img src="docs/screenshots/home.png" width="160" alt="The first screen on a phone: Shanks, the ring, and a button to mark the next episode watched">
+  <img src="docs/screenshots/episodes.png" width="160" alt="Episodes: the arcs as bars that fill with red, with Water Seven open">
+  <img src="docs/screenshots/books.png" width="160" alt="Books: omnibus volumes standing on shelves, one shelf for each arc">
+  <img src="docs/screenshots/bounty.png" width="160" alt="Bounty: a bounty of 956,400,000 berries and the five pirate ranks">
+  <img src="docs/screenshots/cleared.png" width="160" alt="An arc cleared, with black lightning bursting across the screen">
 </p>
 
 ## About this app
 
-Weekly manga opens with a color page, then goes black and white. This tracker works the same way. The cover is a full
-color spread, and the twelve arcs behind it are ink drawings waiting for you. Every episode owns one slice of its arc's
-picture, and marking it watched fills that slice with color. Finish the arc and the whole panel is yours.
+Shanks wears the whole interface. His red hair runs into the page, and his black cape holds the controls. Around him is
+a ring of every episode, and the straw hat on it marks your place. Watch an episode and the hat moves along. Finish
+every episode and it lands back on his head.
 
-The bookshelf follows the same rule. The spines of all 38 omnibus volumes line up into one long drawing of a sea
-serpent, and each volume you own puts its strip in color.
+Red is what you've watched. On a computer it flows from Shanks straight into the arcs beside him, and each arc fills up
+as you go.
 
 ## Features
 
-- **Log an episode with one tap.** The cover always shows your next episode. Tap **Mark watched** and it lands with a
-  big ドン!!, with an Undo beside it.
-- **Catch up in one go.** Enter the last episode you watched, and everything up to it gets marked.
-- **Twelve arcs, 1,180 episodes.** East Blue through Elbaf, numbered in the order they aired. Each arc opens full screen,
-  so you can watch its picture color in while you mark episodes.
-- **Quick marking.** Tap an episode, or hold one and drag across a run. Mark a whole arc with one button.
-- **A chart of the Grand Line.** Twelve islands, the route you've sailed, and your ship on its way to the next stop.
-- **A bookshelf** for the omnibus volumes, three manga volumes in each.
-- **Pirate ranks.** Start as a Rookie Pirate, then become a Supernova at 10%, a Warlord of the Sea at 30%, an Emperor of
-  the Sea at 60%, and King of the Pirates at 100%. Episodes and omnibus volumes each count for half.
-- **Color spreads.** Clear an arc, fill the shelf or finish the voyage, and the whole screen floods with color.
-- **Links and the back button.** Every arc has its own address, and going back closes it.
+- **Log an episode with one tap.** Your next episode is always on the first screen. Tap **Mark watched**, three cuts
+  slash the number, and the next one is up. Undo is right there.
+- **Drag the hat to your place.** Already on episode 806? Pull the hat around the ring, or tap **Set your place** and
+  type the number.
+- **Twelve arcs, 1,180 episodes.** East Blue through Elbaf, numbered in the order they aired, ten to a row like a
+  calendar.
+- **Quick marking.** Tap an episode, or hold one and drag across a run. Mark a whole arc with one button. Jump ahead and
+  the app offers to fill in the episodes before it.
+- **A shelf for each arc.** All 38 omnibus volumes, grouped by the arc they cover, with three manga volumes in each.
+- **A bounty.** Every episode and omnibus raises it, until it matches Shanks at 4,048,900,000 berries. On the way you
+  go from Rookie Pirate to Supernova, Warlord of the Sea, Emperor of the Sea and King of the Pirates.
+- **Conqueror's Haki.** Clear an arc, fill the shelf or finish the voyage, and black lightning takes over the screen.
+- **A Den Den Mushi** that calls with messages. It has red hair and three scars, because Shanks is the one calling.
+- **Links and the back button.** Every arc has its own address, like `#wano`.
 - **Backups.** Export your progress to a file, and import it on another device.
-- **Reduce Motion support.** With it on, nothing moves.
+- **Keyboard and Reduce Motion support.** Arrow keys move around the episodes, and with Reduce Motion on, nothing moves.
 
 <p align="center">
-  <img src="docs/screenshots/desktop-arc.png" width="820" alt="An arc on a computer: a steam train riding the sea, partly in color, with its episodes beside it">
+  <img src="docs/screenshots/desktop-books.png" width="820" alt="Books on a computer: twelve small shelves, with 22 of 38 omnibus volumes filled in">
 </p>
 
 ## Add it to your home screen
@@ -81,26 +83,27 @@ The tracker installs like an app: it gets its own icon, opens full screen withou
 ### Bringing your progress along
 
 On iPhone and iPad, the home screen app keeps its own saved progress, separate from Safari's. If you've already been
-tracking in a Safari tab, open the menu there and tap **Export backup**, then open the home screen app and tap
-**Import backup**. Safari can clear a website's saved data after about a week without a visit, and this doesn't apply
-to home screen apps, so the app is the safer home for your logbook.
+tracking in a Safari tab, open **Bounty** there and tap **Export backup**, then open the home screen app and tap
+**Import backup** in the same place. Safari can clear a website's saved data after about a week without a visit, and
+this doesn't apply to home screen apps, so the app is the safer home for your progress.
 
 ## Privacy
 
-**Data not collected.** Your watched episodes and bookshelf are saved in your browser on your device and never leave it.
+**Data not collected.** Your watched episodes and books are saved in your browser on your device and never leave it.
 There is no account, no server and no analytics. Everything the app needs, fonts included, comes from its own address.
 
-Since your progress lives in one browser, use **Export backup** in the menu (the red ribbon, top right) to keep a copy
-or move it to another device, then **Import backup** in the same menu to load it there.
+Since your progress lives in one browser, use **Export backup** under **Bounty** to keep a copy or move it to another
+device, then **Import backup** in the same place to load it there.
 
 ## What's new
 
-- **Rebuilt from the first page to the last.** New art, new layout and new lettering. Your saved progress and backups
+- **Redesigned from zero around Shanks.** New layout, new drawings, new type, new icon. Your saved progress and backups
   carry over.
-- **The manga colors in as you watch,** slice by slice, on the panels, the chart and the bookshelf.
-- **One-tap logging** on the cover, with Undo.
-- **Catch up** by entering the last episode you watched.
-- **Lighter on its feet.** The fonts are part of the app now, so nothing loads from anywhere else.
+- **Separate views in place of one long page:** Home, Episodes, Books and Bounty. On a computer, Shanks and your next
+  episode stay beside all of them.
+- **The ring and the hat,** which you can drag to set your place.
+- **Books sorted by arc,** and a link from each arc to the volumes that cover it.
+- **A tenth of the size.** The app went from about 4 MB to under half a megabyte.
 
 ## Information
 
@@ -110,12 +113,12 @@ or move it to another device, then **Import backup** in the same menu to load it
 | **Category** | Entertainment |
 | **Works on** | iPhone, iPad, Android, and desktop browsers |
 | **Offline** | Yes, after the first visit |
-| **Size** | About 4 MB with every picture saved for offline use |
-| **Languages** | English, with Japanese arc titles and sound effects |
+| **Size** | Under half a megabyte |
+| **Language** | English |
 | **Account** | None needed |
 
 Unofficial fan-made tracker. One Piece is created by Eiichiro Oda and published by Shueisha, and the anime is produced
-by Toei Animation. All the artwork in this app is original.
+by Toei Animation. The drawings in this app are original fan art.
 
 ---
 
@@ -144,27 +147,13 @@ any static host, not only GitHub Pages.
 
 React and Vite, with plain CSS, under `frontend/`.
 
-- `src/data.js` has the arcs, episode ranges and ranks. When new Elbaf episodes air, raise its `episodes` count there.
+- `src/data.js` has the arcs, episode ranges, omnibus ranges and ranks. When new Elbaf episodes air, raise its
+  `episodes` count there.
 - `src/storage.js` keeps progress in `localStorage` and reads and writes backups.
-- `src/panels.js` lays out the two manga pages. `src/art.js` works out which slices of a picture are in color.
+- `src/ring.js` is the geometry of the ring: where each episode sits, and which episode is under the hat.
+- `src/art/` holds every drawing as inline SVG: Shanks, the hat, the Den Den Mushi and the twelve arc emblems. There are
+  no image files to load.
+- `src/index.css` starts with the six colors and what each one is for.
 - `public/sw.js` is the service worker that keeps the app working offline.
 
-### The art
-
-Every picture is drawn by the scripts in `frontend/art`: `ink.mjs` is the pen (weighted outlines, hatching, clouds,
-speed lines), and the other files draw the cover, the arcs, the chart, the bookshelf and the lettering with it. Each
-picture is printed twice, in black and white and in color. The finished files are committed, so you only need this after
-changing a drawing:
-
-```bash
-npm run art
-```
-
-Add words to redraw only the files with those words in their names:
-
-```bash
-npm run art wano title
-```
-
-The fonts are subsets of Holtwood One SC, Shantell Sans, Shippori Antique B1, Reggae One and Dela Gothic One, all under
-the SIL Open Font License. See `frontend/art/fonts/LICENSES.txt`.
+The fonts are Sansita and LINE Seed JP, both under the SIL Open Font License. See `frontend/src/fonts/LICENSES.txt`.

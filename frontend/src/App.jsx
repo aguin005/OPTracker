@@ -1,7 +1,324 @@
-import { useSavedData } from "./storage";
-import Tracker from "./components/Tracker";
+import { useEffect, useRef, useState } from "react";
+import { Icon } from "./art/marks";
+import Books from "./components/Books";
+import Bounty from "./components/Bounty";
+import Confirm from "./components/Confirm";
+import Episodes from "./components/Episodes";
+import Hero from "./components/Hero";
+import SetPlace from "./components/SetPlace";
+import Toast from "./components/Toast";
+import Triumph from "./components/Triumph";
+import { ARCS, TOTAL_EPISODES, TOTAL_OMNIBUS, arcEpisodes, arcOf, bountyFor, count, lastEpisode, nextStop, plural, rankFor } from "./data";
+import { useAddress } from "./hooks";
+import { byNumber, canUseStorage, downloadBackup, emptyData, readBackupFile, useSavedData } from "./storage";
 
+// How long a message stays, longer when there's something to answer.
+const TOAST_MS = { plain: 4000, action: 8000 };
+
+const VIEWS = [
+  { id: "", icon: "home", name: "Home" },
+  { id: "episodes", icon: "episodes", name: "Episodes" },
+  { id: "books", icon: "books", name: "Books" },
+  { id: "bounty", icon: "bounty", name: "Bounty" },
+];
+
+// Only episodes that belong to the arc count, whatever a backup says.
+function episodesSeen(watchedByArc) {
+  return Object.fromEntries(
+    ARCS.map((arc) => [arc.id, (watchedByArc[arc.id] ?? []).filter((n) => n >= arc.start && n <= lastEpisode(arc))])
+  );
+}
+
+// `data` is everything saved in this browser (see storage.js), and every
+// change goes through `setData`, which writes it back to localStorage.
 export default function App() {
   const [data, setData] = useSavedData();
-  return <Tracker data={data} setData={setData} />;
+  const [address, goTo] = useAddress();
+  const [folded, setFolded] = useState(false); // every arc closed, by hand
+  const [jump, setJump] = useState(() => {
+    if (address === "episodes") return { toHat: true };
+    return ARCS.some(({ id }) => id === address) ? { arcId: address } : null;
+  });
+  const [placing, setPlacing] = useState(null); // { start, preview } while the dialog is open
+  const [asking, setAsking] = useState(null); // a question for the Confirm dialog
+  const [triumph, setTriumph] = useState(null);
+  const [call, setCall] = useState(null); // the message on the Den Den Mushi
+  const [canSave] = useState(canUseStorage);
+  const backupInput = useRef(null);
+  const byHand = useRef(false); // the last change was a tap, not an import or another tab
+  const previous = useRef(null);
+  const calls = useRef(0);
+  const saved = useRef(data); // the data on screen, for undoing the next change
+  useEffect(() => {
+    saved.current = data;
+  }, [data]);
+
+  const seen = episodesSeen(data.watchedByArc);
+  const owned = data.ownedOmnibus.filter((n) => n <= TOTAL_OMNIBUS);
+  const all = ARCS.flatMap((arc) => seen[arc.id]);
+  const overall = (all.length / TOTAL_EPISODES + owned.length / TOTAL_OMNIBUS) / 2;
+  const next = nextStop(seen);
+  const rank = rankFor(overall);
+  const bounty = bountyFor(overall);
+
+  const linkedArc = ARCS.find(({ id }) => id === address);
+  const openArc = linkedArc?.id ?? (folded ? null : next.arc.id);
+  const view = VIEWS.some(({ id }) => id === address) ? address : linkedArc ? "episodes" : "";
+
+  // A finished arc, a full shelf or the whole voyage sets off a celebration.
+  const tally = ARCS.map((arc) => seen[arc.id].length).join();
+  const shelved = owned.length;
+  useEffect(() => {
+    const before = previous.current;
+    const now = { counts: tally.split(",").map(Number), shelved, overall };
+    previous.current = now;
+    const earned = byHand.current;
+    byHand.current = false;
+    if (!before || !earned) return;
+    const cleared = ARCS.find((arc, i) => before.counts[i] < arc.episodes && now.counts[i] >= arc.episodes);
+    if (overall >= 1 && before.overall < 1) setTriumph({ kind: "voyage" });
+    else if (cleared) setTriumph({ kind: "arc", arcId: cleared.id });
+    else if (shelved >= TOTAL_OMNIBUS && before.shelved < TOTAL_OMNIBUS) setTriumph({ kind: "shelf" });
+    else return;
+    setCall(null);
+  }, [tally, shelved, overall]);
+
+  useEffect(() => {
+    if (!call) return undefined;
+    const timer = setTimeout(() => setCall(null), call.action ? TOAST_MS.action : TOAST_MS.plain);
+    return () => clearTimeout(timer);
+  }, [call]);
+
+  function tell(text, action, onAnswer) {
+    calls.current += 1;
+    setCall({ id: calls.current, text, action, onAnswer });
+  }
+
+  // For anything bigger than a tap: says what happened, and offers the way back.
+  function tellWithUndo(text) {
+    const before = saved.current;
+    tell(text, "Undo", () => {
+      setData(before);
+      setCall(null);
+    });
+  }
+
+  // `change` gets each of these arcs with a set of its watched episodes to
+  // edit. Only something you did by hand in one go can set off a celebration.
+  function editEpisodes(arcs, change, { celebrate = true } = {}) {
+    byHand.current = celebrate;
+    setData((prev) => {
+      const watchedByArc = { ...prev.watchedByArc };
+      for (const arc of arcs) {
+        const episodes = new Set(watchedByArc[arc.id]);
+        change(episodes, arc);
+        watchedByArc[arc.id] = [...episodes].sort(byNumber);
+      }
+      return { ...prev, watchedByArc };
+    });
+  }
+
+  const markUpTo = (last) =>
+    editEpisodes(ARCS.filter((arc) => arc.start <= last), (episodes, arc) => arcEpisodes(arc).forEach((n) => n <= last && episodes.add(n)), { celebrate: false });
+
+  function markNext(episode) {
+    editEpisodes([arcOf(episode)], (episodes) => episodes.add(episode));
+    tellWithUndo(`Episode ${episode} watched.`);
+  }
+
+  function setEpisode(n, value) {
+    editEpisodes([arcOf(n)], (episodes) => (value ? episodes.add(n) : episodes.delete(n)));
+    // Jumped ahead? Offer to fill in everything before it.
+    const missed = value ? n - 1 - all.filter((episode) => episode < n).length : 0;
+    if (missed > 0 && !all.includes(n - 1)) {
+      tell(`Episode ${n} watched.`, `Mark the ${plural(missed, "episode")} before it`, () => {
+        markUpTo(n);
+        tellWithUndo(`Watched up to episode ${n}.`);
+      });
+    } else setCall(null);
+  }
+
+  function setWholeArc(arc, value) {
+    editEpisodes([arc], (episodes) => arcEpisodes(arc).forEach((n) => (value ? episodes.add(n) : episodes.delete(n))));
+    if (!value) tellWithUndo(`${arc.name} unmarked.`);
+  }
+
+  // Your place is the last episode before the first gap. Moving it forward
+  // fills in what's missing, and moving it back unmarks everything after it.
+  const place = (next.episode ?? TOTAL_EPISODES + 1) - 1;
+  const changeForPlace = (last) =>
+    last >= place ? last - all.filter((n) => n <= last).length : -all.filter((n) => n > last).length;
+
+  function savePlace(last) {
+    if (last >= place) markUpTo(last);
+    else editEpisodes(ARCS, (episodes) => episodes.forEach((n) => n > last && episodes.delete(n)), { celebrate: false });
+    setPlacing(null);
+    tellWithUndo(last ? `Watched up to episode ${last}.` : "Back to the very start.");
+  }
+
+  function setOmnibus(number, value) {
+    byHand.current = true;
+    setData((prev) => {
+      const shelf = new Set(prev.ownedOmnibus);
+      if (value) shelf.add(number);
+      else shelf.delete(number);
+      return { ...prev, ownedOmnibus: [...shelf].sort(byNumber) };
+    });
+  }
+
+  function openView(id) {
+    if (id === view) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    setFolded(false);
+    goTo(id);
+    window.scrollTo(0, 0);
+    setJump(id === "episodes" ? { toHat: true } : null);
+  }
+
+  function toggleArc(id) {
+    setFolded(id === null);
+    goTo(id ?? "episodes");
+  }
+
+  function jumpToArc(id) {
+    toggleArc(id);
+    setJump({ arcId: id });
+  }
+
+  function exportBackup() {
+    downloadBackup(data).catch((err) => {
+      console.error("Couldn't export the backup", err);
+      tell("The backup couldn't be saved. Try again.");
+    });
+  }
+
+  async function handleBackupPicked(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+      const backup = await readBackupFile(file);
+      const episodes = Object.values(episodesSeen(backup.watchedByArc)).flat().length;
+      setAsking({
+        title: "Replace your progress with this backup?",
+        note: `The backup has ${plural(episodes, "episode")} and ${plural(backup.ownedOmnibus.length, "omnibus volume")}. It replaces everything saved here now.`,
+        action: "Replace",
+        onConfirm: () => {
+          setData(backup);
+          tellWithUndo("Backup loaded.");
+        },
+      });
+    } catch (err) {
+      tell(err.message);
+    }
+  }
+
+  function startOver() {
+    setAsking({
+      title: "Erase everything and start over?",
+      note: `This clears ${plural(all.length, "episode")} and ${plural(shelved, "omnibus volume")} from this browser. Export a backup first if you might want them back.`,
+      action: "Erase everything",
+      onConfirm: () => {
+        setData(emptyData());
+        tellWithUndo("Everything erased.");
+      },
+    });
+  }
+
+  const heads = {
+    episodes: { title: "Episodes", stat: <><b>{count(all.length)}</b> of {count(TOTAL_EPISODES)} watched</>, hint: "Tap an episode to mark it, or hold and drag to mark a run." },
+    books: { title: "Books", stat: <><b>{shelved}</b> of {TOTAL_OMNIBUS} on your shelf</>, hint: "Tap the omnibus volumes you own. Each one holds three volumes of the manga." },
+    bounty: { title: "Bounty", stat: <><b>{rank.title}</b></>, hint: rank.at < 1 ? `${Math.floor(overall * 100)}% of the way to Shanks.` : "All the way to Shanks." },
+  };
+  const shown = view || "episodes";
+
+  return (
+    <div className="app" data-view={view || "home"}>
+      {!canSave && (
+        <p className="warning" role="alert">
+          This browser is blocking site storage, so your progress will be lost when you close this page. Allow site data for
+          this page to keep it.
+        </p>
+      )}
+
+      <Hero
+        seen={seen}
+        next={next}
+        place={placing?.preview ?? null}
+        rank={rank}
+        bounty={bounty}
+        complete={overall >= 1}
+        onMark={markNext}
+        onOpenArc={jumpToArc}
+        onPlace={(start) => setPlacing({ start, preview: start })}
+        onOpen={openView}
+      />
+
+      <nav className="tabs" aria-label="Views">
+        {VIEWS.map(({ id, icon, name }) => (
+          <button
+            key={icon}
+            type="button"
+            className={`tab tab-${icon}`}
+            aria-current={id === view || (id === "episodes" && !view) ? "page" : undefined}
+            data-here={id === view || undefined}
+            onClick={() => openView(id)}
+          >
+            <Icon name={icon} />
+            <span>{name}</span>
+          </button>
+        ))}
+      </nav>
+
+      <main className="panel">
+        <div className="head">
+          <h2>{heads[shown].title}</h2>
+          <p className="head-stat">{heads[shown].stat}</p>
+          <p className="head-hint">{heads[shown].hint}</p>
+        </div>
+        {shown === "episodes" && (
+          <Episodes seen={seen} next={next} openArc={openArc} jump={jump} onOpenArc={toggleArc} onSet={setEpisode} onSetAll={setWholeArc} onOpenBooks={() => openView("books")} />
+        )}
+        {shown === "books" && <Books owned={owned} onSet={setOmnibus} />}
+        {shown === "bounty" && (
+          <Bounty
+            overall={overall}
+            rank={rank}
+            bounty={bounty}
+            onSetPlace={() => setPlacing({ start: null, preview: null })}
+            onExport={exportBackup}
+            onImport={() => backupInput.current?.click()}
+            onStartOver={startOver}
+          />
+        )}
+      </main>
+
+      <Toast call={call} onAnswer={() => call.onAnswer()} />
+
+      {placing && (
+        <SetPlace
+          start={placing.start}
+          changeFor={changeForPlace}
+          onChange={(preview) => setPlacing((old) => ({ ...old, preview }))}
+          onSave={savePlace}
+          onClose={() => setPlacing(null)}
+        />
+      )}
+      {asking && (
+        <Confirm
+          {...asking}
+          onConfirm={() => {
+            asking.onConfirm();
+            setAsking(null);
+          }}
+          onClose={() => setAsking(null)}
+        />
+      )}
+      {triumph && <Triumph key={`${triumph.kind}-${triumph.arcId}`} {...triumph} next={next} onClose={() => setTriumph(null)} />}
+
+      <input ref={backupInput} type="file" accept="application/json,.json" hidden onChange={handleBackupPicked} />
+    </div>
+  );
 }

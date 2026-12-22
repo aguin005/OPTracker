@@ -3,17 +3,17 @@
 //
 // - The page itself: network first, so a new version shows up whenever
 //   you're online, with the copy saved last time as the offline fallback.
-// - Built files in assets/ (code, fonts and every picture): their names
+// - Built files in assets/ (code, styles and fonts): their names
 //   include a hash of their contents, so a saved copy is always right. The
 //   build lists them all in precache.json. Each time a page is saved, files
 //   missing from the cache are added and ones no longer listed are cleared.
 // - Icons and the manifest: answered from the saved copy when there is one,
 //   and refreshed in the background.
 
-// v2: the rebuild with drawn pictures and its own fonts.
-const APP_CACHE = "op-tracker-app-v2";
+// v3: the Shanks redesign, with new icons.
+const APP_CACHE = "op-tracker-app-v3";
 const SHELL = new URL("./", self.registration.scope).href;
-const EXTRAS = ["manifest.webmanifest", "favicon.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
+const EXTRAS = ["manifest.webmanifest", "icon.svg", "favicon.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
 
 // Some servers mark every file as varying by who asked for it. These are the
 // same for everyone, so a saved copy always counts as a match.
