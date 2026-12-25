@@ -59,8 +59,9 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
+      // Other apps share this address and its caches, so only clear our own.
       for (const key of await caches.keys()) {
-        if (key !== APP_CACHE) await caches.delete(key);
+        if (key.startsWith("op-tracker-") && key !== APP_CACHE) await caches.delete(key);
       }
       await self.clients.claim();
     })()
