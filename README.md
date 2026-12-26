@@ -143,6 +143,13 @@ npm run dev
 `npm run build` outputs a static site to `frontend/dist`. Asset paths are relative, so it works from any folder on
 any static host, not only GitHub Pages.
 
+### Testing
+
+In `frontend`, run `npm test`, which builds the app if the sources have changed and runs every suite at once; it needs
+Playwright and its Chromium, from the project or installed globally. `node tests/run.mjs books` runs only the suites
+whose file name contains that word. The suites cover marking episodes, the episode grid, books and your flag, views
+and links and offline use, setting your place, backups and saved data, and touch on a phone.
+
 ### How it's built
 
 React and Vite, with plain CSS, under `frontend/`.

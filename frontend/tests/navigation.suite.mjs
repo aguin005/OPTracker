@@ -1,0 +1,80 @@
+const tab = (page, name) => page.getByRole("navigation", { name: "Views" }).getByRole("button", { name });
+
+export default {
+  "on a phone the tabs switch views and back returns home": async ({ open, expect }) => {
+    const page = await open({ mobile: true });
+    await expect(page.locator(".hero")).toBeVisible();
+    await expect(page.locator(".panel")).toBeHidden();
+    await tab(page, "Books").tap();
+    await expect(page.locator(".head h2")).toHaveText("Books");
+    await expect(page.locator(".hero")).toBeHidden();
+    await tab(page, "Flag").tap();
+    await expect(page).toHaveURL(/#flag$/);
+    await expect(tab(page, "Flag")).toHaveAttribute("aria-current", "page");
+    await page.goBack();
+    await expect(page.locator(".hero")).toBeVisible();
+    await expect(page).not.toHaveURL(/#/);
+  },
+
+  "the Home tab goes back without leaving extra history": async ({ open, expect }) => {
+    const page = await open({ mobile: true });
+    const length = () => page.evaluate(() => [history.length, history.state?.opened ?? false]);
+    await tab(page, "Episodes").tap();
+    await tab(page, "Books").tap();
+    const [entries] = await length();
+    await tab(page, "Home").tap();
+    await expect(page).not.toHaveURL(/#/);
+    await expect.poll(length).toEqual([entries, false]);
+  },
+
+  "on a computer the flag stays beside every view": async ({ open, expect }) => {
+    const page = await open();
+    await expect(page.locator(".head h2")).toHaveText("Episodes");
+    await expect(tab(page, "Home")).toBeHidden();
+    await tab(page, "Books").click();
+    await expect(page.locator(".hero")).toBeVisible();
+    await expect(page.locator(".book")).toHaveCount(38);
+  },
+
+  "links open their view or arc, and unknown ones go home": async ({ open, expect }) => {
+    const page = await open({ hash: "egghead", mobile: true });
+    await expect(page.locator("#arc-egghead .arc-row")).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator("#arc-egghead .arc-row")).toBeInViewport();
+    await page.goto(page.url().replace("#egghead", "#flag"));
+    await expect(page.locator(".head h2")).toHaveText("Your flag");
+    await page.goto(page.url().replace("#flag", "#no-such-place"));
+    await expect(page.locator(".app")).toHaveAttribute("data-view", "home");
+  },
+
+  "a stretch of the ring opens its arc": async ({ open, expect }) => {
+    const page = await open();
+    const point = await page.locator(".ring-arc").nth(9).locator(".ring-hit").evaluate((path) => {
+      const at = path.getPointAtLength(path.getTotalLength() / 2).matrixTransform(path.getScreenCTM());
+      return [at.x, at.y];
+    });
+    await page.mouse.click(...point);
+    await expect(page).toHaveURL(/#wano$/);
+    await expect(page.locator("#arc-wano .arc-row")).toHaveAttribute("aria-expanded", "true");
+  },
+
+  "the rank and bounty open your flag": async ({ open, expect }) => {
+    const page = await open({ mobile: true });
+    await page.locator(".rank-link").tap();
+    await expect(page).toHaveURL(/#flag$/);
+    await expect(page.locator(".steps li")).toHaveCount(9);
+  },
+
+  "it still opens with no connection": async ({ open, expect }) => {
+    const page = await open({ serviceWorkers: "allow", seed: { watchedByArc: { "east-blue": [1, 2, 3] } } });
+    const missing = () => page.evaluate(async () => {
+      const listed = await (await fetch("precache.json")).json();
+      const found = await Promise.all(listed.map((name) => caches.match(new URL(name, location.href).href, { ignoreVary: true })));
+      return found.filter((response) => !response).length;
+    });
+    await expect.poll(missing).toBe(0);
+    await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+    await page.context().setOffline(true);
+    await page.reload();
+    await expect(page.locator(".numeral")).toHaveText("4");
+  },
+};
