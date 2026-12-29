@@ -230,7 +230,7 @@ export default function App() {
 
   const heads = {
     episodes: { title: "Episodes", stat: <><b>{count(all.length)}</b> of {count(TOTAL_EPISODES)} watched</>, hint: "Tap an episode to mark it, or hold and drag to mark a run." },
-    books: { title: "Books", stat: <><b>{shelved}</b> of {TOTAL_OMNIBUS} on your shelf</>, hint: "Tap the omnibus volumes you own. Each one holds three volumes of the manga." },
+    books: { title: "Books", stat: <><b>{shelved}</b> of {TOTAL_OMNIBUS} on your shelf</>, hint: "Tap the omnibus books you own. The numbers are the manga volumes inside." },
     flag: { title: "Your flag", stat: <><b>{flagStepFor(overall)}</b> of {FLAG_STEPS.length} steps drawn</>, hint: rank.at < 1 ? `You're ${Math.floor(overall * 100)}% of the way. Every episode and omnibus brings the next step closer.` : "Finished, straw hat and all." },
   };
   const shown = view || "episodes";

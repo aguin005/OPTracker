@@ -46,7 +46,8 @@ when you've seen every episode and filled the bookshelf.
   like a calendar. Each arc puts something different on the skull, from a clown's nose to a giant's helmet.
 - **Quick marking.** Tap an episode, or hold one and drag across a run. Mark a whole arc with one button. Jump ahead and
   the app offers to fill in the episodes before it.
-- **A shelf for each arc.** All 38 omnibus volumes, grouped by the arc they cover, with three manga volumes in each.
+- **A shelf for each arc.** All 38 omnibus volumes, grouped by the arc they cover and labelled like the real covers: 1-2-3,
+  4-5-6 and so on.
 - **A bounty.** Every episode and omnibus raises it, until it matches Luffy's own 3,000,000,000 berries. On the way you
   go from Rookie Pirate to Supernova, Warlord of the Sea, Emperor of the Sea and King of the Pirates.
 - **Raise the flag.** Clear an arc, fill the shelf or finish the voyage, and its flag comes down over the screen.
