@@ -2,9 +2,9 @@ import JollyRoger from "../art/JollyRoger";
 import { ARCS, range, volumesIn } from "../data";
 import { usePaint } from "../hooks";
 
-// The 38 omnibus volumes, standing on the shelf by arc, each under that
-// arc's flag. An empty slot waits
-// for each one you don't have yet.
+// The 38 omnibus volumes, standing on the shelf by arc, each under that arc's
+// flag. They're labelled like the real covers, with the three manga volumes
+// inside: 1-2-3, then 4-5-6. An empty slot waits for each one you don't have.
 export default function Books({ owned, onSet }) {
   const onShelf = new Set(owned);
   const { ref, handlers, onKeyClick } = usePaint((n) => onShelf.has(n), onSet);
@@ -19,20 +19,21 @@ export default function Books({ owned, onSet }) {
             <div className="shelf-books">
               {range(first, last).map((n) => {
                 const [a, b] = volumesIn(n);
+                const label = range(a, b).join("-");
                 return (
                   <button
                     key={n}
                     type="button"
                     data-n={n}
                     className="book"
-                    title={`Volumes ${a} to ${b}`}
+                    title={`Omnibus ${n}`}
                     aria-label={`Omnibus ${n}, volumes ${a} to ${b}`}
                     aria-pressed={onShelf.has(n)}
                     onClick={onKeyClick}
                   >
                     <span className="book-cover">
                       <JollyRoger className="emblem" hat={arc.id} ink={14} />
-                      <span>{n}</span>
+                      <span className="book-label" style={{ "--digits": label.length - 2 }}>{label}</span>
                     </span>
                   </button>
                 );

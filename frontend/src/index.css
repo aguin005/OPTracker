@@ -744,18 +744,28 @@ button {
   color: var(--soft);
   font-size: 14px;
 }
+/* Four books to a row on a phone, and a fifth starts a second row. Every book
+   brings its own piece of the shelf, so each row gets one. */
 .shelf-books {
   display: flex;
-  gap: 5px;
-  padding: 0 5px;
-  border-bottom: 7px solid var(--straw);
+  flex-wrap: wrap;
+  gap: 14px 5px;
+  padding: 0 5px 7px;
 }
 .book {
   position: relative;
-  width: min(66px, (100vw - 2 * var(--side) - 31px) / 5);
+  container-type: inline-size;
+  width: min(86px, (100vw - 2 * var(--side) - 26px) / 4);
   aspect-ratio: 2 / 3;
   border-radius: 5px 5px 0 0;
   background: var(--pale);
+}
+.book::after {
+  content: "";
+  position: absolute;
+  inset: 100% -5px auto;
+  height: 7px;
+  background: var(--straw);
 }
 .book-cover {
   position: absolute;
@@ -763,11 +773,16 @@ button {
   display: grid;
   align-content: end;
   justify-items: center;
-  gap: 5px;
+  gap: 6px;
   padding: 0 0 8px;
   border-radius: inherit;
   color: var(--soft);
-  font: 900 22px/1 var(--title);
+}
+/* As big as fits across the cover, from 1-2-3 up to 112-113-114, in a line of
+   one height so the flags stay level. */
+.book-label {
+  font: 900 min(24px, (100cqw - 8px) / (var(--digits) * 0.62 + 0.8)) / 24px var(--title);
+  white-space: nowrap;
 }
 .book .emblem {
   width: 88%;

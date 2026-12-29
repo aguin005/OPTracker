@@ -13,6 +13,17 @@ export default {
     await expect.poll(async () => (await saved(page)).ownedOmnibus).toEqual([]);
   },
 
+  "every book carries the volumes inside it, and the label fits the cover": async ({ open, expect, range }) => {
+    for (const mobile of [false, true]) {
+      const page = await open({ seed: { ownedOmnibus: range(1, 38) }, hash: "books", mobile });
+      await expect(page.locator(".book-label")).toHaveText(range(1, 38).map((n) => `${3 * n - 2}-${3 * n - 1}-${3 * n}`));
+      await page.evaluate(() => document.fonts.ready);
+      const tooWide = await page.locator(".book").evaluateAll((books) => books.filter((book) =>
+        book.querySelector(".book-label").getBoundingClientRect().width > book.getBoundingClientRect().width - 4).map((book) => book.textContent));
+      expect(tooWide).toEqual([]);
+    }
+  },
+
   "a keyboard shelves a book and it is still there after a reload": async ({ open, expect }) => {
     const page = await open({ hash: "books" });
     await book(page, 23).focus();
