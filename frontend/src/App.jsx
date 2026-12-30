@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { Icon } from "./art/marks";
 import Books from "./components/Books";
 import Cloth from "./components/Cloth";
 import Confirm from "./components/Confirm";
@@ -7,6 +6,7 @@ import Episodes from "./components/Episodes";
 import Flag from "./components/Flag";
 import Hero from "./components/Hero";
 import SetPlace from "./components/SetPlace";
+import Tabs from "./components/Tabs";
 import Toast from "./components/Toast";
 import Triumph from "./components/Triumph";
 import { ARCS, FLAG_STEPS, TOTAL_EPISODES, TOTAL_OMNIBUS, arcEpisodes, arcOf, bountyFor, count, flagStepFor, lastEpisode, nextStop, plural, rankFor } from "./data";
@@ -257,21 +257,7 @@ export default function App() {
         onOpen={openView}
       />
 
-      <nav className="tabs" aria-label="Views">
-        {VIEWS.map(({ id, icon, name }) => (
-          <button
-            key={icon}
-            type="button"
-            className={`tab tab-${icon}`}
-            aria-current={id === view || (id === "episodes" && !view) ? "page" : undefined}
-            data-here={id === view || undefined}
-            onClick={() => openView(id)}
-          >
-            <Icon name={icon} />
-            <span>{name}</span>
-          </button>
-        ))}
-      </nav>
+      <Tabs views={VIEWS} view={view} onOpen={openView} />
 
       <main className="panel">
         <div className="head">

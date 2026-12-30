@@ -90,7 +90,7 @@ export default function Hero({ seen, next, place, rank, bounty, complete, onMark
             <span>{rank.title}</span>
             <b><Berry />{count(Math.round(shownBounty / 100000) * 100000)}</b>
           </button>
-          <button type="button" className="link" onClick={() => onPlace(null)}>Set your place</button>
+          <button type="button" className="button" onClick={() => onPlace(null)}>Set your place</button>
         </div>
       </div>
     </header>

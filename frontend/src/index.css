@@ -34,13 +34,19 @@
   --title: "Sansita", Georgia, serif;
   --text: "LINE Seed", system-ui, sans-serif;
   --side: 20px;
-  --tabs: calc(64px + env(safe-area-inset-bottom));
+  /* The bar of tabs floats this far up, and takes this much room in all. */
+  --tabs-up: max(10px, env(safe-area-inset-bottom) - 8px);
+  --tabs: calc(72px + var(--tabs-up));
 }
 
-/* Registered as colours, so that sailing from one sea to the next is a fade. */
+/* Registered, so that they can move gradually: sailing from one sea to the next
+   is a fade, and the drop on the tabs flows. */
 @property --sky { syntax: "<color>"; inherits: true; initial-value: #38aef0; }
 @property --glow { syntax: "<color>"; inherits: true; initial-value: #dcf5ff; }
 @property --sea { syntax: "<color>"; inherits: true; initial-value: #0b6cbd; }
+@property --from { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --to { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --tint { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --deep { syntax: "<color>"; inherits: true; initial-value: #064a8c; }
 
 *,
@@ -107,34 +113,93 @@ button {
   user-select: none;
 }
 
+/* ---------- Liquid glass ---------- */
+
+/* Everything that's drawn is ink. Everything you press, and everything that
+   floats over the page, is glass: see-through, frosted at the back, with a
+   shadow underneath and a bright rim where the light catches it.
+
+   `--tint` is the colour in the glass. It's always strong enough for the words
+   on it to be readable over anything that can pass behind it. */
+.glass,
+.button,
+.sheet {
+  --tint: rgb(255 255 255 / 0.58);
+  background: var(--tint);
+  box-shadow:
+    inset 0 0 10px rgb(255 255 255 / 0.35),
+    0 0 0 0.5px rgb(0 0 0 / 0.16),
+    0 8px 24px rgb(0 0 0 / 0.2);
+  /* Older versions of Safari need the prefix, and can't read variables here. */
+  -webkit-backdrop-filter: blur(9px) saturate(1.8);
+  backdrop-filter: blur(9px) saturate(1.8);
+}
+/* The rim is a gradient with its middle cut out. */
+@supports (mask-composite: exclude) {
+  .glass::after,
+  .button::after,
+  .sheet::after,
+  .tabs-drop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1.5px;
+    border-radius: inherit;
+    background: linear-gradient(150deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.25) 34%, rgb(255 255 255 / 0.12) 62%, rgb(255 255 255 / 0.75));
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+}
+.glass {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.glass-bends {
+  backdrop-filter: blur(5px) var(--bend) saturate(1.8);
+}
+.glass-filter {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass,
+  .button:not(.button-red),
+  .sheet {
+    --tint: #fff !important;
+    color: #000;
+  }
+  .button-red {
+    --tint: var(--dark-red) !important;
+  }
+}
+
 /* ---------- Buttons ---------- */
 
-/* Inked by hand, like everything else that's drawn, so no two corners match. */
 .button {
+  position: relative;
   min-height: 50px;
-  padding: 0 20px;
-  border: 3px solid #000;
-  border-radius: 18px 13px 20px 14px / 14px 19px 13px 20px;
-  background: #fff;
+  padding: 0 22px;
+  border-radius: 29px;
   color: #000;
   font-weight: 700;
   text-align: center;
+  transition: scale 260ms cubic-bezier(0.3, 1.7, 0.5, 1), --tint 160ms;
 }
 .button:active:not(:disabled) {
-  transform: scale(0.97);
+  scale: 0.95;
 }
 .button:disabled {
-  opacity: 0.4;
+  opacity: 0.45;
   cursor: default;
 }
 .button-red {
-  background: var(--red);
+  --tint: rgb(214 22 36 / 0.92);
   color: #fff;
 }
 .button-quiet {
-  border-color: transparent;
-  background: none;
-  color: var(--red);
+  color: var(--dark-red);
 }
 
 .link {
@@ -147,10 +212,10 @@ button {
 
 @media (hover: hover) {
   .button:hover:not(:disabled) {
-    background: var(--straw);
+    --tint: rgb(255 203 46 / 0.9);
   }
   .button-red:hover:not(:disabled) {
-    background: var(--dark-red);
+    --tint: rgb(169 19 28 / 0.94);
   }
 }
 
@@ -197,88 +262,137 @@ button {
     grid-column: 1;
     grid-row: 2 / 4;
   }
-  .tabs {
-    grid-column: 2;
-    grid-row: 2;
-  }
+  /* The tabs share the right side with the page, which scrolls under them. */
+  .tabs,
   .panel {
     grid-column: 2;
-    grid-row: 3;
+    grid-row: 2 / 4;
   }
 }
 
 /* ---------- Tabs ---------- */
 
 .tabs {
+  --count: 4;
+  --slot: var(--at);
   z-index: 3;
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  border-radius: 31px;
+  color: #000;
 }
 .tab {
   position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  touch-action: pan-y;
+}
+.tab:focus-visible {
+  border-radius: 27px;
+  outline-color: currentcolor;
+  outline-offset: -6px;
+}
+/* Where the drop's two ends are, from 0 at the left of the bar to 1 at the
+   right. The front end sets off first and the back end catches up, so the drop
+   stretches on the way like something liquid. */
+.tabs {
+  --from: calc(var(--slot) / var(--count));
+  --to: calc((var(--slot) + 1) / var(--count));
+  --front: 300ms cubic-bezier(0.25, 1.1, 0.4, 1);
+  --back: 460ms cubic-bezier(0.5, 0, 0.15, 1.1);
+}
+.tabs[data-going="right"] {
+  transition: --to var(--front), --from var(--back);
+}
+.tabs[data-going="left"] {
+  transition: --from var(--front), --to var(--back);
+}
+.tabs-held {
+  transition: none !important;
+}
+.tabs-drop {
+  position: absolute;
+  inset-block: 5px;
+  left: calc(5px + var(--from) * (100% - 10px));
+  right: calc(5px + (1 - var(--to)) * (100% - 10px));
+  border-radius: 26px;
+  background: radial-gradient(120% 90% at 50% 0, #ffec9e, var(--straw) 60%);
+  box-shadow: inset 0 -5px 10px rgb(255 164 0 / 0.4), 0 2px 8px rgb(0 0 0 / 0.22);
+  transition: scale 260ms ease-out;
+  pointer-events: none;
+}
+.tabs-held .tabs-drop {
+  scale: 1.06 1.2;
+}
+.tabs-inside {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid: inherit;
+  color: #000;
+  clip-path: inset(0 calc(5px + (1 - var(--to)) * (100% - 10px)) 0 calc(5px + var(--from) * (100% - 10px)) round 26px);
+  pointer-events: none;
 }
 
 @media (max-width: 899px) {
   .tabs {
     position: fixed;
-    inset: auto 0 0;
-    height: var(--tabs);
-    padding: 0 max(8px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px, env(safe-area-inset-left));
-    justify-content: center;
-    background: #000;
-    color: #fff;
+    bottom: var(--tabs-up);
+    left: 50%;
+    width: min(440px, 100% - 28px);
+    height: 62px;
+    translate: -50% 0;
   }
   .tab {
-    flex: 1;
-    max-width: 140px;
-    display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: 3px;
-    color: #b9b4a6;
-    font-size: 12px;
+    gap: 2px;
+    font-size: 11.5px;
+    line-height: 1.3;
     font-weight: 700;
   }
-  .tab:focus-visible {
-    outline-color: #fff;
-    outline-offset: -4px;
-  }
   .tab .icon {
-    width: 26px;
-    height: 26px;
+    width: 25px;
+    height: 25px;
   }
-  .tab[data-here] {
-    color: var(--straw);
+  /* On the first screen it's always the sea behind the tabs, so there the
+     glass can be clear. Sky Island's sea is white, which needs black words. */
+  .app[data-view="home"] .tabs {
+    color: #fff;
+  }
+  .app[data-view="home"] .tabs .glass {
+    --tint: rgb(0 0 0 / 0.14);
+  }
+  .app[data-view="home"]:has(.hero[data-arc="skypiea"]) .tabs {
+    color: #000;
+  }
+  .app[data-view="home"] .tabs .glass-bends {
+    backdrop-filter: blur(2px) var(--bend) saturate(1.6);
   }
 }
 
 @media (min-width: 900px) {
   .tabs {
+    --count: 3;
+    --slot: max(0, var(--at) - 1);
     position: sticky;
-    top: 0;
-    gap: 28px;
-    padding: 22px var(--side) 0;
-    background: #fff;
-    font: 900 28px/1.1 var(--title);
+    top: 18px;
+    align-self: start;
+    justify-self: start;
+    height: 58px;
+    margin: 18px 0 0 calc(var(--side) - 10px);
+    font: 900 23px/1 var(--title);
   }
   .tab-home,
   .tab .icon {
     display: none;
   }
   .tab {
-    padding: 4px 0 14px;
-    color: #857c66;
+    padding: 0 28px 2px;
+    text-align: center;
   }
-  .tab:hover,
-  .tab[aria-current] {
-    color: #000;
-  }
-  .tab[aria-current]::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 5px;
-    height: 6px;
-    border-radius: 3px;
-    background: var(--straw);
+  .panel {
+    padding-top: 78px;
   }
 }
 
@@ -379,7 +493,6 @@ button {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  padding-bottom: var(--tabs);
   background: var(--deep);
 }
 .hero-flag {
@@ -398,7 +511,7 @@ button {
 }
 .scene {
   /* Whatever height the name, the sea, the controls and the tab bar leave. */
-  width: clamp(150px, (85dvh - 370px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 1.185, min(100%, 620px));
+  width: clamp(150px, (85dvh - 376px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 1.185, min(100%, 620px));
   margin: auto;
   aspect-ratio: 640 / 540;
   overflow: visible;
@@ -527,7 +640,8 @@ button {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 8px max(var(--side), (100% - 560px) / 2) 14px;
+  /* The sea runs on under the tabs. */
+  padding: 8px max(var(--side), (100% - 560px) / 2) var(--tabs);
   background: var(--sea);
   color: var(--on-sea);
 }
@@ -541,6 +655,11 @@ button {
   width: 100%;
   min-height: 58px;
   font-size: 18px;
+}
+/* On the water the glass is clear, with only enough colour for the words. */
+.deck .button:not(.button-red),
+.arc-log .button {
+  --tint: rgb(255 255 255 / 0.5);
 }
 .up-next {
   display: flex;
@@ -577,12 +696,24 @@ button {
   display: block;
   font: 900 24px/1.1 var(--title);
 }
+.deck-foot .button {
+  min-height: 44px;
+}
 .deck-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 8px;
   font-size: 15px;
+  white-space: nowrap;
+}
+@media (max-width: 359px) {
+  .deck-foot {
+    font-size: 13.5px;
+  }
+  .deck-foot .button {
+    padding: 0 14px;
+  }
 }
 .rank-link {
   padding: 4px 0;
@@ -673,9 +804,17 @@ button {
   }
   .hero-flag {
     grid-row: 1 / 3;
+    padding-bottom: var(--tabs);
+  }
+  /* The tabs lie half on the flag here, so they need the frosted glass. */
+  .app[data-view="home"] .tabs {
+    color: #000;
+  }
+  .app[data-view="home"] .tabs .glass {
+    --tint: rgb(255 255 255 / 0.58);
   }
   .scene {
-    width: min(100%, (100dvh - 110px) * 1.185);
+    width: min(100%, (100dvh - 132px) * 1.185);
   }
   .hero .hem {
     display: none;
@@ -688,7 +827,8 @@ button {
   }
   .deck {
     justify-content: center;
-    padding-block: 12px;
+    gap: 10px;
+    padding-block: 6px var(--tabs);
     padding-right: max(var(--side), env(safe-area-inset-right));
   }
 }
@@ -934,7 +1074,7 @@ button {
 
 @media (min-width: 900px) {
   .arc {
-    scroll-margin-top: 72px;
+    scroll-margin-top: 88px;
   }
   .episodes {
     --knob: 9px;
@@ -1140,6 +1280,10 @@ button {
 .saved h3 {
   margin-bottom: 8px;
 }
+/* On white paper, glass needs a little colour of its own to show up. */
+.saved .button {
+  --tint: rgb(255 203 46 / 0.22);
+}
 .saved-tools {
   display: flex;
   flex-wrap: wrap;
@@ -1164,15 +1308,14 @@ dialog {
   color: inherit;
 }
 dialog::backdrop {
-  background: rgb(0 0 0 / 0.6);
+  background: rgb(0 0 0 / 0.38);
 }
 
 .sheet {
   width: min(440px, 100vw - 32px);
-  padding: 26px 24px 24px;
-  border: 4px solid #000;
-  border-radius: 26px 19px 28px 20px / 20px 27px 19px 28px;
-  background: #fff;
+  padding: 28px 24px 24px;
+  --tint: rgb(255 255 255 / 0.74);
+  border-radius: 34px;
 }
 .sheet h2 {
   margin-bottom: 14px;
@@ -1182,16 +1325,15 @@ dialog::backdrop {
   width: 100%;
   margin-bottom: 12px;
   padding: 10px 14px 6px;
-  border: 0;
-  border-bottom: 5px solid var(--straw);
-  border-radius: 0;
-  background: var(--pale);
+  border: 3px solid transparent;
+  border-radius: 20px;
+  background: rgb(255 255 255 / 0.7);
   color: #000;
   font: 900 60px/1 var(--title);
 }
 .sheet input:focus {
   outline: none;
-  border-bottom-color: #000;
+  border-color: #000;
 }
 .sheet p {
   min-height: 3em;
@@ -1309,44 +1451,66 @@ dialog::backdrop {
 .toast-line {
   position: fixed;
   z-index: 4;
-  inset: auto 0 calc(var(--tabs) + 14px);
+  inset: auto 0 calc(var(--tabs) - 4px);
   display: grid;
   justify-items: center;
   padding: 0 14px;
   pointer-events: none;
 }
 .toast {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 14px;
-  max-width: 100%;
-  padding-right: 20px;
-  border-radius: 16px;
-  background: #fff;
+  gap: 12px;
+  max-width: min(100%, 520px);
+  padding: 7px;
+  border-radius: 33px;
   color: #000;
-  box-shadow: 0 0 0 3px #000, 0 10px 30px rgb(0 0 0 / 0.35);
+  font-weight: 700;
   line-height: 1.3;
   pointer-events: auto;
   animation: ring-ring 420ms ease-out;
 }
+.toast .glass {
+  --tint: rgb(255 255 255 / 0.66);
+}
+.toast > :not(.glass, .glass-filter) {
+  position: relative;
+}
 .toast-snail {
   flex: none;
-  align-self: stretch;
   display: grid;
   place-items: center;
-  padding: 8px 10px;
-  border-radius: 16px 0 0 16px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
   background: #000;
 }
 .toast-snail svg {
-  width: 50px;
+  width: 40px;
 }
 .toast p {
-  padding: 12px 0;
+  flex: 1;
 }
-.toast .link {
-  color: var(--red);
-  text-align: left;
+.toast p:last-child {
+  padding-right: 18px;
+}
+.toast .button {
+  flex: none;
+  max-width: 50%;
+  min-height: 44px;
+  padding: 6px 17px;
+  font-size: 15px;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+@media (max-width: 359px) {
+  .toast-snail {
+    display: none;
+  }
+  .toast p {
+    padding-left: 12px;
+  }
 }
 @keyframes ring-ring {
   0% { translate: 0 30px; opacity: 0; }

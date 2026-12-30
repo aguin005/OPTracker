@@ -57,7 +57,8 @@ when you've seen every episode and filled the bookshelf.
 - **A Den Den Mushi** in a straw hat that calls with messages.
 - **Links and the back button.** Every arc has its own address, like `#wano`.
 - **Backups.** Export your progress to a file, and import it on another device.
-- **Keyboard and Reduce Motion support.** Arrow keys move around the episodes, and with Reduce Motion on, nothing moves.
+- **Keyboard and accessibility support.** Arrow keys move around the episodes. With Reduce Motion on, nothing moves, and
+  with Reduce Transparency or Increase Contrast on, the glass turns solid where the browser passes the setting on.
 
 <p align="center">
   <img src="docs/screenshots/desktop-books.png" width="820" alt="Books on a computer: twelve small shelves, with 22 of 38 omnibus volumes filled in">
@@ -102,6 +103,8 @@ device, then **Import backup** in the same place to load it there.
 
 ## What's new
 
+- **Liquid glass.** The tabs float over the page on a bar of glass, with a drop of yellow that flows to the view you
+  open. Tap a tab or drag the drop. Buttons, messages and dialogs are glass too.
 - **Twelve seas.** Your next episode now sits on the sea of its arc, with that arc's island on the horizon. Open an arc
   in Episodes and you're there.
 - **A flag that moves like cloth,** with folds, a stitched hem, and an entrance when you open the app.
@@ -155,7 +158,7 @@ any static host, not only GitHub Pages.
 In `frontend`, run `npm test`, which builds the app if the sources have changed and runs every suite at once; it needs
 Playwright and its Chromium, from the project or installed globally. `node tests/run.mjs books` runs only the suites
 whose file name contains that word. The suites cover marking episodes, the episode grid, books and your flag, views
-and links and offline use, setting your place, backups and saved data, touch on a phone, and the twelve seas.
+and links and offline use, setting your place, backups and saved data, touch on a phone, the twelve seas, and whether the words on glass are readable.
 
 ### How it's built
 
@@ -169,6 +172,8 @@ React and Vite, with plain CSS, under `frontend/`.
   it, the twelve islands, the Den Den Mushi and the icons. There are no image files to load.
 - `src/index.css` starts with the colors and what each one is for. The colors of each arc's sky, sea and island are under
   "Twelve seas".
+- `src/components/Glass.jsx` is the pane of glass behind the tabs and messages. Chrome and Edge bend what's behind its rim,
+  and other browsers show it frosted.
 - `public/sw.js` is the service worker that keeps the app working offline.
 
 The fonts are Sansita and LINE Seed JP, both under the SIL Open Font License. See `frontend/src/fonts/LICENSES.txt`.
