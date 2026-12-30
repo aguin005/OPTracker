@@ -1,20 +1,31 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { JollyShape } from "../art/JollyRoger";
 import { Berry } from "../art/marks";
 import { TOTAL_EPISODES, arcOf, count } from "../data";
 import { useGlide } from "../hooks";
+import Cloth from "./Cloth";
 import Ring from "./Ring";
-import Waves from "./Waves";
+import Scenery from "./Scenery";
+
+// How long the entrance takes, a little over its last step in index.css.
+const ARRIVAL_MS = 1300;
 
 // The first screen, and on a computer the left half of every screen: Luffy's
-// flag flying at the top, the ring of episodes around its skull, and your next
-// episode below.
+// flag flying over the sea of the arc you're in, the ring of episodes around
+// its skull, and your next episode on the water. Move the marker to another arc
+// and the sea and the island change with it.
 export default function Hero({ seen, next, place, rank, bounty, complete, onMark, onOpenArc, onPlace, onOpen }) {
   const [dragged, setDragged] = useState(null); // where a held marker is, or null
   const [laughs, setLaughs] = useState(0);
+  const [arriving, setArriving] = useState(true); // the entrance, once per visit
   const shownBounty = useGlide(bounty, { duration: 700 });
   const spot = dragged ?? place;
   const { arc, episode, allClear } = next;
+
+  useEffect(() => {
+    const timer = setTimeout(() => setArriving(false), ARRIVAL_MS);
+    return () => clearTimeout(timer);
+  }, []);
 
   function mark() {
     setLaughs(laughs + 1);
@@ -23,15 +34,17 @@ export default function Hero({ seen, next, place, rank, bounty, complete, onMark
 
   let numeral = episode ?? TOTAL_EPISODES;
   let label = allClear ? "Caught up with" : "Next episode";
+  let there = arc;
   let where = arc.short;
   if (spot !== null) {
     numeral = spot;
     label = "Watched up to";
-    where = arcOf(spot)?.short ?? "The very start";
+    there = arcOf(Math.max(spot, 1));
+    where = spot ? there.short : "The very start";
   }
 
   return (
-    <header className="hero">
+    <header className={`hero ${arriving ? "hero-arriving" : ""}`} data-arc={there.id}>
       <div className="hero-flag">
         <h1 className="name">One Piece Tracker</h1>
         <svg className="scene" viewBox="-20 0 640 540" aria-hidden="true">
@@ -48,8 +61,10 @@ export default function Hero({ seen, next, place, rank, bounty, complete, onMark
             }}
           />
         </svg>
-        <Waves />
+        <Cloth />
       </div>
+
+      <Scenery arcId={there.id} />
 
       <div className="deck">
         <div className="up-next" style={{ "--digits": Math.max(3, String(numeral).length) }}>
@@ -75,7 +90,7 @@ export default function Hero({ seen, next, place, rank, bounty, complete, onMark
             <span>{rank.title}</span>
             <b><Berry />{count(Math.round(shownBounty / 100000) * 100000)}</b>
           </button>
-          <button type="button" className="link" onClick={() => onPlace(null)}>Set your place</button>
+          <button type="button" className="button" onClick={() => onPlace(null)}>Set your place</button>
         </div>
       </div>
     </header>

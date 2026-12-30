@@ -3,13 +3,14 @@ import JollyRoger from "../art/JollyRoger";
 import { ARCS, volumesIn } from "../data";
 import Bar from "./Bar";
 import EpisodeGrid from "./EpisodeGrid";
+import Scenery from "./Scenery";
 
 function Arc({ arc, seen, upNext, open, onToggle, onSet, onSetAll, onOpenBooks }) {
   const cleared = seen.length >= arc.episodes;
   const [first, last] = arc.omnibus;
   const [from, to] = volumesIn(first, last);
   return (
-    <section id={`arc-${arc.id}`} className={`arc ${open ? "arc-open" : ""}`}>
+    <section id={`arc-${arc.id}`} className={`arc ${open ? "arc-open" : ""}`} data-arc={arc.id}>
       <h3>
         <button type="button" className="arc-row" aria-expanded={open} onClick={onToggle}>
           <Bar fill={seen.length / arc.episodes}>
@@ -19,6 +20,7 @@ function Arc({ arc, seen, upNext, open, onToggle, onSet, onSetAll, onOpenBooks }
           </Bar>
         </button>
       </h3>
+      {open && <Scenery arcId={arc.id} />}
       {open && (
         <div className="arc-log">
           <p className="arc-tagline">{arc.tagline}.{arc.current ? " Still airing." : ""}</p>
@@ -36,7 +38,7 @@ function Arc({ arc, seen, upNext, open, onToggle, onSet, onSetAll, onOpenBooks }
 }
 
 // The twelve arcs as twelve bones that grow as you watch, each under its own
-// flag. One is open at a time, showing its episodes.
+// flag. One is open at a time, showing its island and its episodes at sea.
 export default function Episodes({ seen, next, openArc, jump, onOpenArc, onSet, onSetAll, onOpenBooks }) {
   const list = useRef(null);
   const tapped = useRef(null);

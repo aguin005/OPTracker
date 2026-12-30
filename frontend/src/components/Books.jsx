@@ -4,7 +4,8 @@ import { usePaint } from "../hooks";
 
 // The 38 omnibus volumes, standing on the shelf by arc, each under that arc's
 // flag. They're labelled like the real covers, with the three manga volumes
-// inside: 1-2-3, then 4-5-6. An empty slot waits for each one you don't have.
+// inside, 1-2-3 then 4-5-6, on a paper band in the colour of the arc's sea. An
+// empty slot waits for each one you don't have.
 export default function Books({ owned, onSet }) {
   const onShelf = new Set(owned);
   const { ref, handlers, onKeyClick } = usePaint((n) => onShelf.has(n), onSet);
@@ -15,7 +16,7 @@ export default function Books({ owned, onSet }) {
         const [first, last] = arc.omnibus;
         const [from, to] = volumesIn(first, last);
         return (
-          <section key={arc.id} className="shelf" aria-labelledby={`shelf-${arc.id}`}>
+          <section key={arc.id} className="shelf" data-arc={arc.id} aria-labelledby={`shelf-${arc.id}`}>
             <div className="shelf-books">
               {range(first, last).map((n) => {
                 const [a, b] = volumesIn(n);

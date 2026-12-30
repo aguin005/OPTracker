@@ -1,7 +1,10 @@
 /* The colours of Luffy's flag, and each one has a job. Black is the flag and
    every inked outline. Straw yellow is what you've watched, pale straw is what's
    still ahead, and the red of the hat band is the one button that moves you
-   forward. Everything else is white, like the page Oda drew it on. */
+   forward. Everything else is white, like the page Oda drew it on.
+
+   The one thing that changes is the sea. The flag always flies over the arc
+   you're in, and each arc brings its own colours (see "Twelve seas"). */
 
 @font-face {
   font-family: "Sansita";
@@ -26,13 +29,25 @@
   --straw: #ffcb2e;
   --pale: #fff3cd;
   --red: #dc1f2a;
-  --deep: #a9131c;
+  --dark-red: #a9131c;
   --soft: #5f5745;
   --title: "Sansita", Georgia, serif;
   --text: "LINE Seed", system-ui, sans-serif;
   --side: 20px;
-  --tabs: calc(64px + env(safe-area-inset-bottom));
+  /* The bar of tabs floats this far up, and takes this much room in all. */
+  --tabs-up: max(10px, env(safe-area-inset-bottom) - 8px);
+  --tabs: calc(72px + var(--tabs-up));
 }
+
+/* Registered, so that they can move gradually: sailing from one sea to the next
+   is a fade, and the drop on the tabs flows. */
+@property --sky { syntax: "<color>"; inherits: true; initial-value: #38aef0; }
+@property --glow { syntax: "<color>"; inherits: true; initial-value: #dcf5ff; }
+@property --sea { syntax: "<color>"; inherits: true; initial-value: #0b6cbd; }
+@property --from { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --to { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --tint { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --deep { syntax: "<color>"; inherits: true; initial-value: #064a8c; }
 
 *,
 *::before,
@@ -98,31 +113,93 @@ button {
   user-select: none;
 }
 
+/* ---------- Liquid glass ---------- */
+
+/* Everything that's drawn is ink. Everything you press, and everything that
+   floats over the page, is glass: see-through, frosted at the back, with a
+   shadow underneath and a bright rim where the light catches it.
+
+   `--tint` is the colour in the glass. It's always strong enough for the words
+   on it to be readable over anything that can pass behind it. */
+.glass,
+.button,
+.sheet {
+  --tint: rgb(255 255 255 / 0.58);
+  background: var(--tint);
+  box-shadow:
+    inset 0 0 10px rgb(255 255 255 / 0.35),
+    0 0 0 0.5px rgb(0 0 0 / 0.16),
+    0 8px 24px rgb(0 0 0 / 0.2);
+  /* Older versions of Safari need the prefix, and can't read variables here. */
+  -webkit-backdrop-filter: blur(9px) saturate(1.8);
+  backdrop-filter: blur(9px) saturate(1.8);
+}
+/* The rim is a gradient with its middle cut out. */
+@supports (mask-composite: exclude) {
+  .glass::after,
+  .button::after,
+  .sheet::after,
+  .tabs-drop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1.5px;
+    border-radius: inherit;
+    background: linear-gradient(150deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.25) 34%, rgb(255 255 255 / 0.12) 62%, rgb(255 255 255 / 0.75));
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+}
+.glass {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.glass-bends {
+  backdrop-filter: blur(5px) var(--bend) saturate(1.8);
+}
+.glass-filter {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass,
+  .button:not(.button-red),
+  .sheet {
+    --tint: #fff !important;
+    color: #000;
+  }
+  .button-red {
+    --tint: var(--dark-red) !important;
+  }
+}
+
 /* ---------- Buttons ---------- */
 
 .button {
-  min-height: 48px;
-  padding: 0 20px;
-  border-radius: 14px;
-  background: var(--pale);
+  position: relative;
+  min-height: 50px;
+  padding: 0 22px;
+  border-radius: 29px;
   color: #000;
   font-weight: 700;
   text-align: center;
+  transition: scale 260ms cubic-bezier(0.3, 1.7, 0.5, 1), --tint 160ms;
 }
 .button:active:not(:disabled) {
-  transform: scale(0.97);
+  scale: 0.95;
 }
 .button:disabled {
-  opacity: 0.4;
+  opacity: 0.45;
   cursor: default;
 }
 .button-red {
-  background: var(--red);
+  --tint: rgb(214 22 36 / 0.92);
   color: #fff;
 }
 .button-quiet {
-  background: none;
-  color: var(--red);
+  color: var(--dark-red);
 }
 
 .link {
@@ -135,10 +212,10 @@ button {
 
 @media (hover: hover) {
   .button:hover:not(:disabled) {
-    background: var(--straw);
+    --tint: rgb(255 203 46 / 0.9);
   }
   .button-red:hover:not(:disabled) {
-    background: var(--deep);
+    --tint: rgb(169 19 28 / 0.94);
   }
 }
 
@@ -185,89 +262,229 @@ button {
     grid-column: 1;
     grid-row: 2 / 4;
   }
-  .tabs {
-    grid-column: 2;
-    grid-row: 2;
-  }
+  /* The tabs share the right side with the page, which scrolls under them. */
+  .tabs,
   .panel {
     grid-column: 2;
-    grid-row: 3;
+    grid-row: 2 / 4;
   }
 }
 
 /* ---------- Tabs ---------- */
 
 .tabs {
+  --count: 4;
+  --slot: var(--at);
   z-index: 3;
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  border-radius: 31px;
+  color: #000;
 }
 .tab {
   position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  touch-action: pan-y;
+}
+.tab:focus-visible {
+  border-radius: 27px;
+  outline-color: currentcolor;
+  outline-offset: -6px;
+}
+/* Where the drop's two ends are, from 0 at the left of the bar to 1 at the
+   right. The front end sets off first and the back end catches up, so the drop
+   stretches on the way like something liquid. */
+.tabs {
+  --from: calc(var(--slot) / var(--count));
+  --to: calc((var(--slot) + 1) / var(--count));
+  --front: 300ms cubic-bezier(0.25, 1.1, 0.4, 1);
+  --back: 460ms cubic-bezier(0.5, 0, 0.15, 1.1);
+}
+.tabs[data-going="right"] {
+  transition: --to var(--front), --from var(--back);
+}
+.tabs[data-going="left"] {
+  transition: --from var(--front), --to var(--back);
+}
+.tabs-held {
+  transition: none !important;
+}
+.tabs-drop {
+  position: absolute;
+  inset-block: 5px;
+  left: calc(5px + var(--from) * (100% - 10px));
+  right: calc(5px + (1 - var(--to)) * (100% - 10px));
+  border-radius: 26px;
+  background: radial-gradient(120% 90% at 50% 0, #ffec9e, var(--straw) 60%);
+  box-shadow: inset 0 -5px 10px rgb(255 164 0 / 0.4), 0 2px 8px rgb(0 0 0 / 0.22);
+  transition: scale 260ms ease-out;
+  pointer-events: none;
+}
+.tabs-held .tabs-drop {
+  scale: 1.06 1.2;
+}
+.tabs-inside {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid: inherit;
+  color: #000;
+  clip-path: inset(0 calc(5px + (1 - var(--to)) * (100% - 10px)) 0 calc(5px + var(--from) * (100% - 10px)) round 26px);
+  pointer-events: none;
 }
 
 @media (max-width: 899px) {
   .tabs {
     position: fixed;
-    inset: auto 0 0;
-    height: var(--tabs);
-    padding: 0 max(8px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px, env(safe-area-inset-left));
-    justify-content: center;
-    background: #000;
-    color: #fff;
+    bottom: var(--tabs-up);
+    left: 50%;
+    width: min(440px, 100% - 28px);
+    height: 62px;
+    translate: -50% 0;
   }
   .tab {
-    flex: 1;
-    max-width: 140px;
-    display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: 3px;
-    color: #b9b4a6;
-    font-size: 12px;
+    gap: 2px;
+    font-size: 11.5px;
+    line-height: 1.3;
     font-weight: 700;
   }
-  .tab:focus-visible {
-    outline-color: #fff;
-    outline-offset: -4px;
-  }
   .tab .icon {
-    width: 26px;
-    height: 26px;
+    width: 25px;
+    height: 25px;
   }
-  .tab[data-here] {
-    color: var(--straw);
+  /* On the first screen it's always the sea behind the tabs, so there the
+     glass can be clear. Sky Island's sea is white, which needs black words. */
+  .app[data-view="home"] .tabs {
+    color: #fff;
+  }
+  .app[data-view="home"] .tabs .glass {
+    --tint: rgb(0 0 0 / 0.14);
+  }
+  .app[data-view="home"]:has(.hero[data-arc="skypiea"]) .tabs {
+    color: #000;
+  }
+  .app[data-view="home"] .tabs .glass-bends {
+    backdrop-filter: blur(2px) var(--bend) saturate(1.6);
   }
 }
 
 @media (min-width: 900px) {
   .tabs {
+    --count: 3;
+    --slot: max(0, var(--at) - 1);
     position: sticky;
-    top: 0;
-    gap: 28px;
-    padding: 22px var(--side) 0;
-    background: #fff;
-    font: 900 28px/1.1 var(--title);
+    top: 18px;
+    align-self: start;
+    justify-self: start;
+    height: 58px;
+    margin: 18px 0 0 calc(var(--side) - 10px);
+    font: 900 23px/1 var(--title);
   }
   .tab-home,
   .tab .icon {
     display: none;
   }
   .tab {
-    padding: 4px 0 14px;
-    color: #857c66;
+    padding: 0 28px 2px;
+    text-align: center;
   }
-  .tab:hover,
-  .tab[aria-current] {
-    color: #000;
+  .panel {
+    padding-top: 78px;
   }
-  .tab[aria-current]::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 5px;
-    height: 6px;
-    border-radius: 3px;
-    background: var(--straw);
-  }
+}
+
+/* ---------- Twelve seas ---------- */
+
+/* Every arc has its own weather. `--sky` fades to `--glow` at the horizon, the
+   island stands there in `--far`, `--near` and `--lit`, and `--sea` runs down to
+   `--deep` with `--on-sea` for the words on it. Black, white, straw and red stay
+   the same everywhere. */
+[data-arc] { --lit: #fff6d6; --on-sea: #fff; }
+[data-arc="east-blue"] { --sky: #38aef0; --glow: #dcf5ff; --far: #86cdf0; --near: #1d8a60; --sea: #0b6cbd; --deep: #064a8c; }
+[data-arc="alabasta"] { --sky: #f59f31; --glow: #ffeab5; --far: #eeb65e; --near: #c56a26; --sea: #a44d1a; --deep: #74320f; }
+[data-arc="skypiea"] { --sky: #41a9f0; --glow: #c9ecff; --far: #9ad5f7; --near: #3f9f6b; --lit: #fff; --sea: #fff; --deep: #cbe9fb; --on-sea: #000; --band: #cbe9fb; }
+[data-arc="water7"] { --sky: #6fd0cb; --glow: #effffa; --far: #8ccfca; --near: #35868d; --sea: #08707c; --deep: #054a57; }
+[data-arc="thriller-bark"] { --sky: #2a1c47; --glow: #a37fc0; --far: #6d5194; --near: #1b112f; --lit: #ffe9a6; --sea: #39245c; --deep: #1c1030; }
+[data-arc="summit-war"] { --sky: #dd4a26; --glow: #ffd391; --far: #d8764f; --near: #4b2430; --sea: #2a3a5e; --deep: #16203a; }
+[data-arc="fishman-island"] { --sky: #04607f; --glow: #4fd0d3; --far: #8be6e2; --near: #d44c76; --sea: #06597a; --deep: #033a54; }
+[data-arc="dressrosa"] { --sky: #ff86a2; --glow: #ffe9b8; --far: #f3a276; --near: #c04a4a; --sea: #961c5a; --deep: #63103c; }
+[data-arc="whole-cake"] { --sky: #93e4ca; --glow: #fff3f8; --far: #f8bcd4; --near: #e96a9f; --sea: #683722; --deep: #42200e; }
+[data-arc="wano"] { --sky: #f093ab; --glow: #fff0dc; --far: #b99ac6; --near: #382e60; --lit: #fff; --sea: #1c3d88; --deep: #0f2458; }
+[data-arc="egghead"] { --sky: #5fe6e2; --glow: #f4fff8; --far: #b6ece6; --near: #f08a24; --lit: #fff; --sea: #2046e0; --deep: #132ea3; }
+[data-arc="elbaf"] { --sky: #7ccbf5; --glow: #f8ffd8; --far: #8cc987; --near: #a8622c; --sea: #1b683a; --deep: #0e4324; }
+
+/* Screentone, the dots manga is shaded with. They grow row by row until they
+   run together, and take the colour of whatever they're put on. */
+.deck::before,
+.arc-log::before,
+.triumph-words::before,
+.bounty::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 132px;
+  background: var(--deep);
+  mask: url("./art/tone.svg") repeat-x 0 100%;
+  pointer-events: none;
+}
+
+/* ---------- The sea and its island ---------- */
+
+.scenery {
+  position: relative;
+  flex: none;
+  height: clamp(88px, 15dvh, 160px);
+  overflow: hidden;
+  background: linear-gradient(var(--sky), var(--glow) 82%);
+}
+.hero,
+.scenery {
+  transition: --sky 600ms, --glow 600ms, --sea 600ms, --deep 600ms;
+}
+.island {
+  position: absolute;
+  left: 0;
+  bottom: 13px;
+  width: 100%;
+  height: 100%;
+  max-height: 118px;
+  overflow: visible;
+  animation: surface 700ms cubic-bezier(0.2, 1, 0.3, 1);
+}
+@keyframes surface {
+  from { transform: translateY(105%); }
+}
+/* Under a flag, the island keeps clear of the hem. */
+.hero .island,
+.triumph .island {
+  height: calc(100% - 46px);
+}
+.far { fill: var(--far); }
+.near { fill: var(--near); }
+.near-line { fill: none; stroke: var(--near); stroke-width: 7; stroke-linecap: round; }
+.lit { fill: var(--lit); }
+.crests {
+  position: absolute;
+  left: 50%;
+  bottom: -14px;
+  width: 1800px;
+  height: 40px;
+  translate: -50% 0;
+}
+.crest-back {
+  fill: var(--band, color-mix(in oklab, var(--sea) 80%, #fff));
+  animation: drift 9s ease-in-out infinite alternate;
+}
+.crest-front {
+  fill: var(--sea);
+  animation: drift 7s ease-in-out infinite alternate-reverse;
+}
+@keyframes drift {
+  from { transform: translateX(-34px); }
+  to { transform: translateX(34px); }
 }
 
 /* ---------- The flag ---------- */
@@ -276,11 +493,11 @@ button {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  padding-bottom: var(--tabs);
-  background: #fff;
+  background: var(--deep);
 }
 .hero-flag {
   position: relative;
+  z-index: 1;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -293,15 +510,41 @@ button {
   font: 900 20px/1.1 var(--title);
 }
 .scene {
-  /* Whatever height the name, the controls and the tab bar leave over. */
-  width: clamp(190px, (100dvh - 420px) * 1.185, min(100%, 620px));
+  /* Whatever height the name, the sea, the controls and the tab bar leave. */
+  width: clamp(150px, (85dvh - 376px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 1.185, min(100%, 620px));
   margin: auto;
   aspect-ratio: 640 / 540;
   overflow: visible;
 }
 
-/* The loose end of the cloth, hanging over whatever comes below it. */
-.waves {
+/* Light and shade passing over the cloth. White shows on the black, and black
+   shows on the bones, so the skull creases along with the flag it's sewn on. */
+.folds {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mask: linear-gradient(#000 calc(100% - 70px), transparent);
+  pointer-events: none;
+}
+.folds::before {
+  content: "";
+  position: absolute;
+  inset: 0 -420px 0 0;
+  background:
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.028) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.028) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(104deg,
+      transparent 0, rgb(255 255 255 / 0.15) 58px, transparent 104px,
+      rgb(0 0 0 / 0.16) 150px, transparent 204px,
+      rgb(255 255 255 / 0.09) 262px, transparent 300px,
+      rgb(0 0 0 / 0.1) 350px, transparent 407.500px);
+  animation: billow 14s linear infinite;
+}
+/* One repeat of the slanted folds, measured along the flag. */
+@keyframes billow {
+  from { transform: translateX(-420px); }
+}
+.hem {
   position: absolute;
   z-index: 1;
   top: calc(100% - 1px);
@@ -311,11 +554,66 @@ button {
   overflow: hidden;
   pointer-events: none;
 }
-.waves path {
+.hem path {
   animation: wave 7s linear infinite;
+}
+.hem .hem-back {
+  fill: #4b4b4b;
+  animation-duration: 9s;
+}
+.hem .hem-seam {
+  fill: none;
+  stroke: #6a6a6a;
+  stroke-width: 2.5;
+  stroke-dasharray: 11 8;
 }
 @keyframes wave {
   to { transform: translateX(320px); }
+}
+
+/* The entrance, once per visit: the flag drops, the bones cross, the skull
+   pops, the hat lands on it, and your next episode comes down on the water. */
+.hero-arriving {
+  background: var(--sky);
+}
+.hero-arriving .hero-flag {
+  animation: unfurl 620ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.hero-arriving .part-bones,
+.hero-arriving .part-skull {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.hero-arriving .hero-flag .scene > g:first-child .part-bones {
+  animation: cross 460ms 300ms cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+}
+.hero-arriving .hero-flag .scene > g:first-child .part-skull {
+  animation: pop 380ms 470ms cubic-bezier(0.3, 1.7, 0.5, 1) backwards;
+}
+.hero-arriving .hero-flag .scene > g:first-child .part-hat {
+  animation: hat-lands 480ms 640ms cubic-bezier(0.5, 0, 0.6, 1.4) backwards;
+}
+.hero-arriving .island {
+  animation-delay: 380ms;
+  animation-fill-mode: backwards;
+}
+.hero-arriving .numeral {
+  animation: slam 380ms 520ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+@keyframes unfurl {
+  from { transform: translateY(-104%); }
+}
+@keyframes cross {
+  from { transform: rotate(-70deg) scale(0); }
+}
+@keyframes pop {
+  from { transform: scale(0); }
+}
+@keyframes hat-lands {
+  from { transform: translateY(-420px) rotate(-14deg); }
+}
+@keyframes slam {
+  from { transform: scale(1.9); opacity: 0; }
 }
 
 .jaw-laughing {
@@ -337,19 +635,31 @@ button {
 /* ---------- Your next episode ---------- */
 
 .deck {
+  position: relative;
   flex: none;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  width: 100%;
-  max-width: 600px;
-  margin: 0 auto;
-  padding: 50px var(--side) 14px;
+  /* The sea runs on under the tabs. */
+  padding: 8px max(var(--side), (100% - 560px) / 2) var(--tabs);
+  background: var(--sea);
+  color: var(--on-sea);
+}
+.deck > * {
+  position: relative;
+}
+.deck :focus-visible {
+  outline-color: var(--on-sea);
 }
 .deck .button-red {
   width: 100%;
   min-height: 58px;
   font-size: 18px;
+}
+/* On the water the glass is clear, with only enough colour for the words. */
+.deck .button:not(.button-red),
+.arc-log .button {
+  --tint: rgb(255 255 255 / 0.5);
 }
 .up-next {
   display: flex;
@@ -363,7 +673,10 @@ button {
 .numeral {
   /* As big as fits beside the arc's name, whether it's 3 digits or 4. */
   font: 900 min(var(--largest), (100cqw - 152px) / var(--digits) / 0.62) / 0.8 var(--title);
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
+  color: #fff;
+  -webkit-text-stroke: 0.11em #000;
+  paint-order: stroke fill;
 }
 .numeral > span {
   display: block;
@@ -376,21 +689,31 @@ button {
   from { transform: translateY(-22px) scale(0.9); opacity: 0; }
 }
 .up-next-where {
-  color: var(--soft);
   font-size: 15px;
   line-height: 1.3;
 }
 .up-next-where b {
   display: block;
-  color: #000;
   font: 900 24px/1.1 var(--title);
+}
+.deck-foot .button {
+  min-height: 44px;
 }
 .deck-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 8px;
   font-size: 15px;
+  white-space: nowrap;
+}
+@media (max-width: 359px) {
+  .deck-foot {
+    font-size: 13.5px;
+  }
+  .deck-foot .button {
+    padding: 0 14px;
+  }
 }
 .rank-link {
   padding: 4px 0;
@@ -398,7 +721,6 @@ button {
 }
 .rank-link span {
   display: block;
-  color: var(--soft);
 }
 .berry {
   display: inline-block;
@@ -461,11 +783,13 @@ button {
     font-size: 22px;
   }
   .scene {
-    width: clamp(230px, (100dvh - 400px) * 1.185, min(96%, 700px));
+    width: clamp(190px, (83dvh - 348px) * 1.185, min(96%, 700px));
+  }
+  .hero .scenery {
+    height: clamp(100px, 17dvh, 184px);
   }
   .deck {
-    max-width: none;
-    padding-bottom: 26px;
+    padding: 8px var(--side) 26px;
   }
   .up-next {
     --largest: clamp(88px, 15dvh, 136px);
@@ -475,21 +799,36 @@ button {
 /* A phone on its side: the flag on the left, the controls on the right. */
 @media (max-width: 899px) and (max-height: 500px) and (orientation: landscape) {
   .hero {
-    flex-direction: row;
+    display: grid;
+    grid-template: auto 1fr / 1fr 1fr;
   }
-  .hero-flag,
-  .deck {
-    flex: 1 1 0;
+  .hero-flag {
+    grid-row: 1 / 3;
+    padding-bottom: var(--tabs);
+  }
+  /* The tabs lie half on the flag here, so they need the frosted glass. */
+  .app[data-view="home"] .tabs {
+    color: #000;
+  }
+  .app[data-view="home"] .tabs .glass {
+    --tint: rgb(255 255 255 / 0.58);
   }
   .scene {
-    width: min(100%, (100dvh - 110px) * 1.185);
+    width: min(100%, (100dvh - 132px) * 1.185);
   }
-  .hero .waves {
+  .hero .hem {
     display: none;
+  }
+  .hero .scenery {
+    height: 58px;
+  }
+  .hero .island {
+    height: calc(100% - 18px);
   }
   .deck {
     justify-content: center;
-    padding-block: 12px;
+    gap: 10px;
+    padding-block: 6px var(--tabs);
     padding-right: max(var(--side), env(safe-area-inset-right));
   }
 }
@@ -514,6 +853,10 @@ button {
     background: #000;
     color: #fff;
   }
+  .head > :not(.hem, .folds) {
+    position: relative;
+    z-index: 1;
+  }
   .head h2 {
     margin-bottom: 8px;
     font-size: 44px;
@@ -535,7 +878,8 @@ button {
     overflow: hidden;
     clip-path: inset(50%);
   }
-  .head .waves {
+  .head .hem,
+  .head .folds {
     display: none;
   }
 }
@@ -554,7 +898,7 @@ button {
   min-height: 72px;
   padding: 8px var(--side);
   overflow: hidden;
-  background: var(--pale);
+  background: color-mix(in srgb, var(--glow) 60%, #fff);
 }
 .bar > :not(.bar-fill) {
   position: relative;
@@ -619,9 +963,22 @@ button {
   }
 }
 
+/* An open arc is its sea, with its island on the horizon and the episodes
+   you've watched floating on it. */
+.arc-open .scenery {
+  height: 132px;
+}
 .arc-log {
-  max-width: 820px;
-  padding: 20px var(--side) 30px;
+  position: relative;
+  padding: 10px max(var(--side), 100% - 820px) 40px var(--side);
+  background: var(--sea);
+  color: var(--on-sea);
+}
+.arc-log > * {
+  position: relative;
+}
+.arc-log :focus-visible {
+  outline-color: var(--on-sea);
 }
 .arc-tagline {
   margin-bottom: 14px;
@@ -680,6 +1037,7 @@ button {
 }
 .episode[aria-pressed="true"] > span {
   z-index: 1;
+  color: #000;
 }
 .episode:focus-visible {
   z-index: 2;
@@ -695,7 +1053,6 @@ button {
 }
 .episode-next > span {
   top: 15px;
-  color: var(--red);
 }
 @media (hover: hover) {
   .episode[aria-pressed="false"]:hover::before {
@@ -703,7 +1060,7 @@ button {
     position: absolute;
     inset: 5px 2px;
     border-radius: 10px;
-    background: var(--pale);
+    background: color-mix(in srgb, var(--on-sea) 18%, transparent);
   }
 }
 
@@ -717,7 +1074,7 @@ button {
 
 @media (min-width: 900px) {
   .arc {
-    scroll-margin-top: 72px;
+    scroll-margin-top: 88px;
   }
   .episodes {
     --knob: 9px;
@@ -773,16 +1130,22 @@ button {
   display: grid;
   align-content: end;
   justify-items: center;
-  gap: 6px;
-  padding: 0 0 8px;
+  gap: 5px;
   border-radius: inherit;
   color: var(--soft);
 }
 /* As big as fits across the cover, from 1-2-3 up to 112-113-114, in a line of
    one height so the flags stay level. */
 .book-label {
+  width: 100%;
+  padding: 3px 0 5px;
   font: 900 min(24px, (100cqw - 8px) / (var(--digits) * 0.62 + 0.8)) / 24px var(--title);
+  text-align: center;
   white-space: nowrap;
+}
+.book[aria-pressed="true"] .book-label {
+  background: var(--band, var(--sea));
+  color: var(--on-sea);
 }
 .book .emblem {
   width: 88%;
@@ -791,8 +1154,8 @@ button {
   opacity: 0;
 }
 .book[aria-pressed="true"] .book-cover {
+  overflow: hidden;
   background: #000;
-  color: #fff;
   animation: shelve 320ms cubic-bezier(0.3, 1.3, 0.5, 1);
 }
 .book[aria-pressed="true"] .emblem {
@@ -893,8 +1256,13 @@ button {
 /* ---------- Your bounty and your backup ---------- */
 
 .bounty {
+  --deep: #ffb800;
+  position: relative;
   padding: 28px var(--side) 30px;
   background: var(--straw);
+}
+.bounty > * {
+  position: relative;
 }
 .bounty p {
   max-width: 640px;
@@ -911,6 +1279,10 @@ button {
 }
 .saved h3 {
   margin-bottom: 8px;
+}
+/* On white paper, glass needs a little colour of its own to show up. */
+.saved .button {
+  --tint: rgb(255 203 46 / 0.22);
 }
 .saved-tools {
   display: flex;
@@ -936,14 +1308,14 @@ dialog {
   color: inherit;
 }
 dialog::backdrop {
-  background: rgb(0 0 0 / 0.6);
+  background: rgb(0 0 0 / 0.38);
 }
 
 .sheet {
   width: min(440px, 100vw - 32px);
-  padding: 26px 24px 24px;
-  border-radius: 20px;
-  background: #fff;
+  padding: 28px 24px 24px;
+  --tint: rgb(255 255 255 / 0.74);
+  border-radius: 34px;
 }
 .sheet h2 {
   margin-bottom: 14px;
@@ -953,16 +1325,15 @@ dialog::backdrop {
   width: 100%;
   margin-bottom: 12px;
   padding: 10px 14px 6px;
-  border: 0;
-  border-bottom: 5px solid var(--straw);
-  border-radius: 0;
-  background: var(--pale);
+  border: 3px solid transparent;
+  border-radius: 20px;
+  background: rgb(255 255 255 / 0.7);
   color: #000;
   font: 900 60px/1 var(--title);
 }
 .sheet input:focus {
   outline: none;
-  border-bottom-color: #000;
+  border-color: #000;
 }
 .sheet p {
   min-height: 3em;
@@ -984,7 +1355,7 @@ dialog::backdrop {
   height: 100%;
   max-height: none;
   overflow: hidden auto;
-  background: var(--straw);
+  background: #000;
 }
 .triumph[open] {
   display: flex;
@@ -992,6 +1363,7 @@ dialog::backdrop {
 }
 .triumph-flag {
   position: relative;
+  z-index: 1;
   flex: 1;
   display: grid;
   place-items: center;
@@ -1004,18 +1376,42 @@ dialog::backdrop {
   from { transform: translateY(-104%); }
 }
 .triumph-flag > svg:first-child {
-  width: min(86vw, 50dvh);
+  position: relative;
+  z-index: 1;
+  width: min(80vw, 44dvh);
   aspect-ratio: 1;
 }
-.triumph .waves {
-  height: 56px;
+/* Speed lines, the way manga says that something big just happened. */
+.triumph-flag::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-conic-gradient(from 3deg at 50% 50%,
+    #fff 0 0.7deg, transparent 0.9deg 5deg, #fff 5.2deg 6.4deg, transparent 6.6deg 9deg,
+    #fff 9.2deg 9.5deg, transparent 9.7deg 16deg, #fff 16.2deg 17.1deg, transparent 17.300deg 24deg);
+  mask:
+    radial-gradient(circle at 50% 50%, transparent min(44vw, 27dvh), #000 min(110vw, 90dvh)),
+    linear-gradient(#000 calc(100% - 90px), transparent);
+  mask-composite: intersect;
+}
+.triumph .scenery {
+  height: clamp(96px, 17dvh, 170px);
 }
 .triumph-words {
+  position: relative;
+  color: var(--on-sea);
+  background: var(--sea);
   display: grid;
   justify-items: center;
   gap: 14px;
-  padding: 76px 24px calc(36px + env(safe-area-inset-bottom));
+  padding: 16px 24px calc(36px + env(safe-area-inset-bottom));
   text-align: center;
+}
+.triumph-words > * {
+  position: relative;
+}
+.triumph :focus-visible {
+  outline-color: var(--on-sea);
 }
 .triumph h2 {
   max-width: 14em;
@@ -1039,7 +1435,8 @@ dialog::backdrop {
   .triumph-flag > svg:first-child {
     width: min(44vw, 86dvh);
   }
-  .triumph .waves {
+  .triumph .hem,
+  .triumph .scenery {
     display: none;
   }
   .triumph-words {
@@ -1054,44 +1451,66 @@ dialog::backdrop {
 .toast-line {
   position: fixed;
   z-index: 4;
-  inset: auto 0 calc(var(--tabs) + 14px);
+  inset: auto 0 calc(var(--tabs) - 4px);
   display: grid;
   justify-items: center;
   padding: 0 14px;
   pointer-events: none;
 }
 .toast {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 14px;
-  max-width: 100%;
-  padding-right: 20px;
-  border-radius: 16px;
-  background: #fff;
+  gap: 12px;
+  max-width: min(100%, 520px);
+  padding: 7px;
+  border-radius: 33px;
   color: #000;
-  box-shadow: 0 0 0 3px #000, 0 10px 30px rgb(0 0 0 / 0.35);
+  font-weight: 700;
   line-height: 1.3;
   pointer-events: auto;
   animation: ring-ring 420ms ease-out;
 }
+.toast .glass {
+  --tint: rgb(255 255 255 / 0.66);
+}
+.toast > :not(.glass, .glass-filter) {
+  position: relative;
+}
 .toast-snail {
   flex: none;
-  align-self: stretch;
   display: grid;
   place-items: center;
-  padding: 8px 10px;
-  border-radius: 16px 0 0 16px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
   background: #000;
 }
 .toast-snail svg {
-  width: 50px;
+  width: 40px;
 }
 .toast p {
-  padding: 12px 0;
+  flex: 1;
 }
-.toast .link {
-  color: var(--red);
-  text-align: left;
+.toast p:last-child {
+  padding-right: 18px;
+}
+.toast .button {
+  flex: none;
+  max-width: 50%;
+  min-height: 44px;
+  padding: 6px 17px;
+  font-size: 15px;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+@media (max-width: 359px) {
+  .toast-snail {
+    display: none;
+  }
+  .toast p {
+    padding-left: 12px;
+  }
 }
 @keyframes ring-ring {
   0% { translate: 0 30px; opacity: 0; }

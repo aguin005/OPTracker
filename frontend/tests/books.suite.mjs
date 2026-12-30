@@ -18,8 +18,11 @@ export default {
       const page = await open({ seed: { ownedOmnibus: range(1, 38) }, hash: "books", mobile });
       await expect(page.locator(".book-label")).toHaveText(range(1, 38).map((n) => `${3 * n - 2}-${3 * n - 1}-${3 * n}`));
       await page.evaluate(() => document.fonts.ready);
-      const tooWide = await page.locator(".book").evaluateAll((books) => books.filter((book) =>
-        book.querySelector(".book-label").getBoundingClientRect().width > book.getBoundingClientRect().width - 4).map((book) => book.textContent));
+      const tooWide = await page.locator(".book").evaluateAll((books) => books.filter((book) => {
+        const text = document.createRange();
+        text.selectNodeContents(book.querySelector(".book-label"));
+        return text.getBoundingClientRect().width > book.getBoundingClientRect().width - 4;
+      }).map((book) => book.textContent));
       expect(tooWide).toEqual([]);
     }
   },
