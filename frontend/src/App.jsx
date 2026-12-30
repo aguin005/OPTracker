@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./art/marks";
 import Books from "./components/Books";
+import Cloth from "./components/Cloth";
 import Confirm from "./components/Confirm";
 import Episodes from "./components/Episodes";
 import Flag from "./components/Flag";
@@ -8,7 +9,6 @@ import Hero from "./components/Hero";
 import SetPlace from "./components/SetPlace";
 import Toast from "./components/Toast";
 import Triumph from "./components/Triumph";
-import Waves from "./components/Waves";
 import { ARCS, FLAG_STEPS, TOTAL_EPISODES, TOTAL_OMNIBUS, arcEpisodes, arcOf, bountyFor, count, flagStepFor, lastEpisode, nextStop, plural, rankFor } from "./data";
 import { useAddress } from "./hooks";
 import { byNumber, canUseStorage, downloadBackup, emptyData, readBackupFile, useSavedData } from "./storage";
@@ -278,7 +278,7 @@ export default function App() {
           <h2>{heads[shown].title}</h2>
           <p className="head-stat">{heads[shown].stat}</p>
           <p className="head-hint">{heads[shown].hint}</p>
-          <Waves />
+          <Cloth />
         </div>
         {shown === "episodes" && (
           <Episodes seen={seen} next={next} openArc={openArc} jump={jump} onOpenArc={toggleArc} onSet={setEpisode} onSetAll={setWholeArc} onOpenBooks={() => openView("books")} />

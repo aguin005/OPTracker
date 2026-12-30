@@ -36,31 +36,33 @@ export function JollyShape({ step = 9, hat = "straw", ink = 11, bones = true, la
   return (
     <g stroke="#000" strokeWidth={ink} strokeLinecap="round" strokeLinejoin="round">
       {step >= 6 && bones && (
-        <g strokeLinecap="butt">
+        <g className="part-bones" strokeLinecap="butt">
           <Bones grow={ink / 2} colour="#000" />
           <Bones grow={-ink / 2} colour="#fff" />
         </g>
       )}
-      {step >= 3 && (
-        <g key={laugh} className={laugh ? "jaw-laughing" : undefined}>
-          <path fill="#fff" stroke="none" d={JAW} />
-          {finished && <path fill="#dcdce2" stroke="none" d="M214 330C246 324 262 302 262 270V236H238C243 278 238 308 214 330Z" />}
-          <path fill="none" d={JAW} />
-          {step >= 4 && <path fill="none" d="M140 262C172 280 228 280 260 262M141 288C172 306 228 306 259 288" />}
-          {step >= 5 && <path fill="none" d="M169 240L171 299M200 240V302M231 240L229 299" />}
-        </g>
-      )}
-      <path fill="#fff" stroke="none" d={CRANIUM} />
-      {finished && <path fill="#dcdce2" stroke="none" d="M304 160C304 214 264 256 204 256C250 240 278 206 278 160C278 132 270 112 254 82C286 98 304 126 304 160Z" />}
-      <path fill="none" d={CRANIUM} />
-      {step >= 2 && (
-        <g fill={finished ? "#000" : "none"}>
-          <ellipse cx="154" cy="177" rx="29" ry="32" />
-          <ellipse cx="246" cy="177" rx="29" ry="32" />
-          <ellipse cx="200" cy="219" rx="8" ry="10" />
-        </g>
-      )}
-      {step >= 9 && <g key={`hat${laugh}`} className={laugh ? "hat-hopping" : undefined}>{HEADGEAR[hat]}</g>}
+      <g className="part-skull">
+        {step >= 3 && (
+          <g key={laugh} className={laugh ? "jaw-laughing" : undefined}>
+            <path fill="#fff" stroke="none" d={JAW} />
+            {finished && <path fill="#dcdce2" stroke="none" d="M214 330C246 324 262 302 262 270V236H238C243 278 238 308 214 330Z" />}
+            <path fill="none" d={JAW} />
+            {step >= 4 && <path fill="none" d="M140 262C172 280 228 280 260 262M141 288C172 306 228 306 259 288" />}
+            {step >= 5 && <path fill="none" d="M169 240L171 299M200 240V302M231 240L229 299" />}
+          </g>
+        )}
+        <path fill="#fff" stroke="none" d={CRANIUM} />
+        {finished && <path fill="#dcdce2" stroke="none" d="M304 160C304 214 264 256 204 256C250 240 278 206 278 160C278 132 270 112 254 82C286 98 304 126 304 160Z" />}
+        <path fill="none" d={CRANIUM} />
+        {step >= 2 && (
+          <g fill={finished ? "#000" : "none"}>
+            <ellipse cx="154" cy="177" rx="29" ry="32" />
+            <ellipse cx="246" cy="177" rx="29" ry="32" />
+            <ellipse cx="200" cy="219" rx="8" ry="10" />
+          </g>
+        )}
+      </g>
+      {step >= 9 && <g className="part-hat"><g key={laugh} className={laugh ? "hat-hopping" : undefined}>{HEADGEAR[hat]}</g></g>}
     </g>
   );
 }

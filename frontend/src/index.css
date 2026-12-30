@@ -1,7 +1,10 @@
 /* The colours of Luffy's flag, and each one has a job. Black is the flag and
    every inked outline. Straw yellow is what you've watched, pale straw is what's
    still ahead, and the red of the hat band is the one button that moves you
-   forward. Everything else is white, like the page Oda drew it on. */
+   forward. Everything else is white, like the page Oda drew it on.
+
+   The one thing that changes is the sea. The flag always flies over the arc
+   you're in, and each arc brings its own colours (see "Twelve seas"). */
 
 @font-face {
   font-family: "Sansita";
@@ -26,13 +29,19 @@
   --straw: #ffcb2e;
   --pale: #fff3cd;
   --red: #dc1f2a;
-  --deep: #a9131c;
+  --dark-red: #a9131c;
   --soft: #5f5745;
   --title: "Sansita", Georgia, serif;
   --text: "LINE Seed", system-ui, sans-serif;
   --side: 20px;
   --tabs: calc(64px + env(safe-area-inset-bottom));
 }
+
+/* Registered as colours, so that sailing from one sea to the next is a fade. */
+@property --sky { syntax: "<color>"; inherits: true; initial-value: #38aef0; }
+@property --glow { syntax: "<color>"; inherits: true; initial-value: #dcf5ff; }
+@property --sea { syntax: "<color>"; inherits: true; initial-value: #0b6cbd; }
+@property --deep { syntax: "<color>"; inherits: true; initial-value: #064a8c; }
 
 *,
 *::before,
@@ -100,11 +109,13 @@ button {
 
 /* ---------- Buttons ---------- */
 
+/* Inked by hand, like everything else that's drawn, so no two corners match. */
 .button {
-  min-height: 48px;
+  min-height: 50px;
   padding: 0 20px;
-  border-radius: 14px;
-  background: var(--pale);
+  border: 3px solid #000;
+  border-radius: 18px 13px 20px 14px / 14px 19px 13px 20px;
+  background: #fff;
   color: #000;
   font-weight: 700;
   text-align: center;
@@ -121,6 +132,7 @@ button {
   color: #fff;
 }
 .button-quiet {
+  border-color: transparent;
   background: none;
   color: var(--red);
 }
@@ -138,7 +150,7 @@ button {
     background: var(--straw);
   }
   .button-red:hover:not(:disabled) {
-    background: var(--deep);
+    background: var(--dark-red);
   }
 }
 
@@ -270,6 +282,97 @@ button {
   }
 }
 
+/* ---------- Twelve seas ---------- */
+
+/* Every arc has its own weather. `--sky` fades to `--glow` at the horizon, the
+   island stands there in `--far`, `--near` and `--lit`, and `--sea` runs down to
+   `--deep` with `--on-sea` for the words on it. Black, white, straw and red stay
+   the same everywhere. */
+[data-arc] { --lit: #fff6d6; --on-sea: #fff; }
+[data-arc="east-blue"] { --sky: #38aef0; --glow: #dcf5ff; --far: #86cdf0; --near: #1d8a60; --sea: #0b6cbd; --deep: #064a8c; }
+[data-arc="alabasta"] { --sky: #f59f31; --glow: #ffeab5; --far: #eeb65e; --near: #c56a26; --sea: #a44d1a; --deep: #74320f; }
+[data-arc="skypiea"] { --sky: #41a9f0; --glow: #c9ecff; --far: #9ad5f7; --near: #3f9f6b; --lit: #fff; --sea: #fff; --deep: #cbe9fb; --on-sea: #000; --band: #cbe9fb; }
+[data-arc="water7"] { --sky: #6fd0cb; --glow: #effffa; --far: #8ccfca; --near: #35868d; --sea: #08707c; --deep: #054a57; }
+[data-arc="thriller-bark"] { --sky: #2a1c47; --glow: #a37fc0; --far: #6d5194; --near: #1b112f; --lit: #ffe9a6; --sea: #39245c; --deep: #1c1030; }
+[data-arc="summit-war"] { --sky: #dd4a26; --glow: #ffd391; --far: #d8764f; --near: #4b2430; --sea: #2a3a5e; --deep: #16203a; }
+[data-arc="fishman-island"] { --sky: #04607f; --glow: #4fd0d3; --far: #8be6e2; --near: #d44c76; --sea: #06597a; --deep: #033a54; }
+[data-arc="dressrosa"] { --sky: #ff86a2; --glow: #ffe9b8; --far: #f3a276; --near: #c04a4a; --sea: #961c5a; --deep: #63103c; }
+[data-arc="whole-cake"] { --sky: #93e4ca; --glow: #fff3f8; --far: #f8bcd4; --near: #e96a9f; --sea: #683722; --deep: #42200e; }
+[data-arc="wano"] { --sky: #f093ab; --glow: #fff0dc; --far: #b99ac6; --near: #382e60; --lit: #fff; --sea: #1c3d88; --deep: #0f2458; }
+[data-arc="egghead"] { --sky: #5fe6e2; --glow: #f4fff8; --far: #b6ece6; --near: #f08a24; --lit: #fff; --sea: #2046e0; --deep: #132ea3; }
+[data-arc="elbaf"] { --sky: #7ccbf5; --glow: #f8ffd8; --far: #8cc987; --near: #a8622c; --sea: #1b683a; --deep: #0e4324; }
+
+/* Screentone, the dots manga is shaded with. They grow row by row until they
+   run together, and take the colour of whatever they're put on. */
+.deck::before,
+.arc-log::before,
+.triumph-words::before,
+.bounty::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 132px;
+  background: var(--deep);
+  mask: url("./art/tone.svg") repeat-x 0 100%;
+  pointer-events: none;
+}
+
+/* ---------- The sea and its island ---------- */
+
+.scenery {
+  position: relative;
+  flex: none;
+  height: clamp(88px, 15dvh, 160px);
+  overflow: hidden;
+  background: linear-gradient(var(--sky), var(--glow) 82%);
+}
+.hero,
+.scenery {
+  transition: --sky 600ms, --glow 600ms, --sea 600ms, --deep 600ms;
+}
+.island {
+  position: absolute;
+  left: 0;
+  bottom: 13px;
+  width: 100%;
+  height: 100%;
+  max-height: 118px;
+  overflow: visible;
+  animation: surface 700ms cubic-bezier(0.2, 1, 0.3, 1);
+}
+@keyframes surface {
+  from { transform: translateY(105%); }
+}
+/* Under a flag, the island keeps clear of the hem. */
+.hero .island,
+.triumph .island {
+  height: calc(100% - 46px);
+}
+.far { fill: var(--far); }
+.near { fill: var(--near); }
+.near-line { fill: none; stroke: var(--near); stroke-width: 7; stroke-linecap: round; }
+.lit { fill: var(--lit); }
+.crests {
+  position: absolute;
+  left: 50%;
+  bottom: -14px;
+  width: 1800px;
+  height: 40px;
+  translate: -50% 0;
+}
+.crest-back {
+  fill: var(--band, color-mix(in oklab, var(--sea) 80%, #fff));
+  animation: drift 9s ease-in-out infinite alternate;
+}
+.crest-front {
+  fill: var(--sea);
+  animation: drift 7s ease-in-out infinite alternate-reverse;
+}
+@keyframes drift {
+  from { transform: translateX(-34px); }
+  to { transform: translateX(34px); }
+}
+
 /* ---------- The flag ---------- */
 
 .hero {
@@ -277,10 +380,11 @@ button {
   flex-direction: column;
   min-height: 100dvh;
   padding-bottom: var(--tabs);
-  background: #fff;
+  background: var(--deep);
 }
 .hero-flag {
   position: relative;
+  z-index: 1;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -293,15 +397,41 @@ button {
   font: 900 20px/1.1 var(--title);
 }
 .scene {
-  /* Whatever height the name, the controls and the tab bar leave over. */
-  width: clamp(190px, (100dvh - 420px) * 1.185, min(100%, 620px));
+  /* Whatever height the name, the sea, the controls and the tab bar leave. */
+  width: clamp(150px, (85dvh - 370px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 1.185, min(100%, 620px));
   margin: auto;
   aspect-ratio: 640 / 540;
   overflow: visible;
 }
 
-/* The loose end of the cloth, hanging over whatever comes below it. */
-.waves {
+/* Light and shade passing over the cloth. White shows on the black, and black
+   shows on the bones, so the skull creases along with the flag it's sewn on. */
+.folds {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mask: linear-gradient(#000 calc(100% - 70px), transparent);
+  pointer-events: none;
+}
+.folds::before {
+  content: "";
+  position: absolute;
+  inset: 0 -420px 0 0;
+  background:
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.028) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.028) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(104deg,
+      transparent 0, rgb(255 255 255 / 0.15) 58px, transparent 104px,
+      rgb(0 0 0 / 0.16) 150px, transparent 204px,
+      rgb(255 255 255 / 0.09) 262px, transparent 300px,
+      rgb(0 0 0 / 0.1) 350px, transparent 407.500px);
+  animation: billow 14s linear infinite;
+}
+/* One repeat of the slanted folds, measured along the flag. */
+@keyframes billow {
+  from { transform: translateX(-420px); }
+}
+.hem {
   position: absolute;
   z-index: 1;
   top: calc(100% - 1px);
@@ -311,11 +441,66 @@ button {
   overflow: hidden;
   pointer-events: none;
 }
-.waves path {
+.hem path {
   animation: wave 7s linear infinite;
+}
+.hem .hem-back {
+  fill: #4b4b4b;
+  animation-duration: 9s;
+}
+.hem .hem-seam {
+  fill: none;
+  stroke: #6a6a6a;
+  stroke-width: 2.5;
+  stroke-dasharray: 11 8;
 }
 @keyframes wave {
   to { transform: translateX(320px); }
+}
+
+/* The entrance, once per visit: the flag drops, the bones cross, the skull
+   pops, the hat lands on it, and your next episode comes down on the water. */
+.hero-arriving {
+  background: var(--sky);
+}
+.hero-arriving .hero-flag {
+  animation: unfurl 620ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.hero-arriving .part-bones,
+.hero-arriving .part-skull {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.hero-arriving .hero-flag .scene > g:first-child .part-bones {
+  animation: cross 460ms 300ms cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+}
+.hero-arriving .hero-flag .scene > g:first-child .part-skull {
+  animation: pop 380ms 470ms cubic-bezier(0.3, 1.7, 0.5, 1) backwards;
+}
+.hero-arriving .hero-flag .scene > g:first-child .part-hat {
+  animation: hat-lands 480ms 640ms cubic-bezier(0.5, 0, 0.6, 1.4) backwards;
+}
+.hero-arriving .island {
+  animation-delay: 380ms;
+  animation-fill-mode: backwards;
+}
+.hero-arriving .numeral {
+  animation: slam 380ms 520ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+@keyframes unfurl {
+  from { transform: translateY(-104%); }
+}
+@keyframes cross {
+  from { transform: rotate(-70deg) scale(0); }
+}
+@keyframes pop {
+  from { transform: scale(0); }
+}
+@keyframes hat-lands {
+  from { transform: translateY(-420px) rotate(-14deg); }
+}
+@keyframes slam {
+  from { transform: scale(1.9); opacity: 0; }
 }
 
 .jaw-laughing {
@@ -337,14 +522,20 @@ button {
 /* ---------- Your next episode ---------- */
 
 .deck {
+  position: relative;
   flex: none;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  width: 100%;
-  max-width: 600px;
-  margin: 0 auto;
-  padding: 50px var(--side) 14px;
+  padding: 8px max(var(--side), (100% - 560px) / 2) 14px;
+  background: var(--sea);
+  color: var(--on-sea);
+}
+.deck > * {
+  position: relative;
+}
+.deck :focus-visible {
+  outline-color: var(--on-sea);
 }
 .deck .button-red {
   width: 100%;
@@ -363,7 +554,10 @@ button {
 .numeral {
   /* As big as fits beside the arc's name, whether it's 3 digits or 4. */
   font: 900 min(var(--largest), (100cqw - 152px) / var(--digits) / 0.62) / 0.8 var(--title);
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
+  color: #fff;
+  -webkit-text-stroke: 0.11em #000;
+  paint-order: stroke fill;
 }
 .numeral > span {
   display: block;
@@ -376,13 +570,11 @@ button {
   from { transform: translateY(-22px) scale(0.9); opacity: 0; }
 }
 .up-next-where {
-  color: var(--soft);
   font-size: 15px;
   line-height: 1.3;
 }
 .up-next-where b {
   display: block;
-  color: #000;
   font: 900 24px/1.1 var(--title);
 }
 .deck-foot {
@@ -398,7 +590,6 @@ button {
 }
 .rank-link span {
   display: block;
-  color: var(--soft);
 }
 .berry {
   display: inline-block;
@@ -461,11 +652,13 @@ button {
     font-size: 22px;
   }
   .scene {
-    width: clamp(230px, (100dvh - 400px) * 1.185, min(96%, 700px));
+    width: clamp(190px, (83dvh - 348px) * 1.185, min(96%, 700px));
+  }
+  .hero .scenery {
+    height: clamp(100px, 17dvh, 184px);
   }
   .deck {
-    max-width: none;
-    padding-bottom: 26px;
+    padding: 8px var(--side) 26px;
   }
   .up-next {
     --largest: clamp(88px, 15dvh, 136px);
@@ -475,17 +668,23 @@ button {
 /* A phone on its side: the flag on the left, the controls on the right. */
 @media (max-width: 899px) and (max-height: 500px) and (orientation: landscape) {
   .hero {
-    flex-direction: row;
+    display: grid;
+    grid-template: auto 1fr / 1fr 1fr;
   }
-  .hero-flag,
-  .deck {
-    flex: 1 1 0;
+  .hero-flag {
+    grid-row: 1 / 3;
   }
   .scene {
     width: min(100%, (100dvh - 110px) * 1.185);
   }
-  .hero .waves {
+  .hero .hem {
     display: none;
+  }
+  .hero .scenery {
+    height: 58px;
+  }
+  .hero .island {
+    height: calc(100% - 18px);
   }
   .deck {
     justify-content: center;
@@ -514,6 +713,10 @@ button {
     background: #000;
     color: #fff;
   }
+  .head > :not(.hem, .folds) {
+    position: relative;
+    z-index: 1;
+  }
   .head h2 {
     margin-bottom: 8px;
     font-size: 44px;
@@ -535,7 +738,8 @@ button {
     overflow: hidden;
     clip-path: inset(50%);
   }
-  .head .waves {
+  .head .hem,
+  .head .folds {
     display: none;
   }
 }
@@ -554,7 +758,7 @@ button {
   min-height: 72px;
   padding: 8px var(--side);
   overflow: hidden;
-  background: var(--pale);
+  background: color-mix(in srgb, var(--glow) 60%, #fff);
 }
 .bar > :not(.bar-fill) {
   position: relative;
@@ -619,9 +823,22 @@ button {
   }
 }
 
+/* An open arc is its sea, with its island on the horizon and the episodes
+   you've watched floating on it. */
+.arc-open .scenery {
+  height: 132px;
+}
 .arc-log {
-  max-width: 820px;
-  padding: 20px var(--side) 30px;
+  position: relative;
+  padding: 10px max(var(--side), 100% - 820px) 40px var(--side);
+  background: var(--sea);
+  color: var(--on-sea);
+}
+.arc-log > * {
+  position: relative;
+}
+.arc-log :focus-visible {
+  outline-color: var(--on-sea);
 }
 .arc-tagline {
   margin-bottom: 14px;
@@ -680,6 +897,7 @@ button {
 }
 .episode[aria-pressed="true"] > span {
   z-index: 1;
+  color: #000;
 }
 .episode:focus-visible {
   z-index: 2;
@@ -695,7 +913,6 @@ button {
 }
 .episode-next > span {
   top: 15px;
-  color: var(--red);
 }
 @media (hover: hover) {
   .episode[aria-pressed="false"]:hover::before {
@@ -703,7 +920,7 @@ button {
     position: absolute;
     inset: 5px 2px;
     border-radius: 10px;
-    background: var(--pale);
+    background: color-mix(in srgb, var(--on-sea) 18%, transparent);
   }
 }
 
@@ -773,16 +990,22 @@ button {
   display: grid;
   align-content: end;
   justify-items: center;
-  gap: 6px;
-  padding: 0 0 8px;
+  gap: 5px;
   border-radius: inherit;
   color: var(--soft);
 }
 /* As big as fits across the cover, from 1-2-3 up to 112-113-114, in a line of
    one height so the flags stay level. */
 .book-label {
+  width: 100%;
+  padding: 3px 0 5px;
   font: 900 min(24px, (100cqw - 8px) / (var(--digits) * 0.62 + 0.8)) / 24px var(--title);
+  text-align: center;
   white-space: nowrap;
+}
+.book[aria-pressed="true"] .book-label {
+  background: var(--band, var(--sea));
+  color: var(--on-sea);
 }
 .book .emblem {
   width: 88%;
@@ -791,8 +1014,8 @@ button {
   opacity: 0;
 }
 .book[aria-pressed="true"] .book-cover {
+  overflow: hidden;
   background: #000;
-  color: #fff;
   animation: shelve 320ms cubic-bezier(0.3, 1.3, 0.5, 1);
 }
 .book[aria-pressed="true"] .emblem {
@@ -893,8 +1116,13 @@ button {
 /* ---------- Your bounty and your backup ---------- */
 
 .bounty {
+  --deep: #ffb800;
+  position: relative;
   padding: 28px var(--side) 30px;
   background: var(--straw);
+}
+.bounty > * {
+  position: relative;
 }
 .bounty p {
   max-width: 640px;
@@ -942,7 +1170,8 @@ dialog::backdrop {
 .sheet {
   width: min(440px, 100vw - 32px);
   padding: 26px 24px 24px;
-  border-radius: 20px;
+  border: 4px solid #000;
+  border-radius: 26px 19px 28px 20px / 20px 27px 19px 28px;
   background: #fff;
 }
 .sheet h2 {
@@ -984,7 +1213,7 @@ dialog::backdrop {
   height: 100%;
   max-height: none;
   overflow: hidden auto;
-  background: var(--straw);
+  background: #000;
 }
 .triumph[open] {
   display: flex;
@@ -992,6 +1221,7 @@ dialog::backdrop {
 }
 .triumph-flag {
   position: relative;
+  z-index: 1;
   flex: 1;
   display: grid;
   place-items: center;
@@ -1004,18 +1234,42 @@ dialog::backdrop {
   from { transform: translateY(-104%); }
 }
 .triumph-flag > svg:first-child {
-  width: min(86vw, 50dvh);
+  position: relative;
+  z-index: 1;
+  width: min(80vw, 44dvh);
   aspect-ratio: 1;
 }
-.triumph .waves {
-  height: 56px;
+/* Speed lines, the way manga says that something big just happened. */
+.triumph-flag::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-conic-gradient(from 3deg at 50% 50%,
+    #fff 0 0.7deg, transparent 0.9deg 5deg, #fff 5.2deg 6.4deg, transparent 6.6deg 9deg,
+    #fff 9.2deg 9.5deg, transparent 9.7deg 16deg, #fff 16.2deg 17.1deg, transparent 17.300deg 24deg);
+  mask:
+    radial-gradient(circle at 50% 50%, transparent min(44vw, 27dvh), #000 min(110vw, 90dvh)),
+    linear-gradient(#000 calc(100% - 90px), transparent);
+  mask-composite: intersect;
+}
+.triumph .scenery {
+  height: clamp(96px, 17dvh, 170px);
 }
 .triumph-words {
+  position: relative;
+  color: var(--on-sea);
+  background: var(--sea);
   display: grid;
   justify-items: center;
   gap: 14px;
-  padding: 76px 24px calc(36px + env(safe-area-inset-bottom));
+  padding: 16px 24px calc(36px + env(safe-area-inset-bottom));
   text-align: center;
+}
+.triumph-words > * {
+  position: relative;
+}
+.triumph :focus-visible {
+  outline-color: var(--on-sea);
 }
 .triumph h2 {
   max-width: 14em;
@@ -1039,7 +1293,8 @@ dialog::backdrop {
   .triumph-flag > svg:first-child {
     width: min(44vw, 86dvh);
   }
-  .triumph .waves {
+  .triumph .hem,
+  .triumph .scenery {
     display: none;
   }
   .triumph-words {
