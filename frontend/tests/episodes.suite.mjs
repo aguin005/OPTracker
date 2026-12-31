@@ -80,6 +80,9 @@ export default {
     await expect(cell(page, 62)).toBeFocused();
     await page.keyboard.press("ArrowLeft");
     await expect(cell(page, 62)).toBeFocused();
+    // Alt and an arrow is the browser's own way back.
+    await page.keyboard.press("Alt+ArrowRight");
+    await expect(cell(page, 62)).toBeFocused();
   },
 
   "an arc links to the books that cover it": async ({ open, expect }) => {

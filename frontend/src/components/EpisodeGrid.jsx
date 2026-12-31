@@ -25,7 +25,8 @@ export default function EpisodeGrid({ arc, seen, upNext, onSet }) {
 
   function onKeyDown(event) {
     const step = STEPS[event.key];
-    if (!step) return;
+    // With another key held down, the arrows belong to the browser.
+    if (!step || event.altKey || event.ctrlKey || event.metaKey) return;
     event.preventDefault();
     const to = Number(event.target.dataset.n) + step;
     if (to >= arc.start && to <= last) ref.current.querySelector(`[data-n="${to}"]`).focus();

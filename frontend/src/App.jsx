@@ -191,6 +191,12 @@ export default function App() {
     setJump({ arcId: id });
   }
 
+  // The list has moved on to the next arc by now, so take the page along.
+  function closeTriumph() {
+    setTriumph(null);
+    if (triumph.kind === "arc" && address === "episodes" && openArc) setJump({ arcId: openArc });
+  }
+
   function exportBackup() {
     downloadBackup(data).catch((err) => {
       console.error("Couldn't export the backup", err);
@@ -314,7 +320,7 @@ export default function App() {
           onClose={() => setAsking(null)}
         />
       )}
-      {triumph && <Triumph key={`${triumph.kind}-${triumph.arcId}`} {...triumph} next={next} onClose={() => setTriumph(null)} />}
+      {triumph && <Triumph key={`${triumph.kind}-${triumph.arcId}`} {...triumph} next={next} onClose={closeTriumph} />}
 
       <input ref={backupInput} type="file" accept="application/json,.json" hidden onChange={handleBackupPicked} />
     </div>
