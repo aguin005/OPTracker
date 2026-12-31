@@ -33,7 +33,7 @@ function episodesSeen(watchedByArc) {
 // `data` is everything saved in this browser (see storage.js), and every
 // change goes through `setData`, which writes it back to localStorage.
 export default function App() {
-  const [data, setData] = useSavedData();
+  const [data, setData, kept] = useSavedData();
   const [address, goTo] = useAddress();
   const [folded, setFolded] = useState(false); // every arc closed, by hand
   const [jump, setJump] = useState(() => {
@@ -244,6 +244,13 @@ export default function App() {
         <p className="warning" role="alert">
           This browser is blocking site storage, so your progress will be lost when you close this page. Allow site data for
           this page to keep it.
+        </p>
+      )}
+
+      {canSave && !kept && (
+        <p className="warning" role="alert">
+          Your last change couldn&apos;t be saved, because this browser&apos;s storage is full or blocked. Export a backup
+          from the Flag view to keep it.
         </p>
       )}
 
