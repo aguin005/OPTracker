@@ -27,6 +27,30 @@ export default {
     await expect.poll(length).toEqual([entries, false]);
   },
 
+  "a double tap on Home stays in the app": async ({ open, expect }) => {
+    const page = await open({ mobile: true });
+    await page.goto(page.url().replace("OPTracker/", "OPTracker/?again"));
+    await tab(page, "Books").tap();
+    await tab(page, "Home").dblclick();
+    await expect(page.locator(".app")).toHaveAttribute("data-view", "home");
+    await page.waitForTimeout(150);
+    await expect(page).toHaveURL(/OPTracker\/\?again$/);
+    // And the next trip works the same.
+    await tab(page, "Flag").tap();
+    await tab(page, "Home").tap();
+    await expect(page).toHaveURL(/OPTracker\/\?again$/);
+  },
+
+  "going back takes an open dialog with it": async ({ open, expect }) => {
+    const page = await open({ mobile: true });
+    await tab(page, "Flag").tap();
+    await page.getByRole("button", { name: "Start over" }).tap();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.goBack();
+    await expect(page.locator(".app")).toHaveAttribute("data-view", "home");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  },
+
   "on a computer the flag stays beside every view": async ({ open, expect }) => {
     const page = await open();
     await expect(page.locator(".head h2")).toHaveText("Episodes");

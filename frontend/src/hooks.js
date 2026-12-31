@@ -61,6 +61,7 @@ function subscribeToAddress(callback) {
   };
 }
 const readHash = () => window.location.hash.slice(1);
+let goingBack = false; // on the way home, which takes the browser a moment
 
 function goTo(next) {
   if (next === readHash()) return;
@@ -68,6 +69,10 @@ function goTo(next) {
   if (!next) {
     // Home. If that's where this visit came from, it's one step back.
     if (history.state?.opened) {
+      // A second tap on the way would go one step further, out of the app.
+      if (goingBack) return;
+      goingBack = true;
+      window.addEventListener("popstate", () => (goingBack = false), { once: true });
       history.back();
       return;
     }
