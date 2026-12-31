@@ -45,6 +45,26 @@ export default {
     await expect.poll(watched).toEqual([73, 74]);
   },
 
+  "a quick drag leaves no gaps, and still offers the episodes before it": async ({ open, expect, range, saved }) => {
+    const page = await open({ hash: "alabasta" });
+    const drag = async (from, to) => {
+      await page.mouse.move(...(await middle(cell(page, from))));
+      await page.mouse.down();
+      await page.mouse.move(...(await middle(cell(page, to))), { steps: 2 });
+      await page.mouse.up();
+    };
+    const watched = async () => (await saved(page)).watchedByArc.alabasta;
+    await drag(71, 80);
+    await expect.poll(watched).toEqual(range(71, 80));
+    await expect(page.getByRole("status")).toBeEmpty();
+    await drag(80, 71);
+    await expect.poll(watched).toEqual([]);
+    await drag(80, 71);
+    await expect.poll(watched).toEqual(range(71, 80));
+    await page.getByRole("button", { name: "Mark the 70 episodes before it" }).click();
+    await expect.poll(watched).toEqual(range(62, 80));
+  },
+
   "arrow keys move around the grid and Enter or Space marks": async ({ open, expect, saved }) => {
     const page = await open({ hash: "alabasta" });
     await cell(page, 62).focus();
@@ -59,6 +79,9 @@ export default {
     await page.keyboard.press("ArrowUp");
     await expect(cell(page, 62)).toBeFocused();
     await page.keyboard.press("ArrowLeft");
+    await expect(cell(page, 62)).toBeFocused();
+    // Alt and an arrow is the browser's own way back.
+    await page.keyboard.press("Alt+ArrowRight");
     await expect(cell(page, 62)).toBeFocused();
   },
 

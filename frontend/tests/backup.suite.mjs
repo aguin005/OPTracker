@@ -12,6 +12,14 @@ export default {
     expect(JSON.parse(readFileSync(await download.path(), "utf8"))).toEqual({ version: 1, ...SEED });
   },
 
+  "a backup is dated by your own calendar": async ({ open, expect }) => {
+    for (const [timezoneId, time, day] of [["America/Los_Angeles", "2031-01-01T04:00:00Z", "2030-12-31"], ["Asia/Tokyo", "2031-02-28T16:00:00Z", "2031-03-01"]]) {
+      const page = await open({ hash: "flag", timezoneId, time });
+      const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Export backup" }).click()]);
+      expect(download.suggestedFilename()).toBe(`one-piece-tracker-${day}.json`);
+    }
+  },
+
   "on a phone export goes to the share sheet": async ({ open, expect }) => {
     const page = await open({ seed: SEED, hash: "flag", mobile: true, time: "2031-03-09T12:00:00Z" });
     await page.evaluate(() => {
@@ -78,6 +86,22 @@ export default {
     await expect.poll(() => saved(page)).toEqual({ version: 1, watchedByArc: {}, ownedOmnibus: [] });
     await page.getByRole("button", { name: "Undo" }).click();
     await expect.poll(() => saved(page)).toEqual({ version: 1, ...SEED });
+  },
+
+  "storage that fills up later is explained, until saving works again": async ({ open, expect, errors, saved }) => {
+    const page = await open();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    await page.evaluate(() => {
+      window.setItem = Storage.prototype.setItem;
+      Storage.prototype.setItem = () => { throw new DOMException("full", "QuotaExceededError"); };
+    });
+    await page.getByRole("button", { name: "Mark watched" }).click();
+    await expect(page.getByRole("alert")).toContainText("couldn't be saved");
+    for (const message of errors.splice(0)) expect(message).toContain("Couldn't save progress");
+    await page.evaluate(() => { Storage.prototype.setItem = window.setItem; });
+    await page.getByRole("button", { name: "Mark watched" }).click();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    await expect.poll(async () => (await saved(page)).watchedByArc["east-blue"]).toEqual([1, 2]);
   },
 
   "blocked storage is explained": async ({ open, expect, errors }) => {

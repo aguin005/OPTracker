@@ -10,7 +10,7 @@ import Tabs from "./components/Tabs";
 import Toast from "./components/Toast";
 import Triumph from "./components/Triumph";
 import { ARCS, FLAG_STEPS, TOTAL_EPISODES, TOTAL_OMNIBUS, arcEpisodes, arcOf, bountyFor, count, flagStepFor, lastEpisode, nextStop, plural, rankFor } from "./data";
-import { useAddress } from "./hooks";
+import { prefersReducedMotion, useAddress } from "./hooks";
 import { byNumber, canUseStorage, downloadBackup, emptyData, readBackupFile, useSavedData } from "./storage";
 
 // How long a message stays, longer when there's something to answer.
@@ -33,7 +33,7 @@ function episodesSeen(watchedByArc) {
 // `data` is everything saved in this browser (see storage.js), and every
 // change goes through `setData`, which writes it back to localStorage.
 export default function App() {
-  const [data, setData] = useSavedData();
+  const [data, setData, kept] = useSavedData();
   const [address, goTo] = useAddress();
   const [folded, setFolded] = useState(false); // every arc closed, by hand
   const [jump, setJump] = useState(() => {
@@ -127,8 +127,10 @@ export default function App() {
     tellWithUndo(`Episode ${episode} watched.`);
   }
 
-  function setEpisode(n, value) {
-    editEpisodes([arcOf(n)], (episodes) => (value ? episodes.add(n) : episodes.delete(n)));
+  // One episode, or the few in a row that a quick drag passed over.
+  function setEpisodes(numbers, value) {
+    editEpisodes([arcOf(numbers[0])], (episodes) => numbers.forEach((n) => (value ? episodes.add(n) : episodes.delete(n))));
+    const n = Math.min(...numbers);
     // Jumped ahead? Offer to fill in everything before it.
     const missed = value ? n - 1 - all.filter((episode) => episode < n).length : 0;
     if (missed > 0 && !all.includes(n - 1)) {
@@ -157,19 +159,20 @@ export default function App() {
     tellWithUndo(last ? `Watched up to episode ${last}.` : "Back to the very start.");
   }
 
-  function setOmnibus(number, value) {
+  function setOmnibus(numbers, value) {
     byHand.current = true;
     setData((prev) => {
       const shelf = new Set(prev.ownedOmnibus);
-      if (value) shelf.add(number);
-      else shelf.delete(number);
+      numbers.forEach((n) => (value ? shelf.add(n) : shelf.delete(n)));
       return { ...prev, ownedOmnibus: [...shelf].sort(byNumber) };
     });
+    // An older message's Undo would take this book back as well.
+    setCall(null);
   }
 
   function openView(id) {
     if (id === view) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "instant" : "smooth" });
       return;
     }
     setFolded(false);
@@ -186,6 +189,12 @@ export default function App() {
   function jumpToArc(id) {
     toggleArc(id);
     setJump({ arcId: id });
+  }
+
+  // The list has moved on to the next arc by now, so take the page along.
+  function closeTriumph() {
+    setTriumph(null);
+    if (triumph.kind === "arc" && address === "episodes" && openArc) setJump({ arcId: openArc });
   }
 
   function exportBackup() {
@@ -244,6 +253,13 @@ export default function App() {
         </p>
       )}
 
+      {canSave && !kept && (
+        <p className="warning" role="alert">
+          Your last change couldn&apos;t be saved, because this browser&apos;s storage is full or blocked. Export a backup
+          from the Flag view to keep it.
+        </p>
+      )}
+
       <Hero
         seen={seen}
         next={next}
@@ -267,7 +283,7 @@ export default function App() {
           <Cloth />
         </div>
         {shown === "episodes" && (
-          <Episodes seen={seen} next={next} openArc={openArc} jump={jump} onOpenArc={toggleArc} onSet={setEpisode} onSetAll={setWholeArc} onOpenBooks={() => openView("books")} />
+          <Episodes seen={seen} next={next} openArc={openArc} jump={jump} onOpenArc={toggleArc} onSet={setEpisodes} onSetAll={setWholeArc} onOpenBooks={() => openView("books")} />
         )}
         {shown === "books" && <Books owned={owned} onSet={setOmnibus} />}
         {shown === "flag" && (
@@ -304,7 +320,7 @@ export default function App() {
           onClose={() => setAsking(null)}
         />
       )}
-      {triumph && <Triumph key={`${triumph.kind}-${triumph.arcId}`} {...triumph} next={next} onClose={() => setTriumph(null)} />}
+      {triumph && <Triumph key={`${triumph.kind}-${triumph.arcId}`} {...triumph} next={next} onClose={closeTriumph} />}
 
       <input ref={backupInput} type="file" accept="application/json,.json" hidden onChange={handleBackupPicked} />
     </div>

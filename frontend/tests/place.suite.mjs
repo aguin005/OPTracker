@@ -63,6 +63,23 @@ export default {
     await expect.poll(() => total(saved, page)).toBe(0);
   },
 
+  "a tap on the dialog itself, or selecting the number, does not close it": async ({ open, expect }) => {
+    const page = await open();
+    const dialog = await openDialog(page);
+    const input = dialog.getByRole("textbox");
+    await input.fill("777");
+    const [sheet, field] = [await dialog.boundingBox(), await input.boundingBox()];
+    const line = field.y + field.height / 2;
+    await page.mouse.click(sheet.x + 10, line);
+    await expect(input).toHaveValue("777");
+    // Selecting the number from right to left, and letting go outside.
+    await page.mouse.move(field.x + field.width / 2, line);
+    await page.mouse.down();
+    await page.mouse.move(sheet.x - 60, line, { steps: 5 });
+    await page.mouse.up();
+    await expect(input).toHaveValue("777");
+  },
+
   "dragging the marker round the ring sets your place": async ({ open, expect, saved }) => {
     const page = await open();
     const top = await page.locator(".scene").evaluate((svg) => {

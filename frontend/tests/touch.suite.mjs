@@ -64,6 +64,57 @@ export default {
     await expect.poll(async () => (await saved(page)).ownedOmnibus).toEqual([33]);
   },
 
+  "a raised flag is whole on a phone": async ({ open, expect, range }) => {
+    const page = await open({ mobile: true, hash: "water7", seed: { watchedByArc: { water7: range(207, 324) } } });
+    for (const [width, height] of [[320, 568], [360, 640], [390, 664], [390, 844], [844, 390]]) {
+      await page.setViewportSize({ width, height });
+      await cell(page, 325).tap();
+      const flag = page.getByRole("dialog");
+      await expect(flag).toBeVisible();
+      expect(await flag.locator("svg").first().evaluate((svg) => svg.getBoundingClientRect().top), `${width} by ${height}`).toBeGreaterThanOrEqual(0);
+      await expect(flag.getByRole("button")).toBeInViewport({ ratio: 1 });
+      await flag.getByRole("button").tap();
+      await cell(page, 325).tap();
+    }
+  },
+
+  "after clearing an arc the next one is on screen": async ({ open, expect, range }) => {
+    const page = await open({ mobile: true, hash: "episodes", seed: { watchedByArc: { "east-blue": range(1, 60) } } });
+    await cell(page, 61).tap();
+    await page.getByRole("button", { name: "Sail on" }).tap();
+    await expect(page.locator("#arc-alabasta .arc-row")).toBeInViewport({ ratio: 0.95 });
+    await expect(cell(page, 62)).toBeInViewport({ ratio: 0.95 });
+  },
+
+  "an arc opened from a link keeps clear of the notch": async ({ open, expect }) => {
+    const page = await open({ mobile: true });
+    const session = await page.context().newCDPSession(page);
+    await session.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 59, bottom: 34 } });
+    const point = await page.locator(".ring-arc").nth(9).locator(".ring-hit").evaluate((path) => {
+      const at = path.getPointAtLength(path.getTotalLength() / 2).matrixTransform(path.getScreenCTM());
+      return [at.x, at.y];
+    });
+    await page.touchscreen.tap(...point);
+    await expect(page).toHaveURL(/#wano$/);
+    await expect.poll(async () => Math.round((await page.locator("#arc-wano .arc-row").boundingBox()).y)).toBe(59);
+  },
+
+  "episode numbers keep apart on the narrowest phones": async ({ open, expect }) => {
+    const page = await open({ mobile: true, hash: "egghead" });
+    for (const width of [320, 344, 360, 390]) {
+      await page.setViewportSize({ width, height: 640 });
+      const spare = await page.evaluate(async () => {
+        await document.fonts.ready;
+        const text = document.createRange();
+        return Math.min(...[...document.querySelectorAll(".episode")].map((button) => {
+          text.selectNodeContents(button.firstElementChild);
+          return button.getBoundingClientRect().width - text.getBoundingClientRect().width;
+        }));
+      });
+      expect(spare, `${width} wide`).toBeGreaterThan(2);
+    }
+  },
+
   "nothing needs sideways scrolling on a narrow phone": async ({ open, expect }) => {
     const page = await open({ mobile: true });
     await page.setViewportSize({ width: 320, height: 568 });

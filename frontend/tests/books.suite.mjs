@@ -52,6 +52,16 @@ export default {
     await expect(flag).toHaveCount(0);
   },
 
+  "Undo never takes back a book you shelved in the meantime": async ({ open, expect, saved }) => {
+    const page = await open({ mobile: true });
+    await page.getByRole("button", { name: "Mark watched" }).tap();
+    await page.getByRole("button", { name: "Books" }).tap();
+    await expect(page.getByRole("button", { name: "Undo" })).toBeVisible();
+    await book(page, 3).tap();
+    await expect(page.getByRole("button", { name: "Undo" })).toHaveCount(0);
+    await expect.poll(() => saved(page)).toEqual({ version: 1, watchedByArc: { "east-blue": [1] }, ownedOmnibus: [3] });
+  },
+
   "the bounty, rank and flag steps follow your progress": async ({ open, expect, range }) => {
     const page = await open({ seed: { ownedOmnibus: range(1, 19) }, hash: "flag" });
     await expect(page.locator(".head-stat")).toHaveText("3 of 9 steps drawn");

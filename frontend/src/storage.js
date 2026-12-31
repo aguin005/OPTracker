@@ -65,11 +65,14 @@ function serialize(data, space) {
 
 // Works like useState for the whole app's data, except it starts from what's
 // in localStorage, writes every change back, and picks up changes saved by
-// other open tabs so two tabs can't quietly overwrite each other.
+// other open tabs so two tabs can't quietly overwrite each other. The third
+// thing it returns is whether the last change was saved.
 export function useSavedData() {
   const [data, setData] = useState(readSavedData);
+  const [kept, setKept] = useState(true);
 
   useEffect(() => {
+    let saved = true;
     try {
       const json = serialize(data);
       // Skipping identical writes keeps two open tabs from bouncing the same
@@ -79,7 +82,9 @@ export function useSavedData() {
       }
     } catch (err) {
       console.error("Couldn't save progress", err);
+      saved = false;
     }
+    queueMicrotask(() => setKept(saved));
   }, [data]);
 
   useEffect(() => {
@@ -91,7 +96,7 @@ export function useSavedData() {
     return () => window.removeEventListener("storage", handleStorage);
   }, []);
 
-  return [data, setData];
+  return [data, setData, kept];
 }
 
 // False when the browser refuses to store anything for this page, for
@@ -120,7 +125,10 @@ export function requestPersistentStorage() {
 
 export async function downloadBackup(data) {
   const json = serialize(data, 2);
-  const name = `one-piece-tracker-${new Date().toISOString().slice(0, 10)}.json`;
+  // The date on this device's calendar. An ISO date would be the one in London.
+  const now = new Date();
+  const day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+  const name = `one-piece-tracker-${day}.json`;
 
   // On phones, hand the file to the share sheet, where it can be saved to
   // Files, AirDropped, or sent anywhere. That includes the home screen app.

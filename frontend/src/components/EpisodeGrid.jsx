@@ -16,16 +16,17 @@ export default function EpisodeGrid({ arc, seen, upNext, onSet }) {
   const [picked, setPicked] = useState(null);
   const { ref, handlers, onKeyClick } = usePaint(
     (n) => watched.has(n),
-    (n, value, cell) => {
-      onSet(n, value);
-      pop(cell.firstElementChild);
+    (numbers, value, cells) => {
+      onSet(numbers, value);
+      cells.forEach((cell) => pop(cell.firstElementChild));
     }
   );
   const tabStop = picked ?? (upNext >= arc.start && upNext <= last ? upNext : arc.start);
 
   function onKeyDown(event) {
     const step = STEPS[event.key];
-    if (!step) return;
+    // With another key held down, the arrows belong to the browser.
+    if (!step || event.altKey || event.ctrlKey || event.metaKey) return;
     event.preventDefault();
     const to = Number(event.target.dataset.n) + step;
     if (to >= arc.start && to <= last) ref.current.querySelector(`[data-n="${to}"]`).focus();

@@ -38,8 +38,8 @@ let browser, shots;
 async function runTest(base, suite, index, test) {
   const contexts = [], errors = [];
   let timer;
-  async function open({ seed, hash = "", mobile, time, clock, serviceWorkers = "block", init } = {}) {
-    const context = await browser.newContext({ ...(mobile ? phone : { viewport: { width: 1280, height: 900 } }), reducedMotion: "reduce", serviceWorkers });
+  async function open({ seed, hash = "", mobile, time, clock, serviceWorkers = "block", init, timezoneId } = {}) {
+    const context = await browser.newContext({ ...(mobile ? phone : { viewport: { width: 1280, height: 900 } }), reducedMotion: "reduce", serviceWorkers, timezoneId });
     contexts.push(context);
     context.setDefaultTimeout(3000);
     context.on("page", (page) => page.on("pageerror", (error) => errors.push(error.message)));
