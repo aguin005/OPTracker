@@ -999,7 +999,7 @@ button {
   display: grid;
   place-items: center;
   height: 46px;
-  font-size: clamp(11px, 3.4vw, 16px);
+  font-size: clamp(12px, 3.4vw, 16px);
   font-weight: 700;
   text-align: center;
 }
@@ -1009,7 +1009,7 @@ button {
 /* So that 1096 and 1097 don't run together. */
 @media (max-width: 359px) {
   .episode {
-    letter-spacing: -0.03em;
+    letter-spacing: -0.07em;
   }
 }
 /* Watched episodes in a row are one long bone. */
