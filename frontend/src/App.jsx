@@ -127,8 +127,10 @@ export default function App() {
     tellWithUndo(`Episode ${episode} watched.`);
   }
 
-  function setEpisode(n, value) {
-    editEpisodes([arcOf(n)], (episodes) => (value ? episodes.add(n) : episodes.delete(n)));
+  // One episode, or the few in a row that a quick drag passed over.
+  function setEpisodes(numbers, value) {
+    editEpisodes([arcOf(numbers[0])], (episodes) => numbers.forEach((n) => (value ? episodes.add(n) : episodes.delete(n))));
+    const n = Math.min(...numbers);
     // Jumped ahead? Offer to fill in everything before it.
     const missed = value ? n - 1 - all.filter((episode) => episode < n).length : 0;
     if (missed > 0 && !all.includes(n - 1)) {
@@ -157,14 +159,15 @@ export default function App() {
     tellWithUndo(last ? `Watched up to episode ${last}.` : "Back to the very start.");
   }
 
-  function setOmnibus(number, value) {
+  function setOmnibus(numbers, value) {
     byHand.current = true;
     setData((prev) => {
       const shelf = new Set(prev.ownedOmnibus);
-      if (value) shelf.add(number);
-      else shelf.delete(number);
+      numbers.forEach((n) => (value ? shelf.add(n) : shelf.delete(n)));
       return { ...prev, ownedOmnibus: [...shelf].sort(byNumber) };
     });
+    // An older message's Undo would take this book back as well.
+    setCall(null);
   }
 
   function openView(id) {
@@ -267,7 +270,7 @@ export default function App() {
           <Cloth />
         </div>
         {shown === "episodes" && (
-          <Episodes seen={seen} next={next} openArc={openArc} jump={jump} onOpenArc={toggleArc} onSet={setEpisode} onSetAll={setWholeArc} onOpenBooks={() => openView("books")} />
+          <Episodes seen={seen} next={next} openArc={openArc} jump={jump} onOpenArc={toggleArc} onSet={setEpisodes} onSetAll={setWholeArc} onOpenBooks={() => openView("books")} />
         )}
         {shown === "books" && <Books owned={owned} onSet={setOmnibus} />}
         {shown === "flag" && (

@@ -16,9 +16,9 @@ export default function EpisodeGrid({ arc, seen, upNext, onSet }) {
   const [picked, setPicked] = useState(null);
   const { ref, handlers, onKeyClick } = usePaint(
     (n) => watched.has(n),
-    (n, value, cell) => {
-      onSet(n, value);
-      pop(cell.firstElementChild);
+    (numbers, value, cells) => {
+      onSet(numbers, value);
+      cells.forEach((cell) => pop(cell.firstElementChild));
     }
   );
   const tabStop = picked ?? (upNext >= arc.start && upNext <= last ? upNext : arc.start);

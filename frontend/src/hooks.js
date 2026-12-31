@@ -91,14 +91,19 @@ export function useAddress() {
 const HOLD_MS = 350;
 const MOVE_SLOP = 10;
 
+// A quick drag is only heard from now and then. Looking this often along the
+// way, in pixels, is enough to find every button it passed over.
+const PAINT_STEP = 10;
+
 // Every way of switching numbered buttons on and off, for the episode tiles
 // and the omnibus books alike. Each button carries its number in `data-n`.
 //  - mouse or pen: press and drag across a run to paint it
 //  - finger: tap to toggle, swipe to scroll the page as usual, or press and
 //    hold for a moment and then drag to paint a run
 //  - keyboard: Enter or Space toggles the focused button
-// `onSet(n, value, element)` switches one of them. Spread `handlers` on the
-// container, and `onKeyClick` on every button.
+// `onSet(numbers, value, elements)` switches them: usually one at a time, or a
+// few at once in a quick drag. Spread `handlers` on the container, and
+// `onKeyClick` on every button.
 export function usePaint(isOn, onSet) {
   const ref = useRef(null);
   const gesture = useRef(null);
@@ -120,8 +125,8 @@ export function usePaint(isOn, onSet) {
 
   function startPainting(g) {
     g.painting = true;
-    g.last = g.n;
-    onSet(g.n, g.value, g.tile);
+    g.painted = new Set([g.n]);
+    onSet([g.n], g.value, [g.tile]);
   }
 
   function onPointerDown(event) {
@@ -156,12 +161,18 @@ export function usePaint(isOn, onSet) {
       }
       return;
     }
-    const tile = tileFrom(document.elementFromPoint(event.clientX, event.clientY));
-    if (!tile) return;
-    const n = Number(tile.dataset.n);
-    if (n === g.last) return;
-    g.last = n;
-    if (isOn(n) !== g.value) onSet(n, g.value, tile);
+    const [across, down] = [event.clientX - g.x, event.clientY - g.y];
+    const steps = Math.ceil(Math.hypot(across, down) / PAINT_STEP);
+    const tiles = [];
+    for (let i = 1; i <= steps; i += 1) {
+      const tile = tileFrom(document.elementFromPoint(g.x + (across * i) / steps, g.y + (down * i) / steps));
+      const n = Number(tile?.dataset.n);
+      if (!tile || g.painted.has(n)) continue;
+      g.painted.add(n);
+      if (isOn(n) !== g.value) tiles.push(tile);
+    }
+    [g.x, g.y] = [event.clientX, event.clientY];
+    if (tiles.length) onSet(tiles.map((tile) => Number(tile.dataset.n)), g.value, tiles);
   }
 
   function onPointerEnd(event) {
@@ -171,14 +182,14 @@ export function usePaint(isOn, onSet) {
     gesture.current = null;
     // A quick tap with a finger toggles the button it landed on. A cancel
     // means the browser took the touch over to scroll, so nothing changes.
-    if (event.type === "pointerup" && !g.painting) onSet(g.n, g.value, g.tile);
+    if (event.type === "pointerup" && !g.painting) onSet([g.n], g.value, [g.tile]);
   }
 
   // Pointers are handled above. A click with no pointer behind it (detail 0)
   // comes from the keyboard.
   function onKeyClick(event) {
     const n = Number(event.currentTarget.dataset.n);
-    if (event.detail === 0) onSet(n, !isOn(n), event.currentTarget);
+    if (event.detail === 0) onSet([n], !isOn(n), [event.currentTarget]);
   }
 
   const handlers = {
