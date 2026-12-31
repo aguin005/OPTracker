@@ -5,8 +5,9 @@
 //   you're online, with the copy saved last time as the offline fallback.
 // - Built files in assets/ (code, styles and fonts): their names
 //   include a hash of their contents, so a saved copy is always right. The
-//   build lists them all in precache.json. Each time a page is saved, files
-//   missing from the cache are added and ones no longer listed are cleared.
+//   build lists them all in precache.json. A page is only saved once every file
+//   listed is there, and only then are the older ones cleared, so an update
+//   that's cut off halfway leaves the last whole version to fall back on.
 // - Icons and the manifest: answered from the saved copy when there is one,
 //   and refreshed in the background.
 
@@ -19,24 +20,23 @@ const EXTRAS = ["manifest.webmanifest", "icon.svg", "favicon.png", "apple-touch-
 // same for everyone, so a saved copy always counts as a match.
 const findSaved = (request) => caches.match(request, { ignoreVary: true });
 
-async function saveAssets() {
-  const response = await fetch(new URL("precache.json", SHELL), { cache: "no-cache" });
-  if (!response.ok) return;
-  const listed = new Set((await response.json()).map((name) => new URL(name, SHELL).href));
-  const cache = await caches.open(APP_CACHE);
-  const saved = new Set();
-  for (const { url } of await cache.keys()) {
-    if (!new URL(url).pathname.includes("/assets/")) continue;
-    if (listed.has(url)) saved.add(url);
-    else await cache.delete(url);
-  }
-  // One failed download shouldn't lose the rest, it's picked up next time.
-  await Promise.all([...listed].filter((url) => !saved.has(url)).map((url) => cache.add(url).catch(() => {})));
-}
-
 async function saveShell(response) {
-  await (await caches.open(APP_CACHE)).put(SHELL, response);
-  await saveAssets();
+  const page = await response.clone().text();
+  const list = await fetch(new URL("precache.json", SHELL), { cache: "no-cache" });
+  if (!list.ok) return;
+  const listed = new Set((await list.json()).map((name) => new URL(name, SHELL).href));
+  // Right after an update the browser can still hand out the page before it,
+  // which asks for files that aren't on the new list.
+  const wanted = [...page.matchAll(/(?:src|href)="([^"]*assets\/[^"]+)"/g)].map(([, name]) => new URL(name, SHELL).href);
+  if (wanted.some((url) => !listed.has(url))) return;
+
+  const cache = await caches.open(APP_CACHE);
+  const saved = (await cache.keys()).map(({ url }) => url).filter((url) => new URL(url).pathname.includes("/assets/"));
+  // One failed download shouldn't lose the rest, it's picked up next time.
+  const added = await Promise.allSettled([...listed].filter((url) => !saved.includes(url)).map((url) => cache.add(url)));
+  if (added.some(({ status }) => status === "rejected")) return;
+  await cache.put(SHELL, response);
+  await Promise.all(saved.filter((url) => !listed.has(url)).map((url) => cache.delete(url)));
 }
 
 self.addEventListener("install", (event) => {

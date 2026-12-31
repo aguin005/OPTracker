@@ -117,6 +117,40 @@ export default {
     await expect(page.locator(".steps li")).toHaveCount(9);
   },
 
+  "a half-finished update leaves the offline copy working": async ({ open, expect, errors, base }) => {
+    const page = await open({ serviceWorkers: "allow", seed: { watchedByArc: { "east-blue": [1, 2, 3] } } });
+    const context = page.context();
+    const names = () => page.evaluate(async () => {
+      const keys = await Promise.all((await caches.keys()).map(async (name) => (await caches.open(name)).keys()));
+      return keys.flat().map(({ url }) => url.split("/").at(-1)).sort();
+    });
+    await expect.poll(async () => (await names()).length).toBeGreaterThan(10);
+    await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+    const before = await names();
+    const html = await (await page.request.get(base)).text();
+    const list = await (await page.request.get(`${base}precache.json`)).json();
+    const script = html.match(/index-[\w-]+\.js/)[0];
+    const inNew = (text) => text.replaceAll(script, "index-new.js");
+    let asked = 0;
+    await context.route(/index-new\.js/, (route) => route.abort());
+    await context.route(/precache\.json/, (route) => (asked += 1, route.fulfill({ json: JSON.parse(inNew(JSON.stringify(list))) })));
+    // First the new list with the old page, which the browser can still have
+    // from a few minutes ago. Then the new page, but not the script it needs.
+    for (const body of [html, inNew(html)]) {
+      const last = asked;
+      await context.route(/OPTracker\/$/, (route) => route.fulfill({ contentType: "text/html", body }));
+      await page.reload();
+      await expect.poll(() => asked).toBeGreaterThan(last);
+      await page.waitForTimeout(200);
+      expect(await names()).toEqual(before);
+    }
+    await context.unrouteAll();
+    errors.length = 0;
+    await context.setOffline(true);
+    await page.reload();
+    await expect(page.locator(".numeral")).toHaveText("4");
+  },
+
   "it still opens with no connection": async ({ open, expect }) => {
     const page = await open({ serviceWorkers: "allow", seed: { watchedByArc: { "east-blue": [1, 2, 3] } } });
     const missing = () => page.evaluate(async () => {
