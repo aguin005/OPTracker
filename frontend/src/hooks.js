@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
@@ -45,6 +45,20 @@ export function useGlide(target, { from = target, duration = 900 } = {}) {
 
   return jump ? target : shown;
 }
+
+// True for anything on its way out (see Linger.jsx).
+export const Leaving = createContext(false);
+
+// Where the screen was last touched or clicked, so that whatever opens can come
+// from there. Safari doesn't focus a button that's tapped, so the focus alone
+// doesn't tell. With a keyboard, or a while later, there's no such place.
+let lastPress = null;
+if (typeof window !== "undefined") {
+  const remember = ({ clientX: x, clientY: y, timeStamp }) => (lastPress = { x, y, timeStamp });
+  window.addEventListener("pointerup", remember, true);
+  window.addEventListener("keydown", () => (lastPress = null), true);
+}
+export const pressedAt = () => (lastPress && performance.now() - lastPress.timeStamp < 700 ? lastPress : null);
 
 // Which view is open, kept in the address: #books, #flag, #episodes, or an
 // arc like #wano. That gives every arc its own link, and lets the phone's back

@@ -115,6 +115,23 @@ export default {
     }
   },
 
+  "numbers stay on their bone, also at its ends": async ({ open, expect, range }) => {
+    const page = await open({ mobile: true, hash: "wano", seed: { watchedByArc: { wano: range(890, 1085) } } });
+    for (const width of [320, 390, 430]) {
+      await page.setViewportSize({ width, height: 640 });
+      const spare = await page.evaluate(async () => {
+        await document.fonts.ready;
+        const text = document.createRange();
+        return Math.min(...[...document.querySelectorAll(".run-starts, .run-ends")].map((button) => {
+          text.selectNodeContents(button.firstElementChild);
+          const [cell, number, shaft] = [button.getBoundingClientRect(), text.getBoundingClientRect(), getComputedStyle(button, "::before")];
+          return Math.min(number.left - cell.left - parseFloat(shaft.left), cell.right - parseFloat(shaft.right) - number.right);
+        }));
+      });
+      expect(spare, `${width} wide`).toBeGreaterThan(0);
+    }
+  },
+
   "nothing needs sideways scrolling on a narrow phone": async ({ open, expect }) => {
     const page = await open({ mobile: true });
     await page.setViewportSize({ width: 320, height: 568 });

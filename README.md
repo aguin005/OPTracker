@@ -54,7 +54,7 @@ when you've seen every episode and filled the bookshelf.
 - **A bounty.** Every episode and omnibus raises it, until it matches Luffy's own 3,000,000,000 berries. On the way you
   go from Rookie Pirate to Supernova, Warlord of the Sea, Emperor of the Sea and King of the Pirates.
 - **Raise the flag.** Clear an arc, fill the shelf or finish the voyage, and its flag comes down over the screen.
-- **A Den Den Mushi** in a straw hat that calls with messages.
+- **A Den Den Mushi** in a straw hat that calls with messages. Pull one down to put it away.
 - **Links and the back button.** Every arc has its own address, like `#wano`.
 - **Backups.** Export your progress to a file, and import it on another device.
 - **Keyboard and accessibility support.** Arrow keys move around the episodes. With Reduce Motion on, nothing moves, and
@@ -158,7 +158,7 @@ any static host, not only GitHub Pages.
 In `frontend`, run `npm test`, which builds the app if the sources have changed and runs every suite at once; it needs
 Playwright and its Chromium, from the project or installed globally. `node tests/run.mjs books` runs only the suites
 whose file name contains that word. The suites cover marking episodes, the episode grid, books and your flag, views
-and links and offline use, setting your place, backups and saved data, touch on a phone, the twelve seas, and whether the words on glass are readable.
+and links and offline use, setting your place, backups and saved data, touch on a phone, the twelve seas, whether the words on glass are readable, and what's on screen while things move.
 
 ### How it's built
 
@@ -174,6 +174,7 @@ React and Vite, with plain CSS, under `frontend/`.
   "Twelve seas".
 - `src/components/Glass.jsx` is the pane of glass behind the tabs and messages. Chrome and Edge bend what's behind its rim,
   and other browsers show it frosted.
+- `src/components/Linger.jsx` keeps something on the page a moment longer, so that it can leave instead of vanishing.
 - `public/sw.js` is the service worker that keeps the app working offline.
 
 The fonts are Sansita and LINE Seed JP, both under the SIL Open Font License. See `frontend/src/fonts/LICENSES.txt`.

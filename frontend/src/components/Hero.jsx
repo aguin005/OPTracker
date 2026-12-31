@@ -43,6 +43,12 @@ export default function Hero({ seen, next, place, rank, bounty, complete, onMark
     where = spot ? there.short : "The very start";
   }
 
+  // Once you've marked one, every number that comes up pushes the last one out.
+  const [rolled, setRolled] = useState({ now: numeral, was: null, held: spot !== null });
+  if (rolled.now !== numeral || rolled.held !== (spot !== null)) {
+    setRolled({ now: numeral, was: spot === null && laughs && rolled.now !== numeral ? rolled.now : null, held: spot !== null });
+  }
+
   return (
     <header className={`hero ${arriving ? "hero-arriving" : ""}`} data-arc={there.id}>
       <div className="hero-flag">
@@ -68,7 +74,8 @@ export default function Hero({ seen, next, place, rank, bounty, complete, onMark
 
       <div className="deck">
         <div className="up-next" style={{ "--digits": Math.max(3, String(numeral).length) }}>
-          <p className="numeral">
+          <p className="numeral" style={{ "--way": rolled.was > numeral ? -1 : 1 }}>
+            {rolled.was !== null && <span key={`was ${rolled.was}`} className="numeral-old" data-was={rolled.was} aria-hidden="true" />}
             <span key={numeral} className={laughs && spot === null ? "numeral-new" : ""}>{numeral}</span>
           </p>
           <p className="up-next-where">
