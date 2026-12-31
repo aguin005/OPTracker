@@ -41,6 +41,12 @@ export default function Tabs({ views, view, onOpen }) {
   function onPointerMove(event) {
     const g = drag.current;
     if (g?.id !== event.pointerId || g.done) return;
+    // A mouse button let go somewhere else on the page: nothing's held any more.
+    if (!event.buttons) {
+      drag.current = null;
+      setHeld(null);
+      return;
+    }
     if (!g.moved && Math.abs(event.clientX - g.x) < DRAG_SLOP) return;
     if (!g.moved) bar.current.setPointerCapture(event.pointerId);
     g.moved = true;
@@ -77,9 +83,10 @@ export default function Tabs({ views, view, onOpen }) {
           type="button"
           className={`tab tab-${tab.icon}`}
           aria-current={tab.id === view || (tab.id === "episodes" && !view) ? "page" : undefined}
-          onClick={() => {
+          onClick={(event) => {
             // Letting go of the drop over a tab can count as a click on it too.
-            if (!drag.current?.moved) onOpen(tab.id);
+            // A click from the keyboard has no pointer behind it (detail 0).
+            if (!drag.current?.moved || event.detail === 0) onOpen(tab.id);
           }}
         >
           {label(tab)}

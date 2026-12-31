@@ -60,6 +60,35 @@ export default {
     await expect(page.locator(".book")).toHaveCount(38);
   },
 
+  "the drop on the tabs only follows a pressed mouse, and the keyboard works after a drag": async ({ open, expect }) => {
+    const page = await open();
+    const middle = async (name) => {
+      const box = await tab(page, name).boundingBox();
+      return [box.x + box.width / 2, box.y + box.height / 2];
+    };
+    const [x, y] = await middle("Books");
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y + 200, { steps: 4 });
+    await page.mouse.up();
+    await page.mouse.move(x + 40, y, { steps: 4 });
+    await expect(page.locator(".tabs-held")).toHaveCount(0);
+    await page.mouse.down();
+    await page.mouse.move(...(await middle("Flag")), { steps: 6 });
+    await expect(page.locator(".tabs-held")).toHaveCount(1);
+    await page.mouse.up();
+    await expect(page).toHaveURL(/#flag$/);
+    await tab(page, "Books").focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#books$/);
+  },
+
+  "with Reduce Motion, tapping the open tab goes to the top at once": async ({ open, expect }) => {
+    const page = await open({ mobile: true, hash: "books" });
+    await page.evaluate(() => scrollTo(0, 900));
+    expect(await tab(page, "Books").evaluate((button) => (button.click(), scrollY))).toBe(0);
+  },
+
   "links open their view or arc, and unknown ones go home": async ({ open, expect }) => {
     const page = await open({ hash: "egghead", mobile: true });
     await expect(page.locator("#arc-egghead .arc-row")).toHaveAttribute("aria-expanded", "true");

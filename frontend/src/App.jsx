@@ -10,7 +10,7 @@ import Tabs from "./components/Tabs";
 import Toast from "./components/Toast";
 import Triumph from "./components/Triumph";
 import { ARCS, FLAG_STEPS, TOTAL_EPISODES, TOTAL_OMNIBUS, arcEpisodes, arcOf, bountyFor, count, flagStepFor, lastEpisode, nextStop, plural, rankFor } from "./data";
-import { useAddress } from "./hooks";
+import { prefersReducedMotion, useAddress } from "./hooks";
 import { byNumber, canUseStorage, downloadBackup, emptyData, readBackupFile, useSavedData } from "./storage";
 
 // How long a message stays, longer when there's something to answer.
@@ -172,7 +172,7 @@ export default function App() {
 
   function openView(id) {
     if (id === view) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "instant" : "smooth" });
       return;
     }
     setFolded(false);
