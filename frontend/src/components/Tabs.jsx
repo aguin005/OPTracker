@@ -42,7 +42,7 @@ export default function Tabs({ views, view, onOpen }) {
     const g = drag.current;
     if (g?.id !== event.pointerId || g.done) return;
     // A mouse button let go somewhere else on the page: nothing's held any more.
-    if (!event.buttons) {
+    if (event.pointerType === "mouse" && !event.buttons) {
       drag.current = null;
       setHeld(null);
       return;
