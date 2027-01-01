@@ -58,6 +58,39 @@ export default {
     expect(await page.evaluate(() => scrollY)).toBe(before);
   },
 
+  "a tap right after a fast drag still counts": async ({ open, expect }) => {
+    const page = await open({ mobile: true });
+    const touch = await finger(page);
+    const flick = async (from, to) => {
+      await touch.down(from);
+      await touch.move(from, to);
+      await touch.up();
+    };
+    const tab = (name) => page.getByRole("button", { name, exact: true });
+    const [home, flag] = [await middle(tab("Home")), await middle(tab("Flag"))];
+    await flick(home, flag);
+    await expect(tab("Flag")).toHaveAttribute("aria-current", "page");
+    await tab("Books").tap();
+    await expect(tab("Books")).toHaveAttribute("aria-current", "page");
+    await tab("Home").tap();
+
+    // The message is pulled away to get at the button behind it.
+    await page.getByRole("button", { name: "Mark watched" }).tap();
+    const [x, y] = await middle(page.locator(".toast p"));
+    await flick([x, y], [x, y + 80]);
+    await page.getByRole("button", { name: "Set your place" }).tap();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.getByRole("button", { name: "Cancel" }).tap();
+
+    // And the ring's marker, which asks where you are when it's let go.
+    const place = await page.locator(".ring-place > circle").boundingBox();
+    const from = [place.x + place.width / 2, place.y + place.height / 2];
+    await flick(from, [from[0] + 20, from[1] - 90]);
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.getByRole("button", { name: "Cancel" }).tap();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  },
+
   "a tap shelves a book": async ({ open, expect, saved }) => {
     const page = await open({ mobile: true, hash: "books" });
     await page.locator('.book[data-n="33"]').tap();

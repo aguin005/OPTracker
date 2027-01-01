@@ -1,4 +1,4 @@
-import { createContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createContext, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
@@ -105,6 +105,21 @@ export function useAddress() {
   return [useSyncExternalStore(subscribeToAddress, readHash, () => ""), goTo];
 }
 
+// While a finger moves something of ours, the browser keeps out of it. It would
+// scroll along otherwise, even where nothing scrolls, and when a fast drag lets
+// go that runs on unseen and swallows the next tap.
+export function useHeldPage(ref, isHeld) {
+  const held = useEffectEvent(isHeld);
+  useEffect(() => {
+    const element = ref.current;
+    function holdPage(event) {
+      if (event.cancelable && held()) event.preventDefault();
+    }
+    element.addEventListener("touchmove", holdPage, { passive: false });
+    return () => element.removeEventListener("touchmove", holdPage);
+  }, [ref]);
+}
+
 // How long a finger has to rest before dragging paints, and how far it can
 // wander before that counts as a scroll instead.
 const HOLD_MS = 350;
@@ -127,15 +142,7 @@ export function usePaint(isOn, onSet) {
   const ref = useRef(null);
   const gesture = useRef(null);
 
-  // Once a held finger starts painting, keep the page from scrolling under it.
-  useEffect(() => {
-    const element = ref.current;
-    function holdPage(event) {
-      if (gesture.current?.painting) event.preventDefault();
-    }
-    element.addEventListener("touchmove", holdPage, { passive: false });
-    return () => element.removeEventListener("touchmove", holdPage);
-  }, []);
+  useHeldPage(ref, () => gesture.current?.painting);
 
   function tileFrom(target) {
     const tile = target?.closest?.("[data-n]");

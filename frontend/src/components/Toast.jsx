@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import { Snail } from "../art/marks";
-import { Leaving, prefersReducedMotion } from "../hooks";
+import { Leaving, prefersReducedMotion, useHeldPage } from "../hooks";
 import Glass from "./Glass";
 import Linger from "./Linger";
 
@@ -17,6 +17,7 @@ function Message({ call, onAnswer, onClose }) {
   const rang = useRef(call.id);
   const [pulled, setPulled] = useState(null); // how far down it's held
   const leaving = useContext(Leaving);
+  useHeldPage(pane, () => drag.current?.moved);
 
   useEffect(() => {
     if (rang.current === call.id) return;

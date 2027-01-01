@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { PlaceShape } from "../art/marks";
 import { TOTAL_EPISODES } from "../data";
-import { useGlide } from "../hooks";
+import { useGlide, useHeldPage } from "../hooks";
 import { CENTRE, END, SEGMENTS, START, angleAt, arcPath, cutRuns, episodesBefore, pointAt, watchedRuns } from "../ring";
 
 // Every episode, wrapped around the flag. Watched ones are straw yellow, each
@@ -11,6 +11,7 @@ import { CENTRE, END, SEGMENTS, START, angleAt, arcPath, cutRuns, episodesBefore
 export default function Ring({ seen, next, place, onOpenArc, onDrag, onDrop }) {
   const marker = useRef(null);
   const [dragging, setDragging] = useState(false);
+  useHeldPage(marker, () => true);
   const drawn = useGlide(END, { from: START, duration: 1100 });
   const here = place ?? (next.episode ?? TOTAL_EPISODES + 1) - 1;
   const angle = useGlide(angleAt(here + 1), { from: START, duration: dragging ? 0 : 1100 });
