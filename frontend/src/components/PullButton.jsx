@@ -24,8 +24,9 @@ function notched(v) {
 // `onPull` hears how many it is, with everything between two whole numbers, and
 // null when it's called off. `onMark` hears how many it became, out of `most`.
 // `nudge` is true when the drop has to show itself (see hints.js), and `off` when
-// something else has come up, which ends a pull as well.
-export default function PullButton({ most, nudge, off, onPull, onMark }) {
+// something else has come up, which ends a pull as well. For `hands`, see
+// motion.js.
+export default function PullButton({ most, nudge, off, hands, onPull, onMark }) {
   const button = useRef(null);
   const gesture = useRef(null);
   const pulled = useRef(false); // the last press was a pull, so its click isn't a tap
@@ -54,8 +55,9 @@ export default function PullButton({ most, nudge, off, onPull, onMark }) {
   function begin() {
     const g = gesture.current;
     if (!g || g.on) return;
-    g.on = true;
     clearTimeout(g.rest);
+    if (!hands.take("pull")) return void stop();
+    g.on = true;
     try {
       button.current.setPointerCapture(g.id);
     } catch {
@@ -109,6 +111,7 @@ export default function PullButton({ most, nudge, off, onPull, onMark }) {
     const g = gesture.current;
     clearTimeout(g?.rest);
     cancelAnimationFrame(g?.frame);
+    hands.free("pull");
     gesture.current = null;
     return g;
   }
@@ -122,7 +125,7 @@ export default function PullButton({ most, nudge, off, onPull, onMark }) {
   }
 
   function onPointerDown(event) {
-    if (event.button !== 0 || gesture.current) return;
+    if (event.button !== 0 || gesture.current || hands.full) return;
     hush();
     pulled.current = false;
     setState({ phase: "", n: 1 });

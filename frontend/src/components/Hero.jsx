@@ -1,11 +1,14 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { startTransition, useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { JollyShape } from "../art/JollyRoger";
-import { Berry } from "../art/marks";
+import { Berry, Place } from "../art/marks";
 import { ARCS, TOTAL_EPISODES, arcEpisodes, arcOf, count, plural } from "../data";
 import { learn, useHint } from "../hints";
-import { prefersReducedMotion, useGlide } from "../hooks";
-import { lerp, spring } from "../motion";
+import { prefersReducedMotion, useGlide, useHeldPage } from "../hooks";
+import { createLift } from "../lift";
+import { DRAG_SLOP, createHands, lerp, spring } from "../motion";
 import Cloth from "./Cloth";
+import Log from "./Log";
 import Odometer from "./Odometer";
 import PullButton from "./PullButton";
 import Ring from "./Ring";
@@ -16,19 +19,31 @@ const ARRIVAL_MS = 1300;
 
 const HINTS = {
   pull: "Pull along the button to mark more",
+  lift: "Pull the flag up to see the episodes",
 };
+
+// How long after everything has come to rest the episodes are put behind the
+// flag, so that they're there before a finger is.
+const STOW_MS = 250;
 
 // The first screen, and on a computer the left half of every screen: Luffy's
 // flag flying over the sea of the arc you're in, the ring of episodes around
 // its skull, and your next episode on the water. Move the marker to another arc
 // and the sea and the island change with it. Pull along the red button, and the
-// number, the marker and the skull's jaw go with you.
+// number, the marker and the skull's jaw go with you. On a phone you can pull the
+// flag up, and there are the arc's episodes.
+//
+// Who has what: along the red button is the pull, the marker on the ring has its
+// own drag, and up and down anywhere else is the flag. Behind it a finger scrolls
+// and marks episodes as usual, and at the top of them it has the flag again.
 //
 // `away` is true while another view is open, and `busy` while a message or a
-// dialog is.
-export default function Hero({ seen, next, place, rank, bounty, complete, away, busy, onMark, onOpenArc, onPlace, onOpen }) {
+// dialog is. `recalls` goes up when you ask for the first screen as it was.
+export default function Hero({ seen, next, place, rank, bounty, complete, away, busy, recalls, onMark, onSet, onSetAll, onOpenArc, onPlace, onOpen }) {
   const hero = useRef(null);
-  const [dragged, setDragged] = useState(null); // where a held marker is, or null
+  const [hands] = useState(createHands);
+  const [carried, setCarried] = useState(null); // where a held marker is, or null
+  const dragged = useRef(false); // the last press was a drag
   const [pulled, setPulled] = useState(null); // how many episodes are pulled out of the button
   const [rolling, setRolling] = useState(false); // the number is on its wheels
   const [laughs, setLaughs] = useState(0);
@@ -42,14 +57,12 @@ export default function Hero({ seen, next, place, rank, bounty, complete, away, 
     const watched = new Set(seen[each.id]);
     return arcEpisodes(each).filter((n) => !watched.has(n));
   }), [seen]);
-  const spot = pulled !== null ? ahead[pulled - 1] : dragged ?? place;
+  const spot = pulled !== null ? ahead[pulled - 1] : carried ?? place;
 
   useEffect(() => {
-    const timer = setTimeout(() => setArriving(false), ARRIVAL_MS);
+    const timer = setTimeout(() => setArriving(false), prefersReducedMotion() ? 0 : ARRIVAL_MS);
     return () => clearTimeout(timer);
   }, []);
-
-  const hint = useHint(!arriving && !away && !busy && spot === null, allClear ? [] : ["pull"]);
 
   // ---------- The number on its wheels, and the skull's jaw ----------
 
@@ -137,8 +150,213 @@ export default function Hero({ seen, next, place, rank, bounty, complete, away, 
     setRolled({ now: numeral, was: !wheeled && !held && laughs && rolled.now !== numeral ? rolled.now : null, held, wheeled });
   }
 
+  // ---------- The flag, and the episodes behind it ----------
+
+  const [flag, setFlag] = useState("down"); // or "moving", or "up"
+  const [lift] = useState(() => createLift({ box: () => hero.current, onState: setFlag }));
+  // It only lifts on a phone, where the episodes aren't beside it, and if all of
+  // the first screen fits. If not, up and down is for scrolling the page.
+  const [lifts, setLifts] = useState(false);
+  const [stowed, setStowed] = useState(null); // the arc behind the flag while that's down
+  const inLog = flag === "down" ? stowed : there;
+  const press = useRef(null); // a finger that may become a drag
+
+  const fit = useEffectEvent(() => {
+    if (away) return;
+    const box = hero.current;
+    const [cloth, deck] = [".hero-flag", ".deck"].map((part) => box.querySelector(part));
+    const bottom = box.offsetTop + Math.max(cloth.offsetTop + cloth.offsetHeight, deck.offsetTop + deck.offsetHeight);
+    const fits = !window.matchMedia("(min-width: 900px)").matches && bottom <= window.innerHeight + 1;
+    box.style.setProperty("--flag", `${cloth.offsetWidth}px`);
+    setLifts(fits);
+    if (fits) lift.refresh();
+    else if (lift.up) lift.reset();
+  });
+  function callOff() {
+    if (press.current?.held) press.current.held.drop(true);
+    press.current = null;
+    hands.free("swipe");
+  }
+  const letGo = useEffectEvent(callOff);
+  useEffect(() => {
+    const turned = () => {
+      letGo();
+      fit();
+    };
+    fit();
+    document.fonts.ready.then(() => hero.current && fit());
+    window.addEventListener("resize", turned);
+    return () => window.removeEventListener("resize", turned);
+  }, [away]);
+  useEffect(() => () => lift.stop(), [lift]);
+
+  const resting = lifts && !arriving && !away && spot === null && flag === "down";
+  useEffect(() => {
+    if (!resting || stowed === there) return undefined;
+    const timer = setTimeout(() => startTransition(() => setStowed(there)), STOW_MS);
+    return () => clearTimeout(timer);
+  }, [resting, stowed, there]);
+
+  // Another view is open, so this one starts afresh when you're back. The
+  // episodes are only on the page once at a time.
+  const [wasAway, setWasAway] = useState(away);
+  if (wasAway !== away) {
+    setWasAway(away);
+    setStowed(null);
+  }
+  useLayoutEffect(() => {
+    if (!away) return;
+    letGo();
+    lift.reset();
+  }, [away, lift]);
+  useEffect(() => {
+    if (recalls && lift.up) lift.fly(0);
+  }, [recalls, lift]);
+
+  // A new number, or a new arc: it has another cell to land on.
+  const cellOf = useRef(null);
+  useLayoutEffect(() => {
+    const was = cellOf.current;
+    cellOf.current = { numeral, arc: there };
+    if (!was || flag === "down") return;
+    lift.refresh(was.arc !== there ? "jump" : was.numeral !== numeral ? "gently" : null);
+  }, [numeral, there, flag, lift]);
+
+  // The episodes have to be there before the flag moves.
+  function stow() {
+    if (flag === "down" && stowed !== there) flushSync(() => setStowed(there));
+  }
+
+  // With a mouse in a narrow window, the wheel does it too. One turn of it is a
+  // lot of events, and only the first of them counts.
+  const turnedAt = useRef(0);
+  function onWheel({ deltaY, target }) {
+    const since = performance.now() - turnedAt.current;
+    turnedAt.current = performance.now();
+    if (!lifts || arriving || hands.full || since < 160 || Math.abs(deltaY) < 4) return;
+    if (deltaY > 0 && flag === "down") {
+      stow();
+      lift.fly(1);
+    } else if (deltaY < 0 && flag === "up" && !target.closest(".log-scroll")?.scrollTop) lift.fly(0);
+  }
+
+  // ---------- Fingers ----------
+
+  useHeldPage(hero, () => press.current?.held);
+
+  function onPointerDown(event) {
+    if (event.button !== 0 || press.current || hands.full || arriving || event.target.closest(".ring-place, .pull, .log-scroll")) return;
+    press.current = { id: event.pointerId, x: event.clientX, y: event.clientY, held: null, moved: false };
+    // A flag on its way is caught as soon as it's touched.
+    if (lift.moving && !event.target.closest("button")) hold(event.clientY);
+  }
+
+  function hold(at) {
+    if (!hands.take("swipe")) return;
+    try {
+      hero.current.setPointerCapture(press.current.id);
+    } catch {
+      // The finger is gone already, and its end is on the way.
+    }
+    stow();
+    lift.grab(at);
+    press.current.held = lift;
+  }
+
+  function onPointerMove(event) {
+    const finger = press.current;
+    if (finger?.id !== event.pointerId) return;
+    // A mouse button let go somewhere else: nothing's held any more.
+    if (event.pointerType === "mouse" && !event.buttons) return callOff();
+    const [across, down] = [event.clientX - finger.x, event.clientY - finger.y];
+    if (!finger.held) {
+      if (Math.hypot(across, down) < DRAG_SLOP) return;
+      if (!lifts || Math.abs(across) > Math.abs(down)) return void (press.current = null);
+      hold(finger.y + Math.sign(down) * DRAG_SLOP);
+      if (!finger.held) return void (press.current = null);
+    }
+    finger.moved = true;
+    finger.held.move(event.clientY);
+  }
+
+  function onPointerUp(event) {
+    const finger = press.current;
+    if (finger?.id !== event.pointerId) return;
+    press.current = null;
+    hands.free("swipe");
+    if (finger.held) finger.held.drop(false);
+    if (finger.moved) dragged.current = true;
+    else if (flag === "up" && event.target.closest(".hero-flag, .scenery")) lift.fly(0);
+  }
+
+  function onPointerCancel(event) {
+    if (press.current?.id === event.pointerId) callOff();
+  }
+
+  // Letting go over a button isn't a click on it, and neither is a second finger.
+  // A click from the keyboard has no pointer behind it (detail 0).
+  function onClickCapture(event) {
+    if (event.detail === 0 || (!dragged.current && !hands.full)) return;
+    event.stopPropagation();
+    event.preventDefault();
+  }
+
+  const reins = useMemo(() => ({
+    grab(at) {
+      if (!hands.take("log")) return false;
+      lift.grab(at);
+      return true;
+    },
+    move: lift.move,
+    drop(cancelled) {
+      hands.free("log");
+      lift.drop(cancelled);
+    },
+  }), [hands, lift]);
+
+  const hint = useHint(!arriving && !away && !busy && spot === null && flag === "down", [!allClear && "pull", lifts && "lift"].filter(Boolean));
+  useEffect(() => {
+    if (flag === "up") learn("lift");
+  }, [flag]);
+  useEffect(() => {
+    if (hint === "lift" && !prefersReducedMotion()) lift.nudge();
+  }, [hint, lift]);
+
+  // What you're pulling out of the button shows among the episodes too.
+  const coming = flag === "up" && pulled !== null;
+  const inSight = useMemo(() => inLog && (coming ? [...seen[inLog.id], ...ahead.slice(0, pulled).filter((n) => arcOf(n) === inLog)].sort((a, b) => a - b) : seen[inLog.id]), [inLog, coming, seen, ahead, pulled]);
+
   return (
-    <header ref={hero} className={`hero ${arriving ? "hero-arriving" : ""}`} data-arc={there.id}>
+    <header
+      ref={hero}
+      className={`hero ${arriving ? "hero-arriving" : ""} ${lifts ? "hero-lifts" : ""}`}
+      data-arc={there.id}
+      onPointerDownCapture={() => (dragged.current = false)}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerCancel}
+      onClickCapture={onClickCapture}
+      onWheel={onWheel}
+    >
+      <div className="logs">
+        {inLog && (
+          <Log
+            arc={inLog}
+            seen={inSight}
+            upNext={coming ? ahead[pulled] ?? null : spot === null ? episode : null}
+            shut={flag !== "up"}
+            quick={coming}
+            onSet={onSet}
+            onSetAll={onSetAll}
+            onGrab={reins.grab}
+            onMove={reins.move}
+            onDrop={reins.drop}
+          />
+        )}
+      </div>
+      {flag === "up" && <button type="button" className="lift-down" aria-label="Lower the flag" onClick={() => lift.fly(0)} />}
+
       <div className="hero-flag">
         <h1 className="name">One Piece Tracker</h1>
         <svg className="scene" viewBox="-20 0 640 540" aria-hidden="true">
@@ -148,10 +366,11 @@ export default function Hero({ seen, next, place, rank, bounty, complete, away, 
             next={next}
             place={spot}
             quick={pulled !== null}
+            hands={hands}
             onOpenArc={onOpenArc}
-            onDrag={setDragged}
+            onDrag={setCarried}
             onDrop={(last) => {
-              setDragged(null);
+              setCarried(null);
               onPlace(last);
             }}
           />
@@ -179,7 +398,7 @@ export default function Hero({ seen, next, place, rank, bounty, complete, away, 
             {complete ? "See your flag" : "Fill your bookshelf"}
           </button>
         ) : (
-          <PullButton most={ahead.length} nudge={hint === "pull"} off={away || place !== null} onPull={pull} onMark={mark} />
+          <PullButton most={ahead.length} nudge={hint === "pull"} off={away || place !== null} hands={hands} onPull={pull} onMark={mark} />
         )}
         {hint && <p className="hint" aria-hidden="true">{HINTS[hint]}</p>}
 
@@ -191,6 +410,7 @@ export default function Hero({ seen, next, place, rank, bounty, complete, away, 
           <button type="button" className="button" onClick={() => onPlace(null)}>Set your place</button>
         </div>
       </div>
+      <span className="lift-marker" aria-hidden="true"><Place /></span>
     </header>
   );
 }

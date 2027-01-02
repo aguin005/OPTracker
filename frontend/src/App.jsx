@@ -46,6 +46,7 @@ export default function App() {
   const [asking, setAsking] = useState(null); // a question for the Confirm dialog
   const [triumph, setTriumph] = useState(null);
   const [call, setCall] = useState(null); // the message on the Den Den Mushi
+  const [recalls, setRecalls] = useState(0); // how often Home was tapped on Home
   const [canSave] = useState(canUseStorage);
   const backupInput = useRef(null);
   const byHand = useRef(false); // the last change was a tap, not an import or another tab
@@ -139,14 +140,15 @@ export default function App() {
     undoAll.current = offerUndo;
   }
 
-  // One episode, or the few in a row that a quick drag passed over.
-  function setEpisodes(numbers, value) {
+  // One episode, or the few in a row that a quick drag passed over. Over the first
+  // screen the message has less room.
+  function setEpisodes(numbers, value, { brief = false } = {}) {
     editEpisodes([arcOf(numbers[0])], (episodes) => numbers.forEach((n) => (value ? episodes.add(n) : episodes.delete(n))));
     const n = Math.min(...numbers);
     // Jumped ahead? Offer to fill in everything before it.
     const missed = value ? n - 1 - all.filter((episode) => episode < n).length : 0;
     if (missed > 0 && !all.includes(n - 1)) {
-      tell(`Episode ${n} watched.`, `Mark the ${plural(missed, "episode")} before it`, () => {
+      tell(`Episode ${n} watched.`, brief ? `Mark ${count(missed)} before it` : `Mark the ${plural(missed, "episode")} before it`, () => {
         markUpTo(n);
         tellWithUndo(`Watched up to episode ${n}.`);
       });
@@ -189,6 +191,7 @@ export default function App() {
   // `shelf` is the arc whose books to bring into view.
   function openView(id, shelf) {
     if (id === view && !shelf) {
+      if (!id) setRecalls(recalls + 1);
       window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "instant" : "smooth" });
       return;
     }
@@ -300,7 +303,10 @@ export default function App() {
         complete={overall >= 1}
         away={view !== ""}
         busy={Boolean(placing || asking || triumph || call)}
+        recalls={recalls}
         onMark={markNext}
+        onSet={(numbers, value) => setEpisodes(numbers, value, { brief: true })}
+        onSetAll={setWholeArc}
         onOpenArc={jumpToArc}
         onPlace={(start) => setPlacing({ start, preview: start })}
         onOpen={openView}

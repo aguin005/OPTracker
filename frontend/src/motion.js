@@ -14,7 +14,7 @@ export const DRAG_SLOP = 7;
 // on the way with `stop`. With reduced motion it's simply there.
 export function spring({ from, to, speed = 0, stiffness = 170, damping = 23, rest = 0.3, step, end }) {
   let [x, v, last, frame] = [from, speed, performance.now(), 0];
-  const run = { to, done: false, stop: () => ((run.done = true), cancelAnimationFrame(frame)) };
+  const run = { to, speed, done: false, stop: () => ((run.done = true), cancelAnimationFrame(frame)) };
   function land() {
     run.done = true;
     step(to);
@@ -28,6 +28,7 @@ export function spring({ from, to, speed = 0, stiffness = 170, damping = 23, res
       v += (-stiffness * (x - to) - damping * v) * dt;
       x += v * dt;
     }
+    run.speed = v;
     if (Math.abs(x - to) < rest && Math.abs(v) < rest * 12) return land();
     frame = requestAnimationFrame(tick);
     step(x);
@@ -52,6 +53,21 @@ export function speedometer() {
       if (recent.length < 2) return 0;
       const [[a, start], [b, stop]] = [recent[0], recent.at(-1)];
       return stop > start ? ((b - a) / (stop - start)) * 1000 : 0;
+    },
+  };
+}
+
+// One thing at a time: whatever has hold of the first screen keeps it until it
+// lets go, and a second finger on something else does nothing.
+export function createHands() {
+  let holder = null;
+  return {
+    take: (who) => (holder ??= who) === who,
+    free: (who) => {
+      if (holder === who) holder = null;
+    },
+    get full() {
+      return holder !== null;
     },
   };
 }

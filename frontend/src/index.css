@@ -927,7 +927,235 @@ button {
   }
 }
 
+/* Low windows, like a small phone with the browser's bars around the page: the
+   number, the sea and the gaps give way, so that all of it still fits. */
+@media (max-width: 899px) and (max-height: 565px) and (min-height: 501px), (max-width: 899px) and (max-height: 565px) and (orientation: portrait) {
+  .name {
+    padding-top: 8px;
+  }
+  .scene {
+    width: clamp(88px, (100dvh - 384px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 1.185, 100%);
+  }
+  .hero .scenery {
+    height: 76px;
+  }
+  .deck {
+    gap: 9px;
+    padding-top: 2px;
+  }
+  .up-next {
+    --largest: 70px;
+    min-height: 66px;
+    margin-bottom: 0;
+  }
+  .logs {
+    top: calc(var(--peek) + 76px);
+    bottom: calc(var(--tabs) + 115px);
+  }
+  .log-title {
+    padding-block: 0 4px;
+  }
+}
+@media (max-width: 899px) and (max-height: 350px) and (orientation: landscape) {
+  .hero .scenery {
+    height: 44px;
+  }
+  .deck {
+    gap: 6px;
+  }
+  .up-next {
+    --largest: 60px;
+    min-height: 54px;
+    margin-bottom: 0;
+  }
+  .deck .button-red {
+    min-height: 50px;
+  }
+  .scene {
+    width: min(100%, (100dvh - 116px) * 1.185);
+  }
+}
+
+/* ---------- Lifting the flag ---------- */
+
+/* On a phone the flag goes up and the sea behind it is full of episodes (see
+   lift.js). Only if the whole screen fits, since otherwise up and down has to
+   scroll it. */
+.hero-lifts {
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.hero-lifts,
+.hero-lifts :is(.hero-flag, .scenery, .deck, .button, .rank-link, .ring-arc) {
+  touch-action: none;
+}
+.hero-lifts :is(.hero-flag, .scenery) {
+  cursor: grab;
+}
+.hero-lifts .hero-flag {
+  z-index: 3;
+}
+.hero-lifts .scenery {
+  z-index: 2;
+}
+.hero-lifts .deck {
+  z-index: 1;
+}
+.hem {
+  transform-origin: 50% 0;
+}
+.numeral {
+  transform-origin: 0 0;
+}
+/* Once it moves, the sea is one surface from the horizon to the tabs. */
+.hero-lifting {
+  background: var(--sea);
+}
+.hero-lifting .deck {
+  background: none;
+  pointer-events: none;
+}
+.hero-lifting .deck :is(.button, .rank-link) {
+  pointer-events: auto;
+}
+/* Between the sea's edge, once the flag is up, and the red button. */
+.logs {
+  --peek: calc(12px + env(safe-area-inset-top));
+  position: absolute;
+  inset: calc(var(--peek) + clamp(88px, 15dvh, 160px)) 0 calc(var(--tabs) + 124px);
+  opacity: 0;
+  transform: translateY(46px);
+  visibility: hidden;
+}
+.hero-lifting .logs {
+  visibility: visible;
+}
+.log {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  color: var(--on-sea);
+}
+.log-title {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 4px max(var(--side), (100% - 560px) / 2) 10px;
+}
+.log-title p {
+  flex: none;
+  font-weight: 700;
+}
+.log-scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 10px max(var(--side), (100% - 560px) / 2) 22px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  touch-action: pan-y;
+  -webkit-mask: linear-gradient(transparent, #000 14px, #000 calc(100% - 22px), transparent);
+  mask: linear-gradient(transparent, #000 14px, #000 calc(100% - 22px), transparent);
+}
+.log-scroll::-webkit-scrollbar {
+  display: none;
+}
+.log :focus-visible {
+  outline-color: var(--on-sea);
+}
+.log .button {
+  --tint: rgb(255 255 255 / 0.5);
+  touch-action: manipulation;
+}
+@media (max-width: 420px) {
+  .log-title {
+    font-size: 14px;
+  }
+  .log-title h2 {
+    font-size: 21px;
+  }
+}
+@media (max-width: 359px) {
+  .log-title h2 {
+    font-size: 19px;
+  }
+}
+/* A phone on its side: they're where the flag was, as wide as it is (--flag),
+   and the sea stays beside them. */
+@media (max-width: 899px) and (max-height: 500px) and (orientation: landscape) {
+  .logs {
+    inset: calc(var(--peek) + 40px) auto var(--tabs) env(safe-area-inset-left);
+    width: calc(var(--flag) - env(safe-area-inset-left));
+  }
+  .hero.hero-lifting .hem {
+    display: block;
+  }
+  .log-title {
+    padding-block: 0 2px;
+    font-size: 14px;
+  }
+  .log-title h2 {
+    font-size: 18px;
+  }
+  .log .episode {
+    font-size: 12px;
+    letter-spacing: -0.03em;
+  }
+}
+@media (max-width: 700px) and (max-height: 500px) and (orientation: landscape) {
+  .log .episode {
+    letter-spacing: -0.09em;
+  }
+}
+@media (max-width: 640px) and (max-height: 500px) and (orientation: landscape) {
+  .hero {
+    --side: 12px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .deck-foot {
+    font-size: 13px;
+  }
+  .deck-foot .button {
+    padding: 0 12px;
+  }
+  .log .episodes {
+    margin: 0 -6px;
+  }
+}
+.lift-marker {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: 0;
+  width: 44px;
+  transform-origin: 50% 50.86%;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* For the keyboard. A finger pulls the flag itself, which is under this. */
+.lift-down {
+  position: absolute;
+  z-index: 4;
+  inset: 0 0 auto;
+  height: calc(40px + env(safe-area-inset-top));
+  pointer-events: none;
+}
+.lift-down:focus-visible {
+  outline-color: #fff;
+  outline-offset: -6px;
+}
+
 @media (min-width: 900px) {
+  .logs,
+  .lift-marker {
+    display: none;
+  }
   .hero {
     position: sticky;
     top: 0;

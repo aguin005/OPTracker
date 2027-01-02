@@ -42,6 +42,8 @@ when you've seen every episode and filled the bookshelf.
   laughs, and the next one is up. Undo is right there.
 - **Pull for more.** Watched a few? Pull along the button, and the number counts with your finger. Let go to mark them
   all, or move off the button to change your mind. One Undo takes them all back.
+- **Lift the flag.** On a phone, pull the flag up and the arc's episodes are on the sea behind it. Mark them there, then
+  pull the flag back down.
 - **Draw your flag.** Every episode and omnibus brings the next of the nine steps closer.
 - **Drag the marker to your place.** Already on episode 806? Pull the little skull around the ring, or tap
   **Set your place** and type the number.
@@ -161,7 +163,7 @@ In `frontend`, run `npm test`, which builds the app if the sources have changed 
 Playwright and its Chromium, from the project or installed globally. `node tests/run.mjs books` runs only the suites
 whose file name contains that word. The suites cover marking episodes, the episode grid, books and your flag, views
 and links and offline use, setting your place, backups and saved data, touch on a phone, pulling
-along the red button, the twelve seas, whether the words on glass are readable, and what's on screen while things move.
+along the red button, lifting the flag, the twelve seas, whether the words on glass are readable, and what's on screen while things move.
 
 ### How it's built
 
@@ -179,6 +181,7 @@ React and Vite, with plain CSS, under `frontend/`.
   and other browsers show it frosted.
 - `src/motion.js` has what follows a finger and springs back when it lets go, and `src/hints.js` the one line that explains
   each gesture, once. `src/components/PullButton.jsx` is the red button you can pull.
+- `src/lift.js` lifts the flag on a phone, and `src/components/Log.jsx` is what's behind it.
 - `src/components/Linger.jsx` keeps something on the page a moment longer, so that it can leave instead of vanishing.
 - `public/sw.js` is the service worker that keeps the app working offline.
 

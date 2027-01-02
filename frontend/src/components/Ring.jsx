@@ -9,7 +9,7 @@ import { CENTRE, END, SEGMENTS, START, angleAt, arcPath, cutRuns, episodesBefore
 // next episode. Drag it to say where you're up to: `onDrag` hears every step,
 // and `onDrop` hears the last one, or null if it was only tapped. `quick` is for
 // while it follows a finger that's somewhere else.
-export default function Ring({ seen, next, place, quick, onOpenArc, onDrag, onDrop }) {
+export default function Ring({ seen, next, place, quick, hands, onOpenArc, onDrag, onDrop }) {
   const marker = useRef(null);
   const [dragging, setDragging] = useState(false);
   useHeldPage(marker, () => true);
@@ -41,12 +41,14 @@ export default function Ring({ seen, next, place, quick, onOpenArc, onDrag, onDr
   function pickUp(event) {
     if (event.pointerType === "mouse" && event.button !== 0) return;
     event.preventDefault();
+    if (!hands.take("marker")) return;
     marker.current.setPointerCapture(event.pointerId);
     setDragging(true);
   }
 
   function letGo(event) {
     if (!dragging) return;
+    hands.free("marker");
     setDragging(false);
     if (event.type === "pointerup") onDrop(place);
     else onDrag(null);
