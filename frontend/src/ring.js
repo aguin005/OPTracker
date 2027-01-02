@@ -44,6 +44,10 @@ export function arcPath(from, to) {
   return `M${a.x.toFixed(2)} ${a.y.toFixed(2)}A${RADIUS} ${RADIUS} 0 ${to - from > 180 ? 1 : 0} 1 ${b.x.toFixed(2)} ${b.y.toFixed(2)}`;
 }
 
+// The part of each run that lies between two angles.
+export const cutRuns = (runs, from, to) =>
+  runs.map((run) => ({ from: Math.max(run.from, from), to: Math.min(run.to, to) })).filter((run) => run.to > run.from);
+
 // Watched episodes as unbroken runs, each one a stretch of the ring.
 export function watchedRuns({ arc, from }, watched) {
   const runs = [];

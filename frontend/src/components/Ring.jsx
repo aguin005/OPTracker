@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
 import { PlaceShape } from "../art/marks";
 import { TOTAL_EPISODES } from "../data";
-import { useGlide } from "../hooks";
-import { CENTRE, END, SEGMENTS, START, angleAt, arcPath, episodesBefore, pointAt, watchedRuns } from "../ring";
+import { useGlide, useHeldPage } from "../hooks";
+import { CENTRE, END, SEGMENTS, START, angleAt, arcPath, cutRuns, episodesBefore, pointAt, watchedRuns } from "../ring";
 
 // Every episode, wrapped around the flag. Watched ones are straw yellow, each
 // arc opens when you click its stretch, and a little Jolly Roger sits on your
@@ -11,10 +11,25 @@ import { CENTRE, END, SEGMENTS, START, angleAt, arcPath, episodesBefore, pointAt
 export default function Ring({ seen, next, place, onOpenArc, onDrag, onDrop }) {
   const marker = useRef(null);
   const [dragging, setDragging] = useState(false);
+  useHeldPage(marker, () => true);
   const drawn = useGlide(END, { from: START, duration: 1100 });
   const here = place ?? (next.episode ?? TOTAL_EPISODES + 1) - 1;
   const angle = useGlide(angleAt(here + 1), { from: START, duration: dragging ? 0 : 1100 });
   const spot = pointAt(angle);
+
+  // When your place moves, the yellow runs on to it along the ring, or back.
+  // What it has passed is as it is now, and what's still ahead as it was.
+  const goal = angleAt(next.episode ?? TOTAL_EPISODES + 1);
+  const front = useGlide(goal, { duration: 700 });
+  const [change, setChange] = useState({ seen, goal, was: seen, forward: true });
+  if (change.seen !== seen) setChange({ seen, goal, was: change.seen, forward: goal >= change.goal });
+  function yellow(segment) {
+    const now = watchedRuns(segment, seen[segment.arc.id]);
+    if (front === goal) return cutRuns(now, START, drawn);
+    const was = watchedRuns(segment, change.was[segment.arc.id]);
+    const [before, after] = change.forward ? [now, was] : [was, now];
+    return [...cutRuns(before, START, front), ...cutRuns(after, front, END)];
+  }
 
   function placeUnder(event) {
     const box = marker.current.ownerSVGElement;
@@ -46,9 +61,7 @@ export default function Ring({ seen, next, place, onOpenArc, onDrag, onDrop }) {
               <title>{`${arc.name}: ${seen[arc.id].length} of ${arc.episodes}`}</title>
               <path className="ring-hit" d={arcPath(from, to)} />
               <path className="ring-track" d={arcPath(from, to)} />
-              {watchedRuns(segment, seen[arc.id]).map((run) => run.from < drawn && (
-                <path key={run.from} className="ring-watched" d={arcPath(run.from, Math.min(run.to, drawn))} />
-              ))}
+              {yellow(segment).map((run) => <path key={run.from} className="ring-watched" d={arcPath(run.from, run.to)} />)}
             </g>
           );
         })}

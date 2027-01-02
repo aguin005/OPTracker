@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createContext, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
@@ -46,6 +46,20 @@ export function useGlide(target, { from = target, duration = 900 } = {}) {
   return jump ? target : shown;
 }
 
+// True for anything on its way out (see Linger.jsx).
+export const Leaving = createContext(false);
+
+// Where the screen was last touched or clicked, so that whatever opens can come
+// from there. Safari doesn't focus a button that's tapped, so the focus alone
+// doesn't tell. With a keyboard, or a while later, there's no such place.
+let lastPress = null;
+if (typeof window !== "undefined") {
+  const remember = ({ clientX: x, clientY: y, timeStamp }) => (lastPress = { x, y, timeStamp });
+  window.addEventListener("pointerup", remember, true);
+  window.addEventListener("keydown", () => (lastPress = null), true);
+}
+export const pressedAt = () => (lastPress && performance.now() - lastPress.timeStamp < 700 ? lastPress : null);
+
 // Which view is open, kept in the address: #books, #flag, #episodes, or an
 // arc like #wano. That gives every arc its own link, and lets the phone's back
 // button or gesture return to the first screen.
@@ -91,6 +105,21 @@ export function useAddress() {
   return [useSyncExternalStore(subscribeToAddress, readHash, () => ""), goTo];
 }
 
+// While a finger moves something of ours, the browser keeps out of it. It would
+// scroll along otherwise, even where nothing scrolls, and when a fast drag lets
+// go that runs on unseen and swallows the next tap.
+export function useHeldPage(ref, isHeld) {
+  const held = useEffectEvent(isHeld);
+  useEffect(() => {
+    const element = ref.current;
+    function holdPage(event) {
+      if (event.cancelable && held()) event.preventDefault();
+    }
+    element.addEventListener("touchmove", holdPage, { passive: false });
+    return () => element.removeEventListener("touchmove", holdPage);
+  }, [ref]);
+}
+
 // How long a finger has to rest before dragging paints, and how far it can
 // wander before that counts as a scroll instead.
 const HOLD_MS = 350;
@@ -113,15 +142,7 @@ export function usePaint(isOn, onSet) {
   const ref = useRef(null);
   const gesture = useRef(null);
 
-  // Once a held finger starts painting, keep the page from scrolling under it.
-  useEffect(() => {
-    const element = ref.current;
-    function holdPage(event) {
-      if (gesture.current?.painting) event.preventDefault();
-    }
-    element.addEventListener("touchmove", holdPage, { passive: false });
-    return () => element.removeEventListener("touchmove", holdPage);
-  }, []);
+  useHeldPage(ref, () => gesture.current?.painting);
 
   function tileFrom(target) {
     const tile = target?.closest?.("[data-n]");

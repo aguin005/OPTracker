@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import JollyRoger from "../art/JollyRoger";
 import { ARCS, range, volumesIn } from "../data";
 import { usePaint } from "../hooks";
@@ -6,9 +7,14 @@ import { usePaint } from "../hooks";
 // flag. They're labelled like the real covers, with the three manga volumes
 // inside, 1-2-3 then 4-5-6, on a paper band in the colour of the arc's sea. An
 // empty slot waits for each one you don't have.
-export default function Books({ owned, onSet }) {
+export default function Books({ owned, jump, onSet }) {
   const onShelf = new Set(owned);
   const { ref, handlers, onKeyClick } = usePaint((n) => onShelf.has(n), onSet);
+
+  // Coming from an arc, its own shelf is on screen.
+  useEffect(() => {
+    if (jump?.shelf) ref.current.querySelector(`.shelf[data-arc="${jump.shelf}"]`).scrollIntoView({ block: "center" });
+  }, [jump, ref]);
 
   return (
     <div ref={ref} {...handlers} className="shelves">

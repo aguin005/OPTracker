@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Books from "./components/Books";
 import Cloth from "./components/Cloth";
 import Confirm from "./components/Confirm";
+import Count from "./components/Count";
 import Episodes from "./components/Episodes";
 import Flag from "./components/Flag";
 import Hero from "./components/Hero";
+import Linger from "./components/Linger";
 import SetPlace from "./components/SetPlace";
 import Tabs from "./components/Tabs";
 import Toast from "./components/Toast";
@@ -49,12 +51,13 @@ export default function App() {
   const byHand = useRef(false); // the last change was a tap, not an import or another tab
   const previous = useRef(null);
   const calls = useRef(0);
+  const undoAll = useRef(null); // what to say about a whole arc, once its flag is down
   const saved = useRef(data); // the data on screen, for undoing the next change
   useEffect(() => {
     saved.current = data;
   }, [data]);
 
-  const seen = episodesSeen(data.watchedByArc);
+  const seen = useMemo(() => episodesSeen(data.watchedByArc), [data.watchedByArc]);
   const owned = data.ownedOmnibus.filter((n) => n <= TOTAL_OMNIBUS);
   const all = ARCS.flatMap((arc) => seen[arc.id]);
   const overall = (all.length / TOTAL_EPISODES + owned.length / TOTAL_OMNIBUS) / 2;
@@ -96,8 +99,7 @@ export default function App() {
   }
 
   // For anything bigger than a tap: says what happened, and offers the way back.
-  function tellWithUndo(text) {
-    const before = saved.current;
+  function tellWithUndo(text, before = saved.current) {
     tell(text, "Undo", () => {
       setData(before);
       setCall(null);
@@ -108,6 +110,7 @@ export default function App() {
   // edit. Only something you did by hand in one go can set off a celebration.
   function editEpisodes(arcs, change, { celebrate = true } = {}) {
     byHand.current = celebrate;
+    undoAll.current = null;
     setData((prev) => {
       const watchedByArc = { ...prev.watchedByArc };
       for (const arc of arcs) {
@@ -142,8 +145,11 @@ export default function App() {
   }
 
   function setWholeArc(arc, value) {
+    const before = saved.current;
     editEpisodes([arc], (episodes) => arcEpisodes(arc).forEach((n) => (value ? episodes.add(n) : episodes.delete(n))));
-    if (!value) tellWithUndo(`${arc.name} unmarked.`);
+    // Marking one raises its flag, so the way back is offered after that.
+    if (value) undoAll.current = () => tellWithUndo(`${arc.name} marked.`, before);
+    else tellWithUndo(`${arc.name} unmarked.`);
   }
 
   // Your place is the last episode before the first gap. Moving it forward
@@ -170,16 +176,28 @@ export default function App() {
     setCall(null);
   }
 
-  function openView(id) {
-    if (id === view) {
+  // `shelf` is the arc whose books to bring into view.
+  function openView(id, shelf) {
+    if (id === view && !shelf) {
       window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "instant" : "smooth" });
       return;
     }
     setFolded(false);
     goTo(id);
     window.scrollTo(0, 0);
-    setJump(id === "episodes" ? { toPlace: true } : null);
+    setJump(id === "episodes" ? { toPlace: true } : shelf ? { shelf } : null);
   }
+
+  // A link to an arc, or the forward button, while the app is already open. The
+  // app's own ways of changing the address never set this off.
+  useEffect(() => {
+    function onLink() {
+      const id = window.location.hash.slice(1);
+      if (ARCS.some((arc) => arc.id === id)) setJump({ arcId: id });
+    }
+    window.addEventListener("hashchange", onLink);
+    return () => window.removeEventListener("hashchange", onLink);
+  }, []);
 
   function toggleArc(id) {
     setFolded(id === null);
@@ -193,7 +211,10 @@ export default function App() {
 
   // The list has moved on to the next arc by now, so take the page along.
   function closeTriumph() {
+    if (!triumph) return;
     setTriumph(null);
+    undoAll.current?.();
+    undoAll.current = null;
     if (triumph.kind === "arc" && address === "episodes" && openArc) setJump({ arcId: openArc });
   }
 
@@ -238,8 +259,8 @@ export default function App() {
   }
 
   const heads = {
-    episodes: { title: "Episodes", stat: <><b>{count(all.length)}</b> of {count(TOTAL_EPISODES)} watched</>, hint: "Tap an episode to mark it, or hold and drag to mark a run." },
-    books: { title: "Books", stat: <><b>{shelved}</b> of {TOTAL_OMNIBUS} on your shelf</>, hint: "Tap the omnibus books you own. The numbers are the manga volumes inside." },
+    episodes: { title: "Episodes", stat: <><b><Count value={all.length} /></b> of {count(TOTAL_EPISODES)} watched</>, hint: "Tap an episode to mark it, or hold and drag to mark a run." },
+    books: { title: "Books", stat: <><b><Count value={shelved} /></b> of {TOTAL_OMNIBUS} on your shelf</>, hint: "Tap the omnibus books you own. The numbers are the manga volumes inside." },
     flag: { title: "Your flag", stat: <><b>{flagStepFor(overall)}</b> of {FLAG_STEPS.length} steps drawn</>, hint: rank.at < 1 ? `You're ${Math.floor(overall * 100)}% of the way. Every episode and omnibus brings the next step closer.` : "Finished, straw hat and all." },
   };
   const shown = view || "episodes";
@@ -283,9 +304,9 @@ export default function App() {
           <Cloth />
         </div>
         {shown === "episodes" && (
-          <Episodes seen={seen} next={next} openArc={openArc} jump={jump} onOpenArc={toggleArc} onSet={setEpisodes} onSetAll={setWholeArc} onOpenBooks={() => openView("books")} />
+          <Episodes seen={seen} next={next} openArc={openArc} jump={jump} onOpenArc={toggleArc} onSet={setEpisodes} onSetAll={setWholeArc} onOpenBooks={(arcId) => openView("books", arcId)} />
         )}
-        {shown === "books" && <Books owned={owned} onSet={setOmnibus} />}
+        {shown === "books" && <Books owned={owned} jump={jump} onSet={setOmnibus} />}
         {shown === "flag" && (
           <Flag
             overall={overall}
@@ -299,28 +320,34 @@ export default function App() {
         )}
       </main>
 
-      <Toast call={call} onAnswer={() => call.onAnswer()} />
+      <Toast call={call} onAnswer={() => call?.onAnswer()} onClose={() => setCall(null)} />
 
-      {placing && (
-        <SetPlace
-          start={placing.start}
-          changeFor={changeForPlace}
-          onChange={(preview) => setPlacing((old) => ({ ...old, preview }))}
-          onSave={savePlace}
-          onClose={() => setPlacing(null)}
-        />
-      )}
-      {asking && (
-        <Confirm
-          {...asking}
-          onConfirm={() => {
-            asking.onConfirm();
-            setAsking(null);
-          }}
-          onClose={() => setAsking(null)}
-        />
-      )}
-      {triumph && <Triumph key={`${triumph.kind}-${triumph.arcId}`} {...triumph} next={next} onClose={closeTriumph} />}
+      <Linger ms={200}>
+        {placing && (
+          <SetPlace
+            start={placing.start}
+            changeFor={changeForPlace}
+            onChange={(preview) => setPlacing((old) => old && { ...old, preview })}
+            onSave={savePlace}
+            onClose={() => setPlacing(null)}
+          />
+        )}
+      </Linger>
+      <Linger ms={200}>
+        {asking && (
+          <Confirm
+            {...asking}
+            onConfirm={() => {
+              asking.onConfirm();
+              setAsking(null);
+            }}
+            onClose={() => setAsking(null)}
+          />
+        )}
+      </Linger>
+      <Linger ms={440}>
+        {triumph && <Triumph key={`${triumph.kind}-${triumph.arcId}`} {...triumph} next={next} onClose={closeTriumph} />}
+      </Linger>
 
       <input ref={backupInput} type="file" accept="application/json,.json" hidden onChange={handleBackupPicked} />
     </div>

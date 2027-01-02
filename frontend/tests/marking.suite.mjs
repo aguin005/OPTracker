@@ -49,6 +49,17 @@ export default {
     await expect.poll(count).toBe(59);
   },
 
+  "marking a whole arc can be undone once its flag is down": async ({ open, expect, range, saved }) => {
+    const page = await open({ hash: "thriller-bark", seed: { watchedByArc: { "thriller-bark": range(326, 330) } } });
+    const marked = async () => (await saved(page)).watchedByArc["thriller-bark"];
+    await page.getByRole("button", { name: "Mark all 59" }).click();
+    await page.getByRole("button", { name: "Sail on" }).click();
+    await expect.poll(async () => (await marked()).length).toBe(59);
+    await expect(page.getByRole("status")).toContainText("Thriller Bark marked.");
+    await page.getByRole("button", { name: "Undo" }).click();
+    await expect.poll(marked).toEqual(range(326, 330));
+  },
+
   "the last episode of all finishes the voyage": async ({ open, expect, range }) => {
     const arcs = { "east-blue": [1, 61], alabasta: [62, 135], skypiea: [136, 206], water7: [207, 325], "thriller-bark": [326, 384], "summit-war": [385, 516], "fishman-island": [517, 574], dressrosa: [575, 746], "whole-cake": [747, 889], wano: [890, 1085], egghead: [1086, 1155], elbaf: [1156, 1179] };
     const watchedByArc = Object.fromEntries(Object.entries(arcs).map(([id, [a, b]]) => [id, range(a, b)]));

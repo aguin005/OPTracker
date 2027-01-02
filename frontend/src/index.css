@@ -202,6 +202,19 @@ button {
   color: var(--dark-red);
 }
 
+/* Buttons with no glass of their own give way under the finger too. */
+.link,
+.rank-link,
+.tab,
+.arc-row .emblem,
+.episode > span {
+  transition: scale 260ms cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.link:active,
+.rank-link:active {
+  scale: 0.95;
+}
+
 .link {
   padding: 8px 0;
   font-weight: 700;
@@ -288,6 +301,14 @@ button {
   place-content: center;
   justify-items: center;
   touch-action: pan-y;
+}
+/* The open tab is covered by the black labels in the drop, so press those too. */
+.tab:active,
+.tabs:has(> .tab-home:active) .tab-home,
+.tabs:has(> .tab-episodes:active) .tab-episodes,
+.tabs:has(> .tab-books:active) .tab-books,
+.tabs:has(> .tab-flag:active) .tab-flag {
+  scale: 0.9;
 }
 .tab:focus-visible {
   border-radius: 27px;
@@ -671,6 +692,7 @@ button {
   --largest: 116px;
 }
 .numeral {
+  position: relative;
   /* As big as fits beside the arc's name, whether it's 3 digits or 4. */
   font: 900 min(var(--largest), (100cqw - 152px) / var(--digits) / 0.62) / 0.8 var(--title);
   letter-spacing: 0;
@@ -682,11 +704,26 @@ button {
   display: block;
   padding-top: 0.06em;
 }
+/* The next number comes down on the water as the last one goes under, and with
+   an undo it's the other way round. The one that leaves is only drawn. */
 .numeral-new {
   animation: number-in 380ms cubic-bezier(0.3, 1.5, 0.5, 1);
 }
+.numeral > .numeral-old {
+  position: absolute;
+  inset: 0 auto auto 0;
+  animation: number-out 200ms cubic-bezier(0.3, 0, 0.8, 0.8) forwards;
+}
+.numeral-old::before {
+  content: attr(data-was);
+}
 @keyframes number-in {
-  from { transform: translateY(-22px) scale(0.9); opacity: 0; }
+  from { transform: translateY(calc(var(--way) * -22px)) scale(0.9); opacity: 0; }
+  20% { opacity: 1; }
+}
+@keyframes number-out {
+  50% { opacity: 1; }
+  to { transform: translateY(calc(var(--way) * 52px)); opacity: 0; }
 }
 .up-next-where {
   font-size: 15px;
@@ -716,6 +753,7 @@ button {
   }
 }
 .rank-link {
+  transform-origin: 0 50%;
   padding: 4px 0;
   line-height: 1.3;
 }
@@ -736,6 +774,7 @@ button {
 }
 .ring-arc path {
   stroke-width: 15;
+  transition: stroke-width 160ms ease-out;
 }
 .ring-arc .ring-hit {
   stroke: transparent;
@@ -759,6 +798,11 @@ button {
 }
 .ring-place-held .ring-place-shape {
   scale: 1.35;
+}
+
+.ring-arc:active .ring-track,
+.ring-arc:active .ring-watched {
+  stroke-width: 25;
 }
 
 @media (hover: hover) {
@@ -953,6 +997,19 @@ button {
 .arc-row:focus-visible {
   outline-offset: -5px;
 }
+.arc-row .bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  transition: opacity 260ms;
+  pointer-events: none;
+}
+.arc-row:active .bar::after {
+  opacity: 0.08;
+  transition: none;
+}
 @media (hover: hover) {
   .arc-row .emblem {
     transition: rotate 160ms ease-out, scale 160ms ease-out;
@@ -962,15 +1019,55 @@ button {
     scale: 1.12;
   }
 }
+.arc-row:active .emblem {
+  scale: 0.88;
+}
 
 /* Brought to the top of the screen, an arc stops below the phone's clock. */
 .arc {
   scroll-margin-top: env(safe-area-inset-top);
 }
 
+/* Opening an arc slides the rows below it out of the way, and closing one slides
+   them back over it (see Episodes.jsx). What's closing stays in place under
+   them until they have. */
+.arc-sea {
+  contain: layout;
+}
+.arc-sea-leaving {
+  display: none;
+  position: absolute;
+  inset: 100% 0 auto;
+}
+.bars-sliding .arc-sea-leaving {
+  display: block;
+}
+/* Nothing on it can be pressed any more. */
+.arc-sea-leaving::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.arc-sea-leaving .island {
+  animation: none;
+}
+.bars-sliding > * {
+  position: relative;
+  box-shadow: 0 -4px #fff;
+}
+.bars-end {
+  height: 0;
+}
+.bars-sliding > .bars-end::before {
+  content: "";
+  position: absolute;
+  inset: -4px 0 auto;
+  height: 100vh;
+  background: #fff;
+}
 /* An open arc is its sea, with its island on the horizon and the episodes
    you've watched floating on it. */
-.arc-open .scenery {
+.arc .scenery {
   height: 132px;
 }
 .arc-log {
@@ -990,6 +1087,10 @@ button {
 }
 .episodes {
   --knob: 8px;
+  /* How far the shaft of a bone stops short of its last cell, and how far its
+     knobs stick out of it. */
+  --short: 6px;
+  --out: 0px;
   display: grid;
   grid-template-columns: repeat(10, 1fr);
   margin: 0 -10px;
@@ -1006,6 +1107,14 @@ button {
 .episode > span {
   position: relative;
 }
+/* On a phone the numbers are nearly as wide as their cells, so the shaft runs
+   on under them and only the knobs stick out. */
+@media (max-width: 559px) {
+  .episodes {
+    --short: 0.5px;
+    --out: 3px;
+  }
+}
 /* So that 1096 and 1097 don't run together. */
 @media (max-width: 359px) {
   .episode {
@@ -1020,17 +1129,17 @@ button {
   background: var(--straw);
 }
 .episode.run-starts::before {
-  left: 6px;
+  left: var(--short);
 }
 .episode.run-ends::before {
-  right: 6px;
+  right: var(--short);
 }
 .episode.run-starts::after,
 .episode.run-ends::after {
   --dot: radial-gradient(circle, var(--straw) calc(var(--knob) - 0.5px), transparent var(--knob));
   content: "";
   position: absolute;
-  inset: 5px 0;
+  inset: 5px calc(-1 * var(--out));
   background-repeat: no-repeat;
   background-size: calc(2 * var(--knob)) calc(2 * var(--knob));
 }
@@ -1050,6 +1159,9 @@ button {
   z-index: 1;
   color: #000;
 }
+.episode:active > span {
+  scale: 0.8;
+}
 .episode:focus-visible {
   z-index: 2;
   outline-offset: -3px;
@@ -1064,6 +1176,13 @@ button {
 }
 .episode-next > span {
   top: 15px;
+}
+.episode[aria-pressed="false"]:active::before {
+  content: "";
+  position: absolute;
+  inset: 5px 2px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--on-sea) 18%, transparent);
 }
 @media (hover: hover) {
   .episode[aria-pressed="false"]:hover::before {
@@ -1144,6 +1263,20 @@ button {
   gap: 5px;
   border-radius: inherit;
   color: var(--soft);
+  transform-origin: 50% 100%;
+}
+/* A book going on the shelf is there at once and drops into its slot. One that
+   comes off fades back to the empty slot. */
+.book-cover,
+.book .emblem,
+.book-label {
+  transition: scale 260ms cubic-bezier(0.3, 1.7, 0.5, 1), background-color 260ms, opacity 260ms;
+}
+.book[aria-pressed="true"] :is(.book-cover, .emblem, .book-label) {
+  transition: scale 260ms cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.book:active .book-cover {
+  scale: 0.94;
 }
 /* As big as fits across the cover, from 1-2-3 up to 112-113-114, in a line of
    one height so the flags stay level. */
@@ -1320,6 +1453,17 @@ dialog {
 }
 dialog::backdrop {
   background: rgb(0 0 0 / 0.38);
+  animation: dim 260ms ease-out;
+  transition: opacity 200ms;
+}
+.dialog-leaving {
+  pointer-events: none;
+}
+.dialog-leaving::backdrop {
+  opacity: 0;
+}
+@keyframes dim {
+  from { opacity: 0; }
 }
 
 .sheet {
@@ -1385,6 +1529,21 @@ dialog::backdrop {
 }
 @keyframes hoist {
   from { transform: translateY(-104%); }
+}
+/* Sailing on: the flag goes back up, the sea goes down, and the page is there
+   in between. */
+.triumph.dialog-leaving {
+  overflow: hidden;
+  background: none;
+}
+.triumph.dialog-leaving > .triumph-flag {
+  translate: 0 -112%;
+}
+.triumph.dialog-leaving > :not(.triumph-flag) {
+  translate: 0 100dvh;
+}
+.triumph > * {
+  transition: translate 440ms cubic-bezier(0.5, 0, 0.75, 0.4);
 }
 /* As big as fits above the words, so that the whole flag is on screen. */
 .triumph-flag > svg:first-child {
@@ -1482,7 +1641,20 @@ dialog::backdrop {
   font-weight: 700;
   line-height: 1.3;
   pointer-events: auto;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
   animation: ring-ring 420ms ease-out;
+  transition: translate 260ms cubic-bezier(0.3, 0, 0.6, 1), opacity 220ms 40ms;
+}
+/* Pulled down it follows the finger, and leaves behind the tabs. */
+.toast-held {
+  transition: none;
+}
+.toast-leaving {
+  translate: 0 84px;
+  opacity: 0;
+  pointer-events: none;
 }
 .toast .glass {
   --tint: rgb(255 255 255 / 0.66);

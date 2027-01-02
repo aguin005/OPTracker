@@ -92,6 +92,12 @@ export default {
     await expect(page.locator(".head h2")).toHaveText("Books");
   },
 
+  "the books of an arc are on screen when you come from it": async ({ open, expect }) => {
+    const page = await open({ mobile: true, hash: "wano" });
+    await page.getByRole("button", { name: "Read it in volumes" }).tap();
+    await expect(page.locator('.shelf[data-arc="wano"]')).toBeInViewport({ ratio: 1 });
+  },
+
   "another open tab stays in step": async ({ open, expect }) => {
     const page = await open();
     const other = await page.context().newPage();

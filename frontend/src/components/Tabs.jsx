@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "../art/marks";
-import { prefersReducedMotion } from "../hooks";
+import { prefersReducedMotion, useHeldPage } from "../hooks";
 import Glass from "./Glass";
 
 const DRAG_SLOP = 8; // how far a finger moves before it's dragging the drop
@@ -14,6 +14,7 @@ export default function Tabs({ views, view, onOpen }) {
   const drop = useRef(null);
   const drag = useRef(null);
   const [held, setHeld] = useState(null); // the drop's place while it's dragged
+  useHeldPage(bar, () => drag.current?.moved);
   const index = views.findIndex(({ id }) => id === view);
   const [last, setLast] = useState({ index, going: "right" });
   if (last.index !== index) setLast({ index, going: index > last.index ? "right" : "left" });

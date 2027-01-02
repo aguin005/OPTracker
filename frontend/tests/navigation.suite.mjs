@@ -99,6 +99,17 @@ export default {
     await expect(page.locator(".app")).toHaveAttribute("data-view", "home");
   },
 
+  "a link to an arc brings it up while the app is open": async ({ open, expect }) => {
+    const page = await open({ mobile: true });
+    const top = async () => Math.abs(Math.round((await page.locator("#arc-egghead .arc-row").boundingBox())?.y ?? -1));
+    for (const from of ["", "#books", "#east-blue"]) {
+      await page.evaluate((hash) => (location.hash = hash), from);
+      await page.evaluate(() => (location.hash = "#egghead"));
+      await expect.poll(top, from).toBe(0);
+      await expect(page.locator("#arc-egghead .episode")).toHaveCount(70);
+    }
+  },
+
   "a stretch of the ring opens its arc": async ({ open, expect }) => {
     const page = await open();
     const point = await page.locator(".ring-arc").nth(9).locator(".ring-hit").evaluate((path) => {
