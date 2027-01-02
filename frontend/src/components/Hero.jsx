@@ -1,5 +1,6 @@
-import { startTransition, useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, startTransition, useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { HEADGEAR } from "../art/headgear";
 import { JollyShape } from "../art/JollyRoger";
 import { Berry, Place } from "../art/marks";
 import { ARCS, TOTAL_EPISODES, arcEpisodes, arcOf, count, plural } from "../data";
@@ -7,35 +8,56 @@ import { learn, useHint } from "../hints";
 import { prefersReducedMotion, useGlide, useHeldPage } from "../hooks";
 import { createLift } from "../lift";
 import { DRAG_SLOP, createHands, lerp, spring } from "../motion";
+import { createSail } from "../sail";
 import Cloth from "./Cloth";
 import Log from "./Log";
 import Odometer from "./Odometer";
 import PullButton from "./PullButton";
 import Ring from "./Ring";
-import Scenery from "./Scenery";
+import { Seas } from "./Scenery";
 
 // How long the entrance takes, a little over its last step in index.css.
 const ARRIVAL_MS = 1300;
 
+const withMouse = window.matchMedia("(pointer: fine)").matches;
 const HINTS = {
   pull: "Pull along the button to mark more",
   lift: "Pull the flag up to see the episodes",
+  sail: `${withMouse ? "Drag" : "Swipe"} the sea to see the other arcs`,
 };
+
+// A finger that starts this close to the side of the screen is going back a page.
+const EDGE = 20;
+const nearEdge = (x) => x < EDGE || x > window.innerWidth - EDGE;
 
 // How long after everything has come to rest the episodes are put behind the
 // flag, so that they're there before a finger is.
 const STOW_MS = 250;
+// And how long after the flag is up the arcs on either side join them.
+const NEIGHBOURS_MS = 600;
+
+// What another arc's water says. Its elements only look like the ones of your
+// next episode, of which there's just one.
+const SeaPage = memo(function SeaPage({ arc, index, number, label }) {
+  return (
+    <div className="sea-page" data-arc={arc.id} data-page={index} style={{ "--digits": Math.max(3, String(number).length) }}>
+      <p className="sea-number"><span>{number}</span></p>
+      <p className="sea-where">{label}<b>{arc.short}</b></p>
+    </div>
+  );
+});
 
 // The first screen, and on a computer the left half of every screen: Luffy's
 // flag flying over the sea of the arc you're in, the ring of episodes around
 // its skull, and your next episode on the water. Move the marker to another arc
 // and the sea and the island change with it. Pull along the red button, and the
 // number, the marker and the skull's jaw go with you. On a phone you can pull the
-// flag up, and there are the arc's episodes.
+// flag up, and there are the arc's episodes. And swipe the sea to see other arcs.
 //
-// Who has what: along the red button is the pull, the marker on the ring has its
-// own drag, and up and down anywhere else is the flag. Behind it a finger scrolls
-// and marks episodes as usual, and at the top of them it has the flag again.
+// Who has what: along the red button is the pull, and the marker on the ring has
+// its own drag. Anywhere else, sideways is the sea and up and down is the flag.
+// Behind the flag a finger scrolls and marks episodes as usual, sideways still is
+// the sea, and at the top of them it has the flag again. There's only ever one of these at a time.
 //
 // `away` is true while another view is open, and `busy` while a message or a
 // dialog is. `recalls` goes up when you ask for the first screen as it was.
@@ -150,6 +172,38 @@ export default function Hero({ seen, next, place, rank, bounty, complete, away, 
     setRolled({ now: numeral, was: !wheeled && !held && laughs && rolled.now !== numeral ? rolled.now : null, held, wheeled });
   }
 
+  // ---------- The twelve seas ----------
+
+  const home = ARCS.indexOf(arc);
+  const anchor = ARCS.indexOf(there);
+  const [sea, setSea] = useState(null); // the arc you've sailed to, if it's another one
+  const [sail] = useState(() => createSail({ box: () => hero.current, onSea: setSea }));
+  const shown = sea ?? anchor;
+  const inView = ARCS[shown];
+
+  // The sea changes by itself when your place moves on, unless you're at another.
+  const [change, setChange] = useState({ to: there.id, risen: there.id, times: 0 });
+  if (change.to !== there.id) setChange(sea === null ? { to: there.id, risen: there.id, times: change.times + 1 } : { ...change, to: there.id });
+
+  useLayoutEffect(() => sail.moor(anchor), [sail, anchor]);
+  // Your place has changed, or you're pointing at another: that's what to look at.
+  const pointing = spot !== null;
+  useLayoutEffect(() => {
+    if (sail.away) sail.home();
+  }, [sail, episode, pointing]);
+  useEffect(() => {
+    if (!arriving) sail.prepare();
+  }, [sail, arriving]);
+  useEffect(() => () => sail.stop(), [sail]);
+
+  const pages = ARCS.map((each, i) => {
+    if (i === anchor) return null;
+    const watched = seen[each.id].length;
+    const label = watched >= each.episodes ? "Cleared" : watched ? `${watched} of ${each.episodes} watched` : plural(each.episodes, "episode");
+    const mine = i === home && !allClear;
+    return <SeaPage key={each.id} arc={each} index={i} number={mine ? episode : each.start} label={mine ? "Next episode" : label} />;
+  });
+
   // ---------- The flag, and the episodes behind it ----------
 
   const [flag, setFlag] = useState("down"); // or "moving", or "up"
@@ -158,15 +212,17 @@ export default function Hero({ seen, next, place, rank, bounty, complete, away, 
   // the first screen fits. If not, up and down is for scrolling the page.
   const [lifts, setLifts] = useState(false);
   const [stowed, setStowed] = useState(null); // the arc behind the flag while that's down
-  const inLog = flag === "down" ? stowed : there;
+  const [beside, setBeside] = useState(null); // while it's up, so are this one's neighbours
   const press = useRef(null); // a finger that may become a drag
 
   const fit = useEffectEvent(() => {
-    if (away) return;
+    const onComputer = window.matchMedia("(min-width: 900px)").matches;
+    if (away && !onComputer) return;
+    sail.settle();
     const box = hero.current;
     const [cloth, deck] = [".hero-flag", ".deck"].map((part) => box.querySelector(part));
     const bottom = box.offsetTop + Math.max(cloth.offsetTop + cloth.offsetHeight, deck.offsetTop + deck.offsetHeight);
-    const fits = !window.matchMedia("(min-width: 900px)").matches && bottom <= window.innerHeight + 1;
+    const fits = !onComputer && bottom <= window.innerHeight + 1;
     box.style.setProperty("--flag", `${cloth.offsetWidth}px`);
     setLifts(fits);
     if (fits) lift.refresh();
@@ -192,10 +248,21 @@ export default function Hero({ seen, next, place, rank, bounty, complete, away, 
 
   const resting = lifts && !arriving && !away && spot === null && flag === "down";
   useEffect(() => {
-    if (!resting || stowed === there) return undefined;
-    const timer = setTimeout(() => startTransition(() => setStowed(there)), STOW_MS);
+    if (!resting || stowed === shown) return undefined;
+    const timer = setTimeout(() => startTransition(() => setStowed(shown)), STOW_MS);
     return () => clearTimeout(timer);
-  }, [resting, stowed, there]);
+  }, [resting, stowed, shown]);
+  const near = flag === "up" && spot === null;
+  useEffect(() => {
+    if (!near || beside === shown) return undefined;
+    const timer = setTimeout(() => startTransition(() => setBeside(shown)), beside === null ? NEIGHBOURS_MS : 0);
+    return () => clearTimeout(timer);
+  }, [near, beside, shown]);
+  if (flag === "down" && beside !== null) setBeside(null);
+  // The islands, pages and episodes that have only just come find their places.
+  useLayoutEffect(() => sail.draw(), [sail, change, sea, home, beside, stowed]);
+  // Always in the same order: one that's moved on the page loses its place.
+  const logs = ARCS.map((_, i) => i).filter((i) => (flag === "down" ? i === stowed : i === shown || (beside !== null && Math.abs(i - beside) < 2)));
 
   // Another view is open, so this one starts afresh when you're back. The
   // episodes are only on the page once at a time.
@@ -208,23 +275,32 @@ export default function Hero({ seen, next, place, rank, bounty, complete, away, 
     if (!away) return;
     letGo();
     lift.reset();
-  }, [away, lift]);
+    if (!window.matchMedia("(min-width: 900px)").matches) sail.reset();
+  }, [away, lift, sail]);
   useEffect(() => {
-    if (recalls && lift.up) lift.fly(0);
-  }, [recalls, lift]);
+    if (!recalls) return;
+    if (lift.up) lift.fly(0);
+    sail.home();
+  }, [recalls, lift, sail]);
 
   // A new number, or a new arc: it has another cell to land on.
   const cellOf = useRef(null);
   useLayoutEffect(() => {
     const was = cellOf.current;
-    cellOf.current = { numeral, arc: there };
-    if (!was || flag === "down") return;
-    lift.refresh(was.arc !== there ? "jump" : was.numeral !== numeral ? "gently" : null);
-  }, [numeral, there, flag, lift]);
+    cellOf.current = { numeral, shown };
+    if (was && flag !== "down") lift.refresh(was.shown === shown && was.numeral !== numeral);
+  }, [numeral, shown, flag, lift]);
 
   // The episodes have to be there before the flag moves.
   function stow() {
-    if (flag === "down" && stowed !== there) flushSync(() => setStowed(there));
+    if (flag === "down" && stowed !== shown) flushSync(() => setStowed(shown));
+  }
+
+  // The episodes of the arc in view, behind the flag or on the page beside it.
+  function seeEpisodes() {
+    if (!lifts) return onOpenArc(inView.id);
+    stow();
+    lift.fly(1);
   }
 
   // With a mouse in a narrow window, the wheel does it too. One turn of it is a
@@ -244,23 +320,40 @@ export default function Hero({ seen, next, place, rank, bounty, complete, away, 
 
   useHeldPage(hero, () => press.current?.held);
 
-  function onPointerDown(event) {
-    if (event.button !== 0 || press.current || hands.full || arriving || event.target.closest(".ring-place, .pull, .log-scroll")) return;
-    press.current = { id: event.pointerId, x: event.clientX, y: event.clientY, held: null, moved: false };
-    // A flag on its way is caught as soon as it's touched.
-    if (lift.moving && !event.target.closest("button")) hold(event.clientY);
+  // Episodes that are still sailing past can't be marked by accident: touching
+  // them only stops the sea.
+  function onPointerDownCapture(event) {
+    dragged.current = false;
+    if (!sail.moving || !event.target.closest(".log-scroll")) return;
+    event.stopPropagation();
+    begin(event);
   }
 
-  function hold(at) {
+  function onPointerDown(event) {
+    if (!event.target.closest(".ring-place, .pull, .log-scroll")) begin(event);
+  }
+
+  function begin(event) {
+    if (event.button !== 0 || press.current || hands.full || arriving) return;
+    const { pointerId: id, pointerType, clientX: x, clientY: y } = event;
+    const atEdge = pointerType === "touch" && nearEdge(x);
+    press.current = { id, x, y, atEdge, held: null, decided: false };
+    // A flag or a sea on its way is caught as soon as it's touched.
+    if (event.target.closest("button:not(.episode)")) return;
+    if (lift.moving) hold(lift, y);
+    else if (sail.moving) hold(sail, x);
+  }
+
+  function hold(what, from) {
     if (!hands.take("swipe")) return;
     try {
       hero.current.setPointerCapture(press.current.id);
     } catch {
       // The finger is gone already, and its end is on the way.
     }
-    stow();
-    lift.grab(at);
-    press.current.held = lift;
+    if (what === lift) stow();
+    what.grab(from);
+    press.current.held = what;
   }
 
   function onPointerMove(event) {
@@ -269,14 +362,20 @@ export default function Hero({ seen, next, place, rank, bounty, complete, away, 
     // A mouse button let go somewhere else: nothing's held any more.
     if (event.pointerType === "mouse" && !event.buttons) return callOff();
     const [across, down] = [event.clientX - finger.x, event.clientY - finger.y];
-    if (!finger.held) {
-      if (Math.hypot(across, down) < DRAG_SLOP) return;
-      if (!lifts || Math.abs(across) > Math.abs(down)) return void (press.current = null);
-      hold(finger.y + Math.sign(down) * DRAG_SLOP);
-      if (!finger.held) return void (press.current = null);
+    if (!finger.decided && Math.hypot(across, down) >= DRAG_SLOP) {
+      const sideways = Math.abs(across) > Math.abs(down);
+      const what = sideways ? sail : lift;
+      if (sideways ? finger.atEdge : !lifts) return callOff();
+      finger.decided = true;
+      if (finger.held !== what) {
+        // Something else was caught. It goes on, and this is what you meant.
+        finger.held?.drop(false);
+        finger.held = null;
+        hold(what, sideways ? finger.x + Math.sign(across) * DRAG_SLOP : finger.y + Math.sign(down) * DRAG_SLOP);
+        if (!finger.held) return callOff();
+      }
     }
-    finger.moved = true;
-    finger.held.move(event.clientY);
+    finger.held?.move(finger.held === sail ? event.clientX : event.clientY);
   }
 
   function onPointerUp(event) {
@@ -284,9 +383,15 @@ export default function Hero({ seen, next, place, rank, bounty, complete, away, 
     if (finger?.id !== event.pointerId) return;
     press.current = null;
     hands.free("swipe");
-    if (finger.held) finger.held.drop(false);
-    if (finger.moved) dragged.current = true;
+    finger.held?.drop(false);
+    if (finger.decided) {
+      dragged.current = true;
+      if (finger.held === sail) learn("sail");
+    } else if (finger.held) return;
+    // A tap on what's left of the flag brings it back, and on another arc's sea
+    // it shows the episodes.
     else if (flag === "up" && event.target.closest(".hero-flag, .scenery")) lift.fly(0);
+    else if (flag === "down" && sea !== null && event.target.closest(".scenery, .pages")) seeEpisodes();
   }
 
   function onPointerCancel(event) {
@@ -301,37 +406,55 @@ export default function Hero({ seen, next, place, rank, bounty, complete, away, 
     event.preventDefault();
   }
 
+  // The same functions all along, so that nothing behind the flag is drawn again
+  // for the sake of them.
+  const byLog = useRef(null); // the sea or the flag, when a finger on the episodes has it
+  const latest = useRef(null);
+  useLayoutEffect(() => {
+    latest.current = { onSet, onSetAll };
+  });
   const reins = useMemo(() => ({
-    grab(at) {
-      if (!hands.take("log")) return false;
-      lift.grab(at);
+    set: (...change) => latest.current.onSet(...change),
+    setAll: (...change) => latest.current.onSetAll(...change),
+    grab(sideways, x, y, from) {
+      if ((sideways && nearEdge(from)) || !hands.take("log")) return false;
+      byLog.current = sideways ? sail : lift;
+      byLog.current.grab(sideways ? x : y);
       return true;
     },
-    move: lift.move,
+    move: (x, y) => byLog.current.move(byLog.current === sail ? x : y),
     drop(cancelled) {
       hands.free("log");
-      lift.drop(cancelled);
+      byLog.current.drop(cancelled);
+      if (byLog.current === sail && !cancelled) learn("sail");
     },
-  }), [hands, lift]);
+  }), [hands, lift, sail]);
 
-  const hint = useHint(!arriving && !away && !busy && spot === null && flag === "down", [!allClear && "pull", lifts && "lift"].filter(Boolean));
+  const calm = !arriving && !away && !busy && spot === null && flag === "down" && sea === null;
+  const hint = useHint(calm, [!allClear && "pull", lifts && "lift", "sail"].filter(Boolean));
   useEffect(() => {
     if (flag === "up") learn("lift");
   }, [flag]);
   useEffect(() => {
-    if (hint === "lift" && !prefersReducedMotion()) lift.nudge();
-  }, [hint, lift]);
+    if (prefersReducedMotion()) return;
+    if (hint === "lift") lift.nudge();
+    if (hint === "sail") sail.nudge();
+  }, [hint, lift, sail]);
 
   // What you're pulling out of the button shows among the episodes too.
   const coming = flag === "up" && pulled !== null;
-  const inSight = useMemo(() => inLog && (coming ? [...seen[inLog.id], ...ahead.slice(0, pulled).filter((n) => arcOf(n) === inLog)].sort((a, b) => a - b) : seen[inLog.id]), [inLog, coming, seen, ahead, pulled]);
+  const marker = coming ? ahead[pulled] : pointing ? null : episode;
+  const withComing = useMemo(() => {
+    if (!coming) return null;
+    return [...seen[there.id], ...ahead.slice(0, pulled).filter((n) => arcOf(n) === there)].sort((a, b) => a - b);
+  }, [coming, seen, there, ahead, pulled]);
 
   return (
     <header
       ref={hero}
       className={`hero ${arriving ? "hero-arriving" : ""} ${lifts ? "hero-lifts" : ""}`}
-      data-arc={there.id}
-      onPointerDownCapture={() => (dragged.current = false)}
+      data-arc={inView.id}
+      onPointerDownCapture={onPointerDownCapture}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -340,27 +463,34 @@ export default function Hero({ seen, next, place, rank, bounty, complete, away, 
       onWheel={onWheel}
     >
       <div className="logs">
-        {inLog && (
+        {logs.map((i) => (
           <Log
-            arc={inLog}
-            seen={inSight}
-            upNext={coming ? ahead[pulled] ?? null : spot === null ? episode : null}
+            key={ARCS[i].id}
+            arc={ARCS[i]}
+            page={i}
+            seen={(i === anchor && withComing) || seen[ARCS[i].id]}
+            upNext={marker && arcOf(marker) === ARCS[i] ? marker : null}
             shut={flag !== "up"}
             quick={coming}
-            onSet={onSet}
-            onSetAll={onSetAll}
+            onSet={reins.set}
+            onSetAll={reins.setAll}
             onGrab={reins.grab}
             onMove={reins.move}
             onDrop={reins.drop}
           />
-        )}
+        ))}
       </div>
       {flag === "up" && <button type="button" className="lift-down" aria-label="Lower the flag" onClick={() => lift.fly(0)} />}
 
       <div className="hero-flag">
         <h1 className="name">One Piece Tracker</h1>
         <svg className="scene" viewBox="-20 0 640 540" aria-hidden="true">
-          <g transform="translate(90 68) scale(1.05)"><JollyShape laugh={laughs} /></g>
+          <g transform="translate(90 68) scale(1.05)">
+            <JollyShape laugh={laughs} />
+            <g stroke="#000" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round">
+              {ARCS.map(({ id }, i) => i !== anchor && <g key={id} className="sea-hat" data-hat={i}>{HEADGEAR[id]}</g>)}
+            </g>
+          </g>
           <Ring
             seen={seen}
             next={next}
@@ -378,28 +508,36 @@ export default function Hero({ seen, next, place, rank, bounty, complete, away, 
         <Cloth />
       </div>
 
-      <Scenery arcId={there.id} />
+      <Seas arcId={inView.id} risen={change.risen} times={change.times} />
 
       <div className="deck">
-        <div className="up-next" style={{ "--digits": Math.max(3, String(numeral).length) }}>
-          <p className={`numeral ${rolling ? "numeral-rolling" : ""}`} style={{ "--way": rolled.was > numeral ? -1 : 1 }}>
-            {rolled.was !== null && <span key={`was ${rolled.was}`} className="numeral-old" data-was={rolled.was} aria-hidden="true" />}
-            <span key={numeral} className={laughs && !held && !rolled.wheeled ? "numeral-new" : ""}>{numeral}</span>
-            {rolling && <Odometer ref={wheels} value={episode} />}
-          </p>
-          <p className="up-next-where">
-            {label}
-            <b>{where}</b>
-          </p>
+        <div className="pages">
+          <div className="up-next" data-arc={there.id} data-page={anchor} style={{ "--digits": Math.max(3, String(numeral).length) }}>
+            <p className={`numeral ${rolling ? "numeral-rolling" : ""}`} style={{ "--way": rolled.was > numeral ? -1 : 1 }}>
+              {rolled.was !== null && <span key={`was ${rolled.was}`} className="numeral-old" data-was={rolled.was} aria-hidden="true" />}
+              <span key={numeral} className={laughs && !held && !rolled.wheeled ? "numeral-new" : ""}>{numeral}</span>
+              {rolling && <Odometer ref={wheels} value={episode} />}
+            </p>
+            <p className="up-next-where">
+              {label}
+              <b>{where}</b>
+            </p>
+          </div>
+          {pages}
         </div>
 
-        {allClear ? (
-          <button type="button" className="button button-red" onClick={() => onOpen(complete ? "flag" : "books")}>
-            {complete ? "See your flag" : "Fill your bookshelf"}
+        <div className="swap">
+          {allClear ? (
+            <button type="button" className="button button-red" onClick={() => onOpen(complete ? "flag" : "books")}>
+              <span>{complete ? "See your flag" : "Fill your bookshelf"}</span>
+            </button>
+          ) : (
+            <PullButton most={ahead.length} nudge={hint === "pull"} off={away || place !== null} hands={hands} onPull={pull} onMark={mark} />
+          )}
+          <button type="button" className="button button-big" onClick={() => (flag === "up" ? lift.fly(0) : seeEpisodes())}>
+            <span>{flag === "up" ? "Lower the flag" : "See its episodes"}</span>
           </button>
-        ) : (
-          <PullButton most={ahead.length} nudge={hint === "pull"} off={away || place !== null} hands={hands} onPull={pull} onMark={mark} />
-        )}
+        </div>
         {hint && <p className="hint" aria-hidden="true">{HINTS[hint]}</p>}
 
         <div className="deck-foot">
@@ -407,7 +545,10 @@ export default function Hero({ seen, next, place, rank, bounty, complete, away, 
             <span>{rank.title}</span>
             <b><Berry />{count(Math.round(shownBounty / 100000) * 100000)}</b>
           </button>
-          <button type="button" className="button" onClick={() => onPlace(null)}>Set your place</button>
+          <div className="swap">
+            <button type="button" className="button" onClick={() => onPlace(null)}><span>Set your place</span></button>
+            <button type="button" className="button" onClick={() => sail.home()}><span>Back to {episode ?? TOTAL_EPISODES}</span></button>
+          </div>
         </div>
       </div>
       <span className="lift-marker" aria-hidden="true"><Place /></span>

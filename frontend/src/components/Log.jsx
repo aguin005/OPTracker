@@ -5,12 +5,20 @@ import Count from "./Count";
 import EpisodeGrid from "./EpisodeGrid";
 
 // An arc's episodes on the sea behind the flag (see lift.js), marked the same
-// way as in Episodes. At the top of them, pulling further down takes hold of the
-// flag again: `onGrab`, `onMove` and `onDrop` hear how high the finger is. The
+// way as in Episodes. Sideways takes hold of the sea, and pulling further down at
+// the top of them takes hold of the flag: `onGrab`, `onMove` and `onDrop` hear
+// where the finger is, and `onGrab` says whether there's anything to hold. The
 // little Jolly Roger hops to the next episode, or slides there if it's `quick`.
-export default memo(function Log({ arc, seen, upNext, shut, quick, onSet, onSetAll, onGrab, onMove, onDrop }) {
+// `page` is which of the arcs this is, for sail.js.
+export default memo(function Log({ arc, page, seen, upNext, shut, quick, onSet, onSetAll, onGrab, onMove, onDrop }) {
   const scroller = useRef(null);
   const cleared = seen.length >= arc.episodes;
+
+  // It opens at your place.
+  useLayoutEffect(() => {
+    const [view, place] = [scroller.current, scroller.current.querySelector(".episode-next")];
+    if (place) view.scrollTop = place.offsetTop - view.offsetTop - view.clientHeight / 2 + 20;
+  }, [arc]);
 
   const stood = useRef(null);
   useLayoutEffect(() => {
@@ -38,23 +46,29 @@ export default memo(function Log({ arc, seen, upNext, shut, quick, onSet, onSetA
     function onStart({ touches }) {
       const [{ clientX, clientY }] = touches;
       if (touch?.on) onDrop(true);
-      touch = touches.length === 1 && element.scrollTop <= 0 ? { x: clientX, y: clientY, on: false } : null;
+      touch = touches.length === 1 ? { x: clientX, y: clientY, atTop: element.scrollTop <= 0, on: false } : null;
     }
-    // The browser can't be told later on, so a finger on its way down is held
-    // from the start. One that's marking a run already is left alone.
     function onTouch(event) {
+      // One that's marking a run already is left alone.
       if (!touch || event.defaultPrevented) return;
       const [{ clientX, clientY }] = event.touches;
       const [across, down] = [clientX - touch.x, clientY - touch.y];
       if (!touch.on) {
-        if (down < 0 || Math.abs(across) > Math.abs(down)) {
-          if (Math.hypot(across, down) > 4) touch = null;
+        const sideways = Math.abs(across) > Math.abs(down);
+        const far = Math.hypot(across, down);
+        if (!sideways && (down < 0 || !touch.atTop)) {
+          if (far > 4) touch = null;
           return;
         }
-        if (down >= DRAG_SLOP) touch.on = onGrab(clientY);
+        if (far >= DRAG_SLOP) {
+          touch.on = onGrab(sideways, clientX, clientY, touch.x);
+          if (!touch.on) return void (touch = null);
+        } else if (sideways) return;
       }
+      // The browser can't be told later on that this isn't a scroll, so a finger
+      // on its way down is held from the start.
       if (event.cancelable) event.preventDefault();
-      if (touch.on) onMove(clientY);
+      if (touch.on) onMove(clientX, clientY);
     }
     function onEnd({ type }) {
       if (touch?.on) onDrop(type === "touchcancel");
@@ -73,7 +87,7 @@ export default memo(function Log({ arc, seen, upNext, shut, quick, onSet, onSetA
   }, [onGrab, onMove, onDrop]);
 
   return (
-    <div className="log" data-arc={arc.id} inert={shut}>
+    <div className="log" data-arc={arc.id} data-page={page} inert={shut}>
       <div className="log-title">
         <h2>{arc.name}</h2>
         <p>{cleared ? "Cleared" : <><Count value={seen.length} /> of {arc.episodes}</>}</p>

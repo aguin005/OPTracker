@@ -25,12 +25,15 @@ const VIEWS = [
   { id: "flag", icon: "flag", name: "Flag" },
 ];
 
-// Only episodes that belong to the arc count, whatever a backup says.
-function episodesSeen(watchedByArc) {
-  return Object.fromEntries(
-    ARCS.map((arc) => [arc.id, (watchedByArc[arc.id] ?? []).filter((n) => n >= arc.start && n <= lastEpisode(arc))])
-  );
+// Only episodes that belong to the arc count, whatever a backup says. An arc
+// that hasn't changed keeps its list, so that nothing is drawn again for it.
+const counted = new WeakMap();
+const NONE = [];
+function episodesIn(arc, watched) {
+  if (!counted.has(watched)) counted.set(watched, watched.filter((n) => n >= arc.start && n <= lastEpisode(arc)));
+  return counted.get(watched);
 }
+const episodesSeen = (watchedByArc) => Object.fromEntries(ARCS.map((arc) => [arc.id, episodesIn(arc, watchedByArc[arc.id] ?? NONE)]));
 
 // `data` is everything saved in this browser (see storage.js), and every
 // change goes through `setData`, which writes it back to localStorage.

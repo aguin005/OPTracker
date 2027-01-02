@@ -675,7 +675,8 @@ button {
 .deck :focus-visible {
   outline-color: var(--on-sea);
 }
-.deck .button-red {
+.deck .button-red,
+.deck .button-big {
   width: 100%;
   min-height: 58px;
   font-size: 18px;
@@ -685,16 +686,30 @@ button {
 .arc-log .button {
   --tint: rgb(255 255 255 / 0.5);
 }
-.up-next {
+.pages {
+  position: relative;
+  margin-bottom: 8px;
+}
+.up-next,
+.sea-page {
   display: flex;
   align-items: center;
   gap: 16px;
-  min-height: 88px;
-  margin-bottom: 8px;
   container-type: inline-size;
+}
+.up-next {
+  min-height: 88px;
+}
+/* The other seas lie over it, out of sight (see sail.js). */
+.sea-page {
+  position: absolute;
+  inset: 0;
+}
+.pages {
   --largest: 116px;
 }
-.numeral {
+.numeral,
+.sea-number {
   position: relative;
   /* As big as fits beside the arc's name, whether it's 3 digits or 4. */
   font: 900 min(var(--largest), (100cqw - 152px) / var(--digits) / 0.62) / 0.8 var(--title);
@@ -703,7 +718,8 @@ button {
   -webkit-text-stroke: 0.11em #000;
   paint-order: stroke fill;
 }
-.numeral > span {
+.numeral > span,
+.sea-number > span {
   display: block;
   padding-top: 0.06em;
 }
@@ -765,11 +781,13 @@ button {
   -webkit-text-stroke: 0;
 }
 
-.up-next-where {
+.up-next-where,
+.sea-where {
   font-size: 15px;
   line-height: 1.3;
 }
-.up-next-where b {
+.up-next-where b,
+.sea-where b {
   display: block;
   font: 900 24px/1.1 var(--title);
 }
@@ -943,10 +961,12 @@ button {
     gap: 9px;
     padding-top: 2px;
   }
-  .up-next {
+  .pages {
     --largest: 70px;
-    min-height: 66px;
     margin-bottom: 0;
+  }
+  .up-next {
+    min-height: 66px;
   }
   .logs {
     top: calc(var(--peek) + 76px);
@@ -963,17 +983,74 @@ button {
   .deck {
     gap: 6px;
   }
-  .up-next {
+  .pages {
     --largest: 60px;
-    min-height: 54px;
     margin-bottom: 0;
   }
-  .deck .button-red {
+  .up-next {
+    min-height: 54px;
+  }
+  .deck :is(.button-red, .button-big) {
     min-height: 50px;
   }
   .scene {
     width: min(100%, (100dvh - 116px) * 1.185);
   }
+}
+
+/* ---------- Sailing ---------- */
+
+/* Sideways on the first screen goes along the twelve seas (see sail.js). All of
+   them are there all the time, and only the one in view is visible. */
+.hero {
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.hero > .scenery {
+  cursor: grab;
+}
+.hero-underway,
+.hero-underway .scenery,
+.hero-underway .ring-arc path {
+  transition: none;
+}
+.hero-underway :is(.scenery > .island, .pages > *) {
+  will-change: translate;
+}
+.hero-lifted .log {
+  will-change: translate;
+}
+.hero-sailing .far {
+  transform: translateX(var(--back, 0));
+}
+.sea-hat {
+  visibility: hidden;
+}
+.sea-hat,
+.hero-sailing .scene > g:first-child .part-hat {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+/* Two buttons in one place, and only the first while you're at your own arc. */
+.swap {
+  display: grid;
+}
+.swap > * {
+  grid-area: 1 / 1;
+}
+.swap > .button > span:first-child {
+  display: block;
+}
+.swap > :last-child {
+  display: none;
+}
+.hero-sailing .swap > :last-child {
+  display: block;
+}
+.hero-sailing .swap > .button {
+  overflow: hidden;
 }
 
 /* ---------- Lifting the flag ---------- */
@@ -984,9 +1061,6 @@ button {
 .hero-lifts {
   position: relative;
   height: 100dvh;
-  overflow: hidden;
-  -webkit-user-select: none;
-  user-select: none;
 }
 .hero-lifts,
 .hero-lifts :is(.hero-flag, .scenery, .deck, .button, .rank-link, .ring-arc) {
@@ -1007,7 +1081,8 @@ button {
 .hem {
   transform-origin: 50% 0;
 }
-.numeral {
+.numeral,
+.sea-number {
   transform-origin: 0 0;
 }
 /* Once it moves, the sea is one surface from the horizon to the tabs. */
@@ -1092,6 +1167,7 @@ button {
   .logs {
     inset: calc(var(--peek) + 40px) auto var(--tabs) env(safe-area-inset-left);
     width: calc(var(--flag) - env(safe-area-inset-left));
+    overflow: hidden;
   }
   .hero.hero-lifting .hem {
     display: block;
@@ -1175,7 +1251,7 @@ button {
   .deck {
     padding: 8px var(--side) 26px;
   }
-  .up-next {
+  .pages {
     --largest: clamp(88px, 15dvh, 136px);
   }
 }

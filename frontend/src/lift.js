@@ -13,11 +13,13 @@ const HEM = 40; // how far the hem hangs down from the flag
 export function createLift({ box, onState }) {
   const $ = (selector) => box().querySelector(selector);
   let [y, p, flight, drag, spots, stretch] = [0, 0, null, null, null, 0];
-  let landing = null; // the cell the number was flying to last
+  let [landing, left] = [null, null]; // the cell and the page that were last written to
 
+  // The arc in view: its episodes, its number on the water, and the cell that
+  // the number has among them.
   const scroller = () => $(`.log[data-arc="${box().dataset.arc}"] .log-scroll`);
-  // The number that's on the water, and its cell behind the flag.
-  const number = () => $(".numeral");
+  const page = () => $(`.pages > [data-arc="${box().dataset.arc}"]`);
+  const number = () => page().firstElementChild;
   const digits = () => number().querySelector(":scope > span:not(.odometer, .numeral-old)");
   const cell = () => scroller()?.querySelector(`[data-n="${digits().textContent}"]`);
 
@@ -35,6 +37,9 @@ export function createLift({ box, onState }) {
       return { x: left - frame.left + width / 2, y: top - frame.top + height / 2 + down, width, height };
     };
     const sunk = (1 - p) * LOG_RISE;
+    // They can be on their way sideways too, both as far (see sail.js).
+    const adrift = [page(), scroller().parentElement].map((part) => [part, part.style.translate]);
+    for (const [part] of adrift) part.style.translate = "";
     const held = number().style.transform;
     number().style.transform = "none";
     const { left, top } = number().getBoundingClientRect();
@@ -58,6 +63,7 @@ export function createLift({ box, onState }) {
         skull.y += push;
       }
     }
+    for (const [part, aside] of adrift) part.style.translate = aside;
     spots = { far, beside, from, ring, text, skull };
   }
 
@@ -79,10 +85,13 @@ export function createLift({ box, onState }) {
     // The line that explains this goes up with the sea's edge.
     const hint = $(".hint");
     if (hint && !beside) hint.style.transform = `translateY(${-y}px)`;
-    const words = $(".up-next-where");
+    if (left && left !== page()) for (const part of left.children) part.style.transform = part.style.opacity = "";
+    left = page();
+    const words = left.lastElementChild;
     words.style.transform = p ? `translateY(${(-y * (beside ? 0.1 : 0.55)).toFixed(1)}px)` : "";
     words.style.opacity = p ? 1 - smooth(between(p, 0.02, 0.24)) : "";
 
+    $(".pages").style.visibility = landed ? "hidden" : "";
     const target = cell();
     if (landing && landing !== target) for (const part of landing.children) part.style.opacity = part.style.visibility = "";
     landing = target;
@@ -185,10 +194,11 @@ export function createLift({ box, onState }) {
       onState("down");
       if (spots) draw();
     },
-    // Something else on the page has changed: everything's measured again.
-    refresh(place) {
+    // Something else on the page has changed: everything's measured again, and
+    // a new number is brought into view.
+    refresh(renumbered) {
       const settled = !drag && !moving();
-      if (place) findPlace(place === "gently");
+      if (renumbered) findPlace(true);
       if (!p && settled) return;
       survey();
       if (settled) y = p > 0.5 ? spots.far : 0;

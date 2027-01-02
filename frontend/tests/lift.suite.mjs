@@ -6,6 +6,9 @@ const ARCS = { "east-blue": [1, 61], alabasta: [62, 135], skypiea: [136, 206], w
 const upTo = (last) => ({ watchedByArc: Object.fromEntries(Object.entries(ARCS).map(([id, [from, to]]) => [id, range(from, to).filter((n) => n <= last)])) });
 const all = (data) => Object.values(data.watchedByArc).flat();
 const cell = (page, n) => page.locator(`.log .episode[data-n="${n}"]`);
+// The arcs on either side are there too, out of sight, for sailing to.
+const log = (page) => page.locator(".log:visible");
+const title = (page) => page.locator(".log-title:visible");
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 
 async function start(open, seed, size) {
@@ -28,12 +31,12 @@ async function start(open, seed, size) {
 }
 const isUp = async (expect, page) => {
   await expect(page.locator(".hero-lifted")).toHaveCount(1);
-  await expect(page.locator(".log")).toBeVisible();
+  await expect(log(page)).toHaveCount(1);
   await expect(page.locator(".scene")).toHaveCSS("opacity", "0");
 };
 const isDown = async (expect, page) => {
   await expect(page.locator(".hero-lifting")).toHaveCount(0);
-  await expect(page.locator(".log")).toBeHidden();
+  await expect(log(page)).toHaveCount(0);
   await expect(page.locator(".scene")).toBeInViewport({ ratio: 1 });
   await expect(page.locator(".numeral")).toBeInViewport({ ratio: 1 });
 };
@@ -44,11 +47,11 @@ export default {
     await isDown(expect, page);
     await raise();
     await isUp(expect, page);
-    await expect(page.locator(".log-title")).toHaveText("Water Seven / Enies Lobby60 of 119");
+    await expect(title(page)).toHaveText("Water Seven / Enies Lobby60 of 119");
     await expect(cell(page, 267)).toHaveAccessibleName("Episode 267, next up");
     await expect(cell(page, 267)).toBeInViewport({ ratio: 1 });
     await cell(page, 267).tap();
-    await expect(page.locator(".log-title")).toContainText("61 of 119");
+    await expect(title(page)).toContainText("61 of 119");
     await cell(page, 271).tap();
     await button(page, "Mark 3 before it").tap();
     expect(all(await saved(page))).toEqual(all(upTo(271)));
@@ -61,7 +64,7 @@ export default {
     await expect(cell(page, 276)).toHaveAttribute("aria-pressed", "true");
     expect((await saved(page)).watchedByArc.water7.slice(-5)).toEqual([271, 273, 274, 275, 276]);
     // A swipe scrolls, and marks nothing.
-    const top = () => page.locator(".log-scroll").evaluate((element) => element.scrollTop);
+    const top = () => page.locator(".log-scroll:visible").evaluate((element) => element.scrollTop);
     const before = await top();
     await touch.down(b);
     await touch.move(b, [b[0], b[1] - 120]);
@@ -124,7 +127,7 @@ export default {
     // Among the episodes it scrolls, until they're at the top.
     await raise();
     await isUp(expect, page);
-    const scroller = page.locator(".log-scroll");
+    const scroller = page.locator(".log-scroll:visible");
     const [x, y] = await pointIn(scroller, 0.5, 0.2);
     expect(await scroller.evaluate((element) => element.scrollTop)).toBeGreaterThan(40);
     await touch.down([x, y]);
@@ -178,20 +181,20 @@ export default {
     await button(page, "Mark all 119").tap();
     await button(page, "Sail on").tap();
     await isUp(expect, page);
-    await expect(page.locator(".log-title")).toHaveText("Thriller Bark0 of 59");
+    await expect(title(page)).toHaveText("Thriller Bark0 of 59");
     await expect(cell(page, 326)).toBeInViewport({ ratio: 1 });
     await button(page, "Undo").tap();
-    await expect(page.locator(".log-title")).toContainText("Water Seven");
+    await expect(title(page)).toContainText("Water Seven");
     await expect(cell(page, 324)).toBeInViewport({ ratio: 1 });
     expect(all(await saved(page)).length).toBe(323);
   },
 
   "it lifts with nothing watched, and with everything": async ({ open, expect }) => {
-    for (const [last, title] of [[0, "East Blue0 of 61"], [1180, "ElbafCleared"]]) {
+    for (const [last, words] of [[0, "East Blue0 of 61"], [1180, "ElbafCleared"]]) {
       const { page, raise } = await start(open, upTo(last));
       await raise();
       await isUp(expect, page);
-      await expect(page.locator(".log-title")).toHaveText(title);
+      await expect(title(page)).toHaveText(words);
       await expect(cell(page, last || 1)).toBeInViewport({ ratio: 1 });
       await page.touchscreen.tap(200, 20);
       await isDown(expect, page);
@@ -213,9 +216,12 @@ export default {
       await touch.down(from);
       await touch.move(from, [from[0], from[1] - height * 0.55]);
       await touch.up();
-      await expect(page.locator(".log"), size).toBeVisible();
+      await expect(log(page), size).toHaveCount(1);
       await expect(cell(page, 1001), size).toBeInViewport({ ratio: 1 });
-      const boxes = await page.evaluate(() => Object.fromEntries([".hem", ".log-title", ".log-scroll", ".pull", ".deck-foot", ".tabs"].map((selector) => [selector, document.querySelector(selector).getBoundingClientRect().toJSON()])));
+      const boxes = await page.evaluate(() => Object.fromEntries([".hem", ".log-title", ".log-scroll", ".pull", ".deck-foot", ".tabs"].map((selector) => {
+        const seen = [...document.querySelectorAll(selector)].find((element) => getComputedStyle(element).visibility === "visible");
+        return [selector, seen.getBoundingClientRect().toJSON()];
+      })));
       expect(boxes[".log-scroll"].height, size).toBeGreaterThan(100);
       expect(boxes[".log-title"].top, size).toBeGreaterThanOrEqual(boxes[".hem"].bottom - 1);
       // Nothing lies over the episodes, whether they're above the button or beside it.
