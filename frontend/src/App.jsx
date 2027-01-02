@@ -25,12 +25,15 @@ const VIEWS = [
   { id: "flag", icon: "flag", name: "Flag" },
 ];
 
-// Only episodes that belong to the arc count, whatever a backup says.
-function episodesSeen(watchedByArc) {
-  return Object.fromEntries(
-    ARCS.map((arc) => [arc.id, (watchedByArc[arc.id] ?? []).filter((n) => n >= arc.start && n <= lastEpisode(arc))])
-  );
+// Only episodes that belong to the arc count, whatever a backup says. An arc
+// that hasn't changed keeps its list, so that nothing is drawn again for it.
+const counted = new WeakMap();
+const NONE = [];
+function episodesIn(arc, watched) {
+  if (!counted.has(watched)) counted.set(watched, watched.filter((n) => n >= arc.start && n <= lastEpisode(arc)));
+  return counted.get(watched);
 }
+const episodesSeen = (watchedByArc) => Object.fromEntries(ARCS.map((arc) => [arc.id, episodesIn(arc, watchedByArc[arc.id] ?? NONE)]));
 
 // `data` is everything saved in this browser (see storage.js), and every
 // change goes through `setData`, which writes it back to localStorage.
@@ -46,12 +49,13 @@ export default function App() {
   const [asking, setAsking] = useState(null); // a question for the Confirm dialog
   const [triumph, setTriumph] = useState(null);
   const [call, setCall] = useState(null); // the message on the Den Den Mushi
+  const [recalls, setRecalls] = useState(0); // how often Home was tapped on Home
   const [canSave] = useState(canUseStorage);
   const backupInput = useRef(null);
   const byHand = useRef(false); // the last change was a tap, not an import or another tab
   const previous = useRef(null);
   const calls = useRef(0);
-  const undoAll = useRef(null); // what to say about a whole arc, once its flag is down
+  const undoAll = useRef(null); // what to say about a cleared arc, once its flag is down
   const saved = useRef(data); // the data on screen, for undoing the next change
   useEffect(() => {
     saved.current = data;
@@ -79,7 +83,8 @@ export default function App() {
     const earned = byHand.current;
     byHand.current = false;
     if (!before || !earned) return;
-    const cleared = ARCS.find((arc, i) => before.counts[i] < arc.episodes && now.counts[i] >= arc.episodes);
+    // A pull can run through more than one arc, and the last one's flag goes up.
+    const cleared = ARCS.findLast((arc, i) => before.counts[i] < arc.episodes && now.counts[i] >= arc.episodes);
     if (overall >= 1 && before.overall < 1) setTriumph({ kind: "voyage" });
     else if (cleared) setTriumph({ kind: "arc", arcId: cleared.id });
     else if (shelved >= TOTAL_OMNIBUS && before.shelved < TOTAL_OMNIBUS) setTriumph({ kind: "shelf" });
@@ -125,19 +130,28 @@ export default function App() {
   const markUpTo = (last) =>
     editEpisodes(ARCS.filter((arc) => arc.start <= last), (episodes, arc) => arcEpisodes(arc).forEach((n) => n <= last && episodes.add(n)), { celebrate: false });
 
-  function markNext(episode) {
-    editEpisodes([arcOf(episode)], (episodes) => episodes.add(episode));
-    tellWithUndo(`Episode ${episode} watched.`);
+  // Your next episode, or as many as you've pulled out of the button.
+  function markNext(numbers) {
+    const before = saved.current;
+    const [first, last] = [numbers[0], numbers.at(-1)];
+    editEpisodes(ARCS.filter((arc) => arc.start <= last && lastEpisode(arc) >= first), (episodes, arc) => {
+      numbers.forEach((n) => n >= arc.start && n <= lastEpisode(arc) && episodes.add(n));
+    });
+    const offerUndo = () => tellWithUndo(first === last ? `Episode ${first} watched.` : `Episodes ${first} to ${last} watched.`, before);
+    offerUndo();
+    // If that clears an arc its flag goes up first, and there's an Undo after it.
+    undoAll.current = offerUndo;
   }
 
-  // One episode, or the few in a row that a quick drag passed over.
-  function setEpisodes(numbers, value) {
+  // One episode, or the few in a row that a quick drag passed over. Over the first
+  // screen the message has less room.
+  function setEpisodes(numbers, value, { brief = false } = {}) {
     editEpisodes([arcOf(numbers[0])], (episodes) => numbers.forEach((n) => (value ? episodes.add(n) : episodes.delete(n))));
     const n = Math.min(...numbers);
     // Jumped ahead? Offer to fill in everything before it.
     const missed = value ? n - 1 - all.filter((episode) => episode < n).length : 0;
     if (missed > 0 && !all.includes(n - 1)) {
-      tell(`Episode ${n} watched.`, `Mark the ${plural(missed, "episode")} before it`, () => {
+      tell(`Episode ${n} watched.`, brief ? `Mark ${count(missed)} before it` : `Mark the ${plural(missed, "episode")} before it`, () => {
         markUpTo(n);
         tellWithUndo(`Watched up to episode ${n}.`);
       });
@@ -167,6 +181,7 @@ export default function App() {
 
   function setOmnibus(numbers, value) {
     byHand.current = true;
+    undoAll.current = null;
     setData((prev) => {
       const shelf = new Set(prev.ownedOmnibus);
       numbers.forEach((n) => (value ? shelf.add(n) : shelf.delete(n)));
@@ -179,6 +194,7 @@ export default function App() {
   // `shelf` is the arc whose books to bring into view.
   function openView(id, shelf) {
     if (id === view && !shelf) {
+      if (!id) setRecalls(recalls + 1);
       window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "instant" : "smooth" });
       return;
     }
@@ -288,7 +304,12 @@ export default function App() {
         rank={rank}
         bounty={bounty}
         complete={overall >= 1}
+        away={view !== ""}
+        busy={Boolean(placing || asking || triumph || call)}
+        recalls={recalls}
         onMark={markNext}
+        onSet={(numbers, value) => setEpisodes(numbers, value, { brief: true })}
+        onSetAll={setWholeArc}
         onOpenArc={jumpToArc}
         onPlace={(start) => setPlacing({ start, preview: start })}
         onOpen={openView}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import { Place } from "../art/marks";
 import { arcEpisodes, lastEpisode } from "../data";
 import { pop, usePaint } from "../hooks";
@@ -10,7 +10,7 @@ const STEPS = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -COLUMNS, ArrowDown: COLU
 // under 224. Watched ones join up into unbroken runs. See usePaint for all the
 // ways to mark them. With a keyboard, Tab reaches the grid once and the arrow
 // keys move around inside it.
-export default function EpisodeGrid({ arc, seen, upNext, onSet }) {
+export default memo(function EpisodeGrid({ arc, seen, upNext, onSet }) {
   const watched = new Set(seen);
   const last = lastEpisode(arc);
   const [picked, setPicked] = useState(null);
@@ -66,4 +66,4 @@ export default function EpisodeGrid({ arc, seen, upNext, onSet }) {
       })}
     </div>
   );
-}
+});
