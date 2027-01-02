@@ -51,7 +51,7 @@ export default function App() {
   const byHand = useRef(false); // the last change was a tap, not an import or another tab
   const previous = useRef(null);
   const calls = useRef(0);
-  const undoAll = useRef(null); // what to say about a whole arc, once its flag is down
+  const undoAll = useRef(null); // what to say about a cleared arc, once its flag is down
   const saved = useRef(data); // the data on screen, for undoing the next change
   useEffect(() => {
     saved.current = data;
@@ -79,7 +79,8 @@ export default function App() {
     const earned = byHand.current;
     byHand.current = false;
     if (!before || !earned) return;
-    const cleared = ARCS.find((arc, i) => before.counts[i] < arc.episodes && now.counts[i] >= arc.episodes);
+    // A pull can run through more than one arc, and the last one's flag goes up.
+    const cleared = ARCS.findLast((arc, i) => before.counts[i] < arc.episodes && now.counts[i] >= arc.episodes);
     if (overall >= 1 && before.overall < 1) setTriumph({ kind: "voyage" });
     else if (cleared) setTriumph({ kind: "arc", arcId: cleared.id });
     else if (shelved >= TOTAL_OMNIBUS && before.shelved < TOTAL_OMNIBUS) setTriumph({ kind: "shelf" });
@@ -125,9 +126,17 @@ export default function App() {
   const markUpTo = (last) =>
     editEpisodes(ARCS.filter((arc) => arc.start <= last), (episodes, arc) => arcEpisodes(arc).forEach((n) => n <= last && episodes.add(n)), { celebrate: false });
 
-  function markNext(episode) {
-    editEpisodes([arcOf(episode)], (episodes) => episodes.add(episode));
-    tellWithUndo(`Episode ${episode} watched.`);
+  // Your next episode, or as many as you've pulled out of the button.
+  function markNext(numbers) {
+    const before = saved.current;
+    const [first, last] = [numbers[0], numbers.at(-1)];
+    editEpisodes(ARCS.filter((arc) => arc.start <= last && lastEpisode(arc) >= first), (episodes, arc) => {
+      numbers.forEach((n) => n >= arc.start && n <= lastEpisode(arc) && episodes.add(n));
+    });
+    const offerUndo = () => tellWithUndo(first === last ? `Episode ${first} watched.` : `Episodes ${first} to ${last} watched.`, before);
+    offerUndo();
+    // If that clears an arc its flag goes up first, and there's an Undo after it.
+    undoAll.current = offerUndo;
   }
 
   // One episode, or the few in a row that a quick drag passed over.
@@ -167,6 +176,7 @@ export default function App() {
 
   function setOmnibus(numbers, value) {
     byHand.current = true;
+    undoAll.current = null;
     setData((prev) => {
       const shelf = new Set(prev.ownedOmnibus);
       numbers.forEach((n) => (value ? shelf.add(n) : shelf.delete(n)));
@@ -288,6 +298,8 @@ export default function App() {
         rank={rank}
         bounty={bounty}
         complete={overall >= 1}
+        away={view !== ""}
+        busy={Boolean(placing || asking || triumph || call)}
         onMark={markNext}
         onOpenArc={jumpToArc}
         onPlace={(start) => setPlacing({ start, preview: start })}

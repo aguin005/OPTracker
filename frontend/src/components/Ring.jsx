@@ -7,14 +7,15 @@ import { CENTRE, END, SEGMENTS, START, angleAt, arcPath, cutRuns, episodesBefore
 // Every episode, wrapped around the flag. Watched ones are straw yellow, each
 // arc opens when you click its stretch, and a little Jolly Roger sits on your
 // next episode. Drag it to say where you're up to: `onDrag` hears every step,
-// and `onDrop` hears the last one, or null if it was only tapped.
-export default function Ring({ seen, next, place, onOpenArc, onDrag, onDrop }) {
+// and `onDrop` hears the last one, or null if it was only tapped. `quick` is for
+// while it follows a finger that's somewhere else.
+export default function Ring({ seen, next, place, quick, onOpenArc, onDrag, onDrop }) {
   const marker = useRef(null);
   const [dragging, setDragging] = useState(false);
   useHeldPage(marker, () => true);
   const drawn = useGlide(END, { from: START, duration: 1100 });
   const here = place ?? (next.episode ?? TOTAL_EPISODES + 1) - 1;
-  const angle = useGlide(angleAt(here + 1), { from: START, duration: dragging ? 0 : 1100 });
+  const angle = useGlide(angleAt(here + 1), { from: START, duration: dragging ? 0 : quick ? 160 : 1100 });
   const spot = pointAt(angle);
 
   // When your place moves, the yellow runs on to it along the ring, or back.
