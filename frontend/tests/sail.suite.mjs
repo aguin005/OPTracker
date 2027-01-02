@@ -164,6 +164,52 @@ export default {
     await expect(cell(page, 807)).toHaveAccessibleName("Episode 807, next up");
   },
 
+  "with the flag up, a pull goes on into the next arc's episodes, and Undo comes back from anywhere": async ({ open, expect, saved }) => {
+    const { page, touch, swipe, raise, width } = await start(open, upTo(203));
+    const title = page.locator(".log-title:visible");
+    await raise();
+    const [x, y] = await pointIn(page.locator(".pull"), 0.2);
+    await touch.down([x, y]);
+    await touch.move([x, y], [x + 147, y]);
+    await expect(button(page, "Mark 6 watched")).toBeVisible();
+    await expect(title).toHaveText("Water Seven / Enies Lobby3 of 119");
+    await expect(cell(page, 209)).toHaveAttribute("aria-pressed", "true");
+    await expect(cell(page, 210)).toHaveAccessibleName("Episode 210, next up");
+    await touch.move([x + 147, y], [x + 40, y]);
+    await expect(title).toHaveText("Sky Island70 of 71");
+    await expect(cell(page, 205)).toBeInViewport({ ratio: 1 });
+    await touch.move([x + 40, y], [x + 147, y]);
+    await touch.up();
+    await button(page, "Sail on").tap();
+    await expect(title).toHaveText("Water Seven / Enies Lobby3 of 119");
+    await expect(page.locator(".log")).toHaveCount(3);
+    const on = await pointIn(page.locator(".log-scroll:visible"), 0.15, 0.5);
+    await swipe(on, [0.6 * width, 0]);
+    await swipe(on, [0.6 * width, 0]);
+    await expect(title).toHaveText("AlabastaCleared");
+    // Turned round in between, it's all still there.
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect(title).toHaveText("AlabastaCleared");
+    await expect(page.locator(".hero-lifted")).toHaveCount(1);
+    await page.setViewportSize({ width: 390, height: 664 });
+    await button(page, "Undo").tap();
+    await expect(title).toHaveText("Sky Island68 of 71");
+    await expect(cell(page, 204)).toHaveAccessibleName("Episode 204, next up");
+    await expect(cell(page, 204)).toBeInViewport({ ratio: 1 });
+    expect(all(await saved(page)).length).toBe(203);
+    // A whole arc that isn't yours, and its own way back.
+    await swipe(on, [0.6 * width, 0]);
+    await button(page, "Unmark all 74").tap();
+    await expect(title).toHaveText("Alabasta0 of 74");
+    await expect(cell(page, 62)).toHaveAccessibleName("Episode 62, next up");
+    await button(page, "Undo").tap();
+    await expect(title).toHaveText("Sky Island68 of 71");
+    await page.touchscreen.tap(200, 20);
+    await expect(page.locator(".hero-lifting")).toHaveCount(0);
+    await isHome(expect, page, "skypiea", "204Next episodeSky Island");
+    expect(all(await saved(page)).length).toBe(203);
+  },
+
   "touching a sea that's still on its way stops it, and marks nothing": async ({ open, expect, saved }) => {
     const { page, touch, raise, width } = await start(open, upTo(805));
     await raise();

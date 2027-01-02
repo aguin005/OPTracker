@@ -12,13 +12,19 @@ import EpisodeGrid from "./EpisodeGrid";
 // `page` is which of the arcs this is, for sail.js.
 export default memo(function Log({ arc, page, seen, upNext, shut, quick, onSet, onSetAll, onGrab, onMove, onDrop }) {
   const scroller = useRef(null);
+  const opened = useRef(false);
   const cleared = seen.length >= arc.episodes;
 
-  // It opens at your place.
+  // It opens at your place, and if that comes here while you're looking at
+  // another arc, it's ready for when you get here.
+  const mine = upNext !== null;
   useLayoutEffect(() => {
-    const [view, place] = [scroller.current, scroller.current.querySelector(".episode-next")];
-    if (place) view.scrollTop = place.offsetTop - view.offsetTop - view.clientHeight / 2 + 20;
-  }, [arc]);
+    const view = scroller.current;
+    const { visibility, translate } = view.parentElement.style;
+    const place = mine && view.querySelector(".episode-next");
+    if (place && (!opened.current || visibility || translate)) view.scrollTop = place.offsetTop - view.offsetTop - view.clientHeight / 2 + 20;
+    opened.current = true;
+  }, [arc, mine]);
 
   const stood = useRef(null);
   useLayoutEffect(() => {
